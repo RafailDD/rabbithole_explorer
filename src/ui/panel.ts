@@ -46,6 +46,7 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
   const list = el("ul", "layers");
   for (const layer of registry.layers) {
     const li = el("li");
+    li.dataset.accent = layer.id; // per-layer colour (style.css)
     const row = el("div", "layer-row");
     const label = el("label");
     const box = el("input");

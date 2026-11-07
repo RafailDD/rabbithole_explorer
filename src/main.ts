@@ -1,3 +1,11 @@
+// Fonts are bundled with the site (no requests to font CDNs).
+import "@fontsource/space-grotesk/latin-400.css";
+import "@fontsource/space-grotesk/latin-500.css";
+import "@fontsource/space-grotesk/latin-700.css";
+import "@fontsource/jetbrains-mono/latin-500.css";
+import "@fontsource/jetbrains-mono/latin-700.css";
+import "@fontsource/archivo-black/latin-400.css";
+import "@fontsource/press-start-2p/latin-400.css";
 import "./style.css";
 import { AircraftLayer } from "./layers/aircraft";
 import { AntennaLayer } from "./layers/antenna";
@@ -22,6 +30,7 @@ import { buildAbout, buildPanel, updateCredits } from "./ui/panel";
 // chosen one can't be built (e.g. MapTiler without a key), fall back to Colour.
 const basemapId = BASEMAP_ENABLED ? initialBasemap(BASEMAPS.map((b) => b.id)) : "none";
 const style = await buildStyle(basemapId).catch(() => buildStyle("colour"));
+document.documentElement.dataset.map = isDarkBasemap(basemapId) ? "dark" : "light";
 const map = createMap(document.getElementById("map")!, style);
 
 map.on("error", (e) => console.warn("map:", e.error?.message ?? e));

@@ -23,6 +23,13 @@ Template for each entry:
 | --- | --- |
 | maplibre-gl | BSD-3-Clause |
 | satellite.js | MIT |
+| @fontsource/space-grotesk (Space Grotesk font) | OFL-1.1 |
+| @fontsource/jetbrains-mono (JetBrains Mono font) | OFL-1.1 |
+| @fontsource/archivo-black (Archivo Black font) | OFL-1.1 |
+| @fontsource/press-start-2p (Press Start 2P font) | OFL-1.1 |
+
+The fonts' copyright lines and the full SIL Open Font License text ship with the site as
+`public/fonts-LICENSE.txt`.
 
 ## Data and map tiles
 
