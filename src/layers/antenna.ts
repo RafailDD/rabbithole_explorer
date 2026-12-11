@@ -6,7 +6,7 @@ import type { AircraftLayer } from "./aircraft";
 import { DataLayer, EMPTY, fetchJson, type FeatureCollection } from "./base";
 import { distanceKm } from "./routes";
 
-// DRAFT until tested with a real RTL-SDR (see CLAUDE.md).
+// DRAFT until tested with a real RTL-SDR (see AGENTS.md).
 //
 // Reads a local ADS-B decoder's aircraft.json (dump1090-fa, readsb, tar1090, or
 // tools/fake-decoder.mjs) once a second and compares it with the public feed by ICAO hex:

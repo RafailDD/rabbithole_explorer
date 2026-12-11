@@ -1,9 +1,9 @@
-// Headless-browser smoke test for the map shell (used in Claude's sandbox; optional for you).
+// Headless-browser smoke test for the map shell (used by the coding agent; optional for you).
 // Needs: a running dev server (`npm run dev`) and Playwright with Chromium; the live aircraft,
 // ships and webcam checks also need the relay on :8787 (`cd worker && npx wrangler dev`).
 // Usage:  NODE_PATH=$(npm root -g) node tools/smoke-test.cjs [http://localhost:5173/]
 // Runs with ?basemap=none to keep it fast. The live checks need internet (NO_LIVE=1 skips
-// them); in Claude's sandbox start Vite with NODE_USE_ENV_PROXY=1. Software WebGL, so no
+// them); in a proxied sandbox start Vite with NODE_USE_ENV_PROXY=1. Software WebGL, so no
 // performance conclusions.
 "use strict";
 const { chromium } = require("playwright");
