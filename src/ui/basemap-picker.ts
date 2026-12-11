@@ -1,5 +1,5 @@
 import type { Map as MlMap } from "maplibre-gl";
-import { BASEMAPS, maptilerKey, OVERLAYS, overlays, setMaptilerKey, setOverlays, switchBasemap } from "../basemaps";
+import { BASEMAPS, isDarkBasemap, maptilerKey, OVERLAYS, overlays, setMaptilerKey, setOverlays, switchBasemap } from "../basemaps";
 import { addIcons } from "../map";
 import { saveBasemap } from "../state";
 
@@ -93,6 +93,7 @@ export function buildBasemapPicker(map: MlMap, currentId: string, changed: () =>
     try {
       await switchBasemap(map, id, addIcons);
       current = id;
+      document.documentElement.dataset.map = isDarkBasemap(id) ? "dark" : "light";
       saveBasemap(id);
       updateBlur();
       changed();

@@ -1,6 +1,7 @@
-# CLAUDE.md — rabbithole_explorer
+# AGENTS.md — rabbithole_explorer
 
-Read this first in every session. Technical briefing for the project; it holds **no personal
+Read this first in every session, whichever coding agent you are (this file was `CLAUDE.md` until
+11 Dec 2026; the project is now also worked on with other agents). Technical briefing for the project; it holds **no personal
 details about the owner**. Those live in a separate **private notes repo** (`OWNER.md`: who the
 owner is, how to work with him, his setup, background research). If that repo is attached to
 the session (e.g. cloned next to this one), read its `OWNER.md` first; if not, ask the owner to
@@ -9,7 +10,7 @@ then this file.**
 
 ## Working rules
 
-- Claude writes and tests all code; the owner tests in batches and reports problems at once.
+- The coding agent writes and tests all code; the owner tests in batches and reports problems at once.
   So test every step thoroughly in the sandbox (fixtures + live, smoke test extended per
   feature) before the PR, then give a short "what's new / how to try it" note.
 - Before any command or script for the owner: list what it assumes is installed (tools,
@@ -17,13 +18,14 @@ then this file.**
   and the likely cause if not.
 - One branch per step, one PR per step into `main` (only when the owner asks), labelled
   `milestone: v0.<step> <name>`. One clear commit per step; update the step table below.
+  Branch names: `step-<n>-<short-name>` (older branches are `claude/…`). `main` is what the
+  live site is built from: never push to it directly.
 - Ask before big or hard-to-undo decisions. Be honest when something doesn't work.
 - Runs on the owner's free credits: **be economical** (small steps, no unnecessary
   exploration, dependencies or huge file reads). Stop when a step is done.
 - **Public repo: never commit personal details** (names, location, home or work details,
   hardware owned, emails, keys, decoder recordings, quotes attributed to the owner). Personal
-  context goes in the private notes repo, never here. Never put a model name in commits,
-  code or docs.
+  context goes in the private notes repo, never here. Never put a model or agent product name in commits, code or docs.
 - MIT (`LICENSE`, RafailDD, 2026). Borrowed code under `vendor/<project>/` with a header naming
   source file + commit, listed in `THIRD_PARTY_NOTICES.md`.
 
@@ -59,6 +61,7 @@ stays **draft** until tested with real hardware.
 | LoRa | Packet Broker Mapper `mapper.packetbroker.net/api/v2/gateways` (no filter = all 187k gateways, ~6 MB; `netID=000013` needs `&tenantID=ttn`; `distanceWithin[latitude/longitude/distance(m)]` works). The page never calls it: `tools/fetch-gateways.mjs` (`npm run gateways`) writes `public/data/lora-gateways.json` (committed; ~420 kB, ~107 kB gz): located gateways updated ≤ 7 days (~15.6k, ~3k with Packet Broker's `online` flag), positions rounded to 3 decimals, no IDs/EUIs, networks by index. Clusters (MapLibre GeoJSON `cluster`, `clusterProperties.online`), green = online, grey = seen this week, toggle to hide non-online. Refreshed daily at build time by the Pages workflow (8c); `npm run gateways` by hand for local use. |
 | Antenna overlay | Settings field for decoder URL (dump1090-fa / readsb / tar1090 `aircraft.json`), 1 s poll, ICAO match, all client-side. Chrome 142+ shows a one-time Local Network Access prompt; decoder must send `Access-Control-Allow-Origin` (dump1090-fa SkyAware does on `/skyaware/data/*.json`; tar1090 needs a lighttpd rule). Until hardware: **fake decoder** script replaying a recorded `aircraft.json` on localhost with CORS. |
 | Legal / ethics | Non-commercial, non-surveillance. **No military layer/filter, no owner names, no stored history, no search/watchlists/alerts by registration, tail or MMSI.** Short trails in memory only. Always-visible attribution line + "About the data" panel crediting every source (see `src/sources.ts`). |
+| Look (7 Nov, "more fun") | Mix of three reference sites: neo-brutalist base (cream grid paper `#fff8e5`, 3 px ink borders, hard offset shadows with no blur, Archivo Black / Space Grotesk / JetBrains Mono), friendlier rounded corners + chunky yellow buttons, Windows-3.1 navy title bars with a pixel font (Press Start 2P) on the panel and About. One neon colour per layer (`li[data-accent=<layer id>]` → `--accent`: swatch checkbox + tinted row when on). Shadows turn lime on dark/imagery maps (`<html data-map="dark">`, set in `main.ts` + basemap picker). Fonts self-hosted via `@fontsource/*` (OFL, `public/fonts-LICENSE.txt`), no font CDN. Map tiles unchanged. All in `src/style.css` tokens on `:root`. |
 | Licence | MIT + `THIRD_PARTY_NOTICES.md`. |
 
 ### Feed CORS status (step 0 probe, Chrome 155, 13 Oct 2026)
@@ -75,7 +78,12 @@ stays **draft** until tested with real hardware.
 | OpenFreeMap | yes | |
 | RainViewer | yes | for the "later" radar layer |
 
-## Sandbox notes (for Claude)
+## Sandbox notes (cloud sandbox used until Dec 2026)
+
+These describe the sandboxed cloud container the earlier agent ran in (egress proxy, no direct
+internet for some tools). On a normal machine with direct internet, skip the proxy/forwarder
+parts: `npm run dev` / `npm run selfhost` and the smoke test work as written.
+
 
 - Network widened on 13 Oct 2026: the sandbox reaches the live feeds and
   OpenFreeMap. Run the smoke test against live data too; the owner only judges smoothness
@@ -179,7 +187,8 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 6b | Basemaps: light / colour / dark / black & white / satellite (EOX, MapTiler, NASA) | **Done** |
 | 7 | LoRa gateways: snapshot script + clustered circles | **Done** |
 | 7b | UI fixes (14 Oct): follow selected plane, demo removed, collapsible panel, search bar, road names on imagery, Colour default, clearer dev switch | **Done** |
-| 8 | Go public: README + screenshots, licences, Pages Action, snapshot Actions, Lighthouse. **Ask before going public.** | 8a **done** in sandbox, PR #1 (`milestone: v0.8a relay + self-host`) (aircraft through the relay, self-host mode, relay picker, wrangler 4.151.1 = 0 audit issues). 8b **done** in sandbox: README (what it is, layers, privacy, how it works, three ways to run, keys, development, credits) + 4 screenshots in `docs/screenshots/` (aircraft London, quakes Pacific, satellites + night, LoRa Europe; no webcams, no home location). 8c **done** in sandbox: `.github/workflows/site.yml` (every push/PR: `npm ci`, build, relay type-check; daily 04:17 UTC + pushes to main: fresh LoRa snapshot at build time, no daily commits; Pages deploy only when the repo is public; `VITE_RELAY_URL` from repo variable `RELAY_URL`); `https://rafaildd.github.io` added to `ALLOWED_ORIGINS` (live after the next relay deploy). Rehearsed in a clean worktree; built site checked with `vite preview` (Hosted option shown and selected, no errors). 8d **done** in sandbox: Lighthouse on the built site (desktop: accessibility 100, best practices 96, SEO 91; performance ~43 in the sandbox only because WebGL runs in software, no conclusion for real hardware); fixes: meta description, inline SVG favicon, aria-labels on the relay picker. Personal-details/key scan of every file in every commit: clean; the only finding is the owner's GitHub display name on GitHub-made merge commits (owner to change the profile name; optional history rewrite before going public). Remaining "errors": relay health check when no relay runs (expected), robots.txt (project Pages live under a subpath; only the domain root counts). **Ask before making anything public.** |
+| 8e | UI revamp: brutalist / playful / retro look (see Decisions "Look") | **Built and tested in sandbox** (smoke test passes on samples), on branch `claude/focused-knuth-had9oi` together with the rename to AGENTS.md; **not yet tried by the owner, not yet merged** → the live site still shows the old look. After merging: retake the 4 README screenshots in `docs/screenshots/` (same views, no webcam pictures, no home location). |
+| 8 | Go public: README + screenshots, licences, Pages Action, snapshot Actions, Lighthouse. **Ask before going public.** | 8a **done** in sandbox, PR #1 (`milestone: v0.8a relay + self-host`) (aircraft through the relay, self-host mode, relay picker, wrangler 4.151.1 = 0 audit issues). 8b **done** in sandbox: README (what it is, layers, privacy, how it works, three ways to run, keys, development, credits) + 4 screenshots in `docs/screenshots/` (aircraft London, quakes Pacific, satellites + night, LoRa Europe; no webcams, no home location). 8c **done** in sandbox: `.github/workflows/site.yml` (every push/PR: `npm ci`, build, relay type-check; daily 04:17 UTC + pushes to main: fresh LoRa snapshot at build time, no daily commits; Pages deploy only when the repo is public; `VITE_RELAY_URL` from repo variable `RELAY_URL`); `https://rafaildd.github.io` added to `ALLOWED_ORIGINS` (live after the next relay deploy). Rehearsed in a clean worktree; built site checked with `vite preview` (Hosted option shown and selected, no errors). 8d **done** in sandbox: Lighthouse on the built site (desktop: accessibility 100, best practices 96, SEO 91; performance ~43 in the sandbox only because WebGL runs in software, no conclusion for real hardware); fixes: meta description, inline SVG favicon, aria-labels on the relay picker. Personal-details/key scan of every file in every commit: clean; the only finding is the owner's GitHub display name on GitHub-made merge commits (owner to change the profile name; optional history rewrite before going public). Remaining "errors": relay health check when no relay runs (expected), robots.txt (project Pages live under a subpath; only the domain root counts). **Now public** (checked 11 Dec 2026): repo public, site live at https://rafaildd.github.io/rabbithole_explorer/ built from `main`, scheduled daily build green. Still open: make sure the relay has been redeployed since 8c so `https://rafaildd.github.io` is in its live `ALLOWED_ORIGINS` (owner, `cd worker && npx wrangler deploy`; verify ships/webcams work on the live site); hosted aircraft stay blocked by the feeds (see Aircraft row). |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 

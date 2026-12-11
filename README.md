@@ -125,7 +125,7 @@ publishes the site to GitHub Pages daily with a fresh LoRa snapshot (repository 
 repeatable).
 `tools/smoke-test.cjs` is a headless browser test (Playwright); `tools/fake-decoder.mjs` is a
 stand-in ADS-B receiver for the antenna overlay. TypeScript + Vite + MapLibre GL JS, no UI
-framework. `CLAUDE.md` holds the detailed design notes.
+framework. `AGENTS.md` holds the detailed design notes (and is the briefing for coding agents).
 
 ## Credits and licences
 

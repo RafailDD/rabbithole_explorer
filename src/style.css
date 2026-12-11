@@ -1,11 +1,46 @@
-/* Kept cheap for integrated graphics: no blur, no backdrop-filter, no animations. */
+/*
+ * Look: cream "paper" panels, thick ink outlines and hard offset shadows (neo-brutalist),
+ * friendly rounded corners and chunky buttons, navy "window" title bars with a pixel font
+ * (Windows 3.1 nod), one neon colour per layer.
+ * Kept cheap for integrated graphics: hard shadows are solid blocks (no blur), no
+ * backdrop-filter, no animations; the grid paper is a static gradient.
+ */
+:root {
+  --paper: #fff8e5;
+  --paper-2: #fffdf5;
+  --ink: #0a0a0a;
+  --muted: #4a4536;
+  --navy: #00285c;
+  --grid: rgba(10, 10, 10, 0.055);
+  --shadow: var(--ink);
+  --lime: #aaff00;
+  --yellow: #ffee00;
+  --magenta: #ff0080;
+  --cyan: #00e5ff;
+  --violet: #b366ff;
+  --orange: #ff9500;
+  --red: #e5281e;
+  --blue: #5b6cff;
+  --teal: #00c6a9;
+  --radius: 10px;
+  --f-body: "Space Grotesk", system-ui, sans-serif;
+  --f-head: "Archivo Black", "Space Grotesk", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  --f-pixel: "Press Start 2P", var(--f-mono);
+}
+
+/* Dark or satellite map underneath: black shadows would vanish, so they turn lime. */
+:root[data-map="dark"] {
+  --shadow: var(--lime);
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
-  font: 14px/1.4 system-ui, sans-serif;
-  color: #1d2329;
-  background: #e9edf0;
+  font: 14px/1.4 var(--f-body);
+  color: var(--ink);
+  background: var(--paper);
 }
 
 #map {
@@ -13,33 +48,71 @@ body {
   inset: 0;
 }
 
+a {
+  color: var(--navy);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+/* ---------- windows: panel, details, about ---------- */
+
+#panel,
+#details,
+#about {
+  box-sizing: border-box;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 6px 6px 0 var(--shadow);
+}
+
 #panel {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  width: 230px;
-  max-height: calc(100% - 60px);
+  top: 12px;
+  left: 12px;
+  width: 272px;
+  max-height: calc(100% - 70px);
   overflow-y: auto;
-  padding: 10px 12px;
-  background: #ffffff;
-  border: 1px solid #c9d1d8;
-  border-radius: 4px;
+  padding: 0 0 12px;
 }
 
-#panel h1 {
-  margin: 0;
-  font-size: 15px;
-}
-
+/* Navy title bar (Windows 3.1 nod), sticks to the top while the panel scrolls. */
 .panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 8px 8px 8px 12px;
+  background: var(--navy);
+  border-bottom: 3px solid var(--ink);
+}
+
+#panel h1 {
+  margin: 0;
+  font: 10px/1.5 var(--f-pixel);
+  letter-spacing: 0.5px;
+  color: var(--yellow);
+  text-transform: uppercase;
+}
+
+#panel h1::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  background: var(--lime);
+  border: 2px solid var(--ink);
 }
 
 .panel-body {
-  margin-top: 8px;
+  margin: 12px 12px 0;
 }
 
 .panel-body[hidden],
@@ -47,35 +120,142 @@ body {
   display: none;
 }
 
-button.fold,
-button.expand {
-  border: 0;
-  background: none;
-  padding: 0 4px;
-  font-size: 15px;
-  line-height: 1;
-  color: #5b6670;
+/* Square bevelled title-bar button. */
+button.fold {
+  flex: none;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  font: 700 15px/1 var(--f-mono);
+  color: var(--ink);
+  background: #c0c0c0;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: inset -2px -2px 0 #808080, inset 2px 2px 0 #fff;
   cursor: pointer;
 }
 
-.layer-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+button.fold:active {
+  box-shadow: inset 2px 2px 0 #808080;
 }
+
+button.expand {
+  flex: none;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button.expand[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------- form controls ---------- */
+
+#panel select,
+#panel input[type="search"],
+#panel input[type="url"],
+#panel input[type="text"],
+#panel input[type="password"],
+input.url {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 5px 7px;
+  font: 500 13px var(--f-body);
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+}
+
+#panel select {
+  padding-right: 4px;
+  cursor: pointer;
+}
+
+#panel select:focus-visible,
+#panel input:focus-visible,
+#panel button:focus-visible,
+#details button:focus-visible,
+#about button:focus-visible {
+  outline: 3px solid var(--magenta);
+  outline-offset: 1px;
+}
+
+/* Chunky "sticker" buttons (Go, Close, Save…). */
+#panel button:not(.fold):not(.expand):not(.link),
+#about button:not(.link),
+#details .links button {
+  padding: 5px 12px;
+  font: 700 12px var(--f-mono);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+
+#panel button:not(.fold):not(.expand):not(.link):active,
+#about button:not(.link):active,
+#details .links button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Checkboxes: square ink-outlined swatches filled with the row's colour. */
+#panel input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 8px 0 0;
+  vertical-align: -4px;
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#panel input[type="checkbox"]:checked {
+  background: var(--accent, var(--lime)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%230a0a0a' stroke-width='2.6' stroke-linecap='square'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+/* ---------- panel sections ---------- */
 
 .search {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 8px;
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
 .search input {
   flex: 1;
   min-width: 0;
-  font: inherit;
-  font-size: 13px;
 }
 
 .search .search-results {
@@ -92,22 +272,29 @@ button.expand {
 
 .search .status {
   flex-basis: 100%;
+  margin-left: 0;
 }
 
-.basemap {
-  margin-bottom: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #e4e7ea;
+.basemap,
+.relay {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--ink);
+  font: 700 11px var(--f-mono);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.basemap .setting,
+.relay .setting,
+.basemap .status {
+  font: 12px/1.4 var(--f-body);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .basemap .setting a {
   font-size: 12px;
-}
-
-.relay {
-  margin-bottom: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #e4e7ea;
 }
 
 .relay select {
@@ -115,187 +302,66 @@ button.expand {
 }
 
 .relay .setting.error {
-  color: #b3261e;
+  color: var(--red);
 }
 
+/* Layer rows: little cards; the colour swatch and tint say which layer it is. */
 .layers {
   list-style: none;
-  margin: 0 0 8px;
+  margin: 0 0 12px;
   padding: 0;
 }
 
 .layers li {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  padding: 7px 8px;
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
 }
 
+.layers li:has(> .layer-row input:checked) {
+  background: color-mix(in srgb, var(--accent, var(--lime)) 22%, var(--paper-2));
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.layer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.layer-row > label {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-accent="night"] { --accent: var(--blue); }
+[data-accent="quakes"] { --accent: var(--magenta); }
+[data-accent="lora"] { --accent: var(--lime); }
+[data-accent="sats"] { --accent: var(--violet); }
+[data-accent="webcams"] { --accent: var(--orange); }
+[data-accent="streams"] { --accent: var(--red); }
+[data-accent="ships"] { --accent: var(--cyan); }
+[data-accent="air"] { --accent: var(--yellow); }
+[data-accent="mine"] { --accent: var(--teal); }
+
 .status {
-  margin-left: 22px;
-  font-size: 12px;
-  color: #5b6670;
+  margin: 3px 0 0 26px;
+  font: 500 11px/1.4 var(--f-mono);
+  color: var(--muted);
 }
 
 .status.error {
-  color: #b3261e;
-}
-
-.badge {
-  display: inline-block;
-  padding: 0 5px;
-  font-size: 11px;
-  border-radius: 3px;
-  background: #e4e7ea;
-  color: #444;
-}
-
-.badge.on {
-  background: #d5ecd5;
-  color: #1d5e1d;
-}
-
-h1 .badge {
-  background: #ffe7a8;
-  color: #6b4b00;
-}
-
-button.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #1f4e8c;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.dev {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px dashed #c9d1d8;
-  font-size: 12px;
-  color: #5b6670;
-}
-
-#credits {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  max-width: calc(100% - 360px);
-  padding: 2px 6px;
-  font-size: 12px;
-  background: #ffffff;
-  border: 1px solid #c9d1d8;
-  border-radius: 3px;
-}
-
-#about {
-  max-width: 560px;
-  border: 1px solid #c9d1d8;
-  border-radius: 4px;
-}
-
-#about dt {
-  margin-top: 8px;
-  font-weight: 600;
-}
-
-#about dd {
-  margin: 2px 0 0;
-  font-size: 13px;
-}
-
-/* Docked details of the selected item: right side, clear of the zoom buttons. */
-#details {
-  position: absolute;
-  top: 10px;
-  right: 50px;
-  width: 260px;
-  max-height: calc(100% - 60px);
-  overflow-y: auto;
-  padding: 10px 12px;
-  background: #ffffff;
-  border: 1px solid #c9d1d8;
-  border-radius: 4px;
-}
-
-/* Wider while it shows a webcam picture or video. */
-#details:has(.media-card) {
-  width: 360px;
-}
-
-.card .media {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  margin: 6px 0 2px;
-  border: 0;
-  background: #1d2329;
-}
-
-.card img.media {
-  height: auto;
-  aspect-ratio: auto;
-}
-
-.card .links {
-  margin: 6px 0 0;
-  font-size: 12px;
-}
-
-.card .small {
-  margin: 4px 0 0;
-  font-size: 11px;
-  color: #5b6670;
-}
-
-#details[hidden] {
-  display: none;
-}
-
-#details .close {
-  float: right;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  color: #5b6670;
-}
-
-.hover-tip .maplibregl-popup-content {
-  padding: 2px 6px;
-  font-size: 12px;
-  pointer-events: none;
-}
-
-.hover-tip .maplibregl-popup-tip {
-  display: none;
-}
-
-@media (max-width: 600px) {
-  /* Phones: details become a bottom sheet. */
-  #details {
-    top: auto;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    width: auto;
-    max-height: 40%;
-  }
-  #panel {
-    width: auto;
-    right: 60px;
-  }
-  #credits {
-    max-width: calc(100% - 40px);
-    bottom: 40px;
-  }
+  color: var(--red);
+  font-weight: 700;
 }
 
 .setting {
-  margin: 2px 0 0 22px;
+  margin: 6px 0 0 26px;
   font-size: 12px;
-  color: #5b6670;
+  color: var(--muted);
 }
 
 .setting label.group {
@@ -304,24 +370,26 @@ button.link {
   white-space: nowrap;
 }
 
-.setting label.group .dot {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  vertical-align: -1px;
-}
-
-.legend {
-  margin-top: 2px;
-}
-
+.setting label.group .dot,
 .legend .dot {
   display: inline-block;
   width: 9px;
   height: 9px;
+  border: 1px solid var(--ink);
   border-radius: 50%;
   vertical-align: -1px;
+}
+
+.setting input[type="checkbox"] {
+  width: 15px !important;
+  height: 15px !important;
+  margin-right: 4px !important;
+  vertical-align: -3px !important;
+  background-size: 10px !important;
+}
+
+.legend {
+  margin-top: 2px;
 }
 
 .legend .dot.ring {
@@ -337,22 +405,260 @@ button.link {
 
 input.url {
   width: 100%;
+  font: 12px var(--f-mono);
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  font: 700 10px var(--f-mono);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: #e9e3d0;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  vertical-align: 1px;
+}
+
+.badge.on {
+  background: var(--lime);
+}
+
+h1 .badge {
+  font-family: var(--f-mono);
+  background: var(--magenta);
+  color: #fff;
+}
+
+.dev {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px dashed var(--ink);
+  font: 11px var(--f-mono);
+  color: var(--muted);
+}
+
+/* ---------- credit line: black ticker-style strip ---------- */
+
+#credits {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 380px);
+  padding: 4px 10px;
+  font: 500 11px/1.5 var(--f-mono);
+  color: var(--paper);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+
+#credits a,
+#credits button.link {
+  color: var(--lime);
+  font-weight: 700;
+}
+
+/* ---------- About dialog ---------- */
+
+#about {
+  max-width: 580px;
+  padding: 0 20px 18px;
+  color: var(--ink);
+}
+
+#about::backdrop {
+  background: rgba(0, 40, 92, 0.45);
+}
+
+#about h2 {
+  margin: 0 -20px 14px;
+  padding: 10px 20px;
+  font: 12px/1.5 var(--f-pixel);
+  color: var(--yellow);
+  text-transform: uppercase;
+  background: var(--navy);
+  border-bottom: 3px solid var(--ink);
+}
+
+#about dt {
+  margin-top: 10px;
+  font-weight: 700;
+}
+
+#about dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+
+#about > button {
+  margin-top: 16px;
+}
+
+/* ---------- docked details card ---------- */
+
+/* Right side, clear of the zoom buttons. */
+#details {
+  position: absolute;
+  top: 12px;
+  right: 56px;
+  width: 280px;
+  max-height: calc(100% - 70px);
+  overflow-y: auto;
+  padding: 12px 14px 14px;
+  border-top-width: 12px;
+  border-top-color: var(--navy);
+}
+
+/* Wider while it shows a webcam picture or video. */
+#details:has(.media-card) {
+  width: 380px;
+}
+
+#details[hidden] {
+  display: none;
+}
+
+#details .close {
+  float: right;
+  width: 26px;
+  height: 24px;
+  margin: -2px -4px 0 6px;
+  padding: 0;
+  font: 700 16px/1 var(--f-mono);
+  color: var(--ink);
+  background: #c0c0c0;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: inset -2px -2px 0 #808080, inset 2px 2px 0 #fff;
+  cursor: pointer;
+}
+
+.card > strong:first-child {
+  display: block;
+  font: 18px/1.15 var(--f-head);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.card .media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 8px 0 4px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--ink);
   box-sizing: border-box;
-  font: 12px monospace;
+}
+
+.card img.media {
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.card .links {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.card .small {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .card dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 1px 8px;
-  margin: 4px 0 0;
-  font-size: 12px;
+  gap: 0;
+  margin: 10px 0 0;
+  font-size: 13px;
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.card dt,
+.card dd {
+  padding: 3px 8px;
+  border-bottom: 1px solid rgba(10, 10, 10, 0.15);
 }
 
 .card dt {
-  color: #5b6670;
+  font: 700 10px/1.9 var(--f-mono);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-right: 2px solid var(--ink);
 }
 
 .card dd {
   margin: 0;
+  font-weight: 500;
+}
+
+.card dt:nth-last-of-type(1),
+.card dd:nth-last-of-type(1) {
+  border-bottom: 0;
+}
+
+/* ---------- map widgets ---------- */
+
+.hover-tip .maplibregl-popup-content {
+  padding: 3px 8px;
+  font: 700 11px var(--f-mono);
+  color: var(--lime);
+  background: var(--ink);
+  border-radius: 5px;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.hover-tip .maplibregl-popup-tip {
+  display: none;
+}
+
+.maplibregl-ctrl-group:not(:empty) {
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--shadow);
+  background: var(--paper);
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 2px solid var(--ink);
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  border: 2px solid var(--ink);
+}
+
+@media (max-width: 600px) {
+  /* Phones: details become a bottom sheet. */
+  #details {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    max-height: 40%;
+  }
+  #details:has(.media-card) {
+    width: auto;
+  }
+  #panel {
+    left: 10px;
+    top: 10px;
+    width: auto;
+    right: 60px;
+    max-height: 55%;
+  }
+  #credits {
+    left: 10px;
+    max-width: calc(100% - 44px);
+    bottom: 44px;
+  }
 }
