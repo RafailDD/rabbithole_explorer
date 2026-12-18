@@ -449,6 +449,15 @@ h1 .badge {
   color: var(--muted);
 }
 
+.visitors {
+  padding: 4px 10px 8px;
+  font: 11px var(--f-mono);
+  color: var(--muted);
+}
+.visitors.error {
+  color: var(--red);
+}
+
 /* ---------- credit line: black ticker-style strip ---------- */
 
 #credits {

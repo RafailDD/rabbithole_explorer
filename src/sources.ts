@@ -161,6 +161,14 @@ export const SOURCES: DataSource[] = [
     terms: "Free for personal, non-commercial use; attribution with a link to rainviewer.com is required (shown in the credit line while the layer is on). The frame timeline and the map tiles are fetched directly by your browser (open CORS); the timeline is polled every 10 minutes.",
   },
   {
+    id: "visitors",
+    name: "Visitor counter (this relay)",
+    url: "https://github.com/RafailDD/rabbithole_explorer",
+    credit: "Visitor counter: our relay",
+    terms: "Counts page loads per country (Cloudflare CF-IPCountry header) when a page loads. No IPs, cookies or IDs are stored, so these are loads, not unique visitors. Shown in the panel, not on the map.",
+    planned: true,
+  },
+  {
     id: "youtube",
     name: "YouTube live webcams (hand-picked)",
     url: "https://www.youtube.com/",
