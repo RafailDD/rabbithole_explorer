@@ -65,6 +65,10 @@ export default {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
       return fireArea(fire[1], fire[2], Number(fire[3]), env, origin!);
     }
+    if (url.pathname === "/buoys/obs") {
+      if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
+      return buoyObs(env, origin!);
+    }
     if (url.pathname === "/status") {
       // Diagnostics for the owner, readable in a browser: counters only, no ship or viewer data.
       return env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch(req);
@@ -75,7 +79,7 @@ export default {
       if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") return new Response("expected a WebSocket", { status: 426 });
       return env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch(req);
     }
-    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /fires/area/csv/<source>/<w,s,e,n>/<days>, /health, /status", { status: 404 });
+    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /fires/area/csv/<source>/<w,s,e,n>/<days>, /buoys/obs, /health, /status", { status: 404 });
   },
 };
 
@@ -236,6 +240,32 @@ async function fireArea(source: string, bbox: string, days: number, env: Env, or
   }
 }
 
+// ---- Ocean buoys (NOAA NDBC) ----
+//
+// NDBC sends no CORS header, so the page cannot read it directly: we fetch its "marine obs" KML
+// (every station's latest reading, ~1.6 MB) and cache it for 30 min. US government work,
+// public domain. No key needed.
+
+const BUOY_CACHE_S = 1800;
+let buoyCache: { at: number; body: string } | null = null;
+
+async function buoyObs(env: Env, origin: string): Promise<Response> {
+  const headers = { "content-type": "application/vnd.google-earth.kml+xml", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay", vary: "origin", "cache-control": "no-store" };
+  if (buoyCache && Date.now() - buoyCache.at < BUOY_CACHE_S * 1000) {
+    return new Response(buoyCache.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
+  }
+  try {
+    const res = await upstream("https://www.ndbc.noaa.gov/kml/marineobs_as_kml.php", env, {
+      headers: { "user-agent": USER_AGENT, accept: "*/*" },
+      signal: AbortSignal.timeout(30000),
+    });
+    const body = await res.text();
+    if (res.ok) buoyCache = { at: Date.now(), body };
+    return new Response(body, { status: res.status, headers: { ...headers, "x-rhe-relay": "feed" } });
+  } catch (err) {
+    return new Response(`upstream error: ${err instanceof Error ? err.message : String(err)}`, { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
+  }
+}
 /** [west, south, east, north] in degrees. */
 type Box = [number, number, number, number];
 

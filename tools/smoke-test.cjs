@@ -62,6 +62,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const ovation = { n: 0 };
   const fires = { relay: 0, fixture: 0 };
   const volc = { gvp: 0, cap: 0, fixture: 0 };
+  const buoys = { relay: 0, fixture: 0 };
   const requests = [];
   page.on("request", (r) => {
     requests.push(r.url());
@@ -74,6 +75,8 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     if (/arcgis\.com.*GVP_Volcano_List/.test(r.url())) volc.gvp++;
     if (/volcanoes\.usgs\.gov/.test(r.url())) volc.cap++;
     if (/volcano.*sample/.test(r.url())) volc.fixture++;
+    if (/:8787\/buoys\//.test(r.url())) buoys.relay++;
+    if (/buoys-sample\.kml/.test(r.url())) buoys.fixture++;
     if (/:8787\/air\//.test(r.url())) proxy.n++; // aircraft requests go to the relay
     if (/earthquake\.usgs\.gov|quakes-usgs/.test(r.url())) usgs.n++;
     if (/decoder-aircraft|:8090\/data\/aircraft/.test(r.url())) dec.n++;
@@ -83,7 +86,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -283,6 +286,16 @@ async function expand(page, id) {
   check(vf.volc.fixture === 2 && vf.volc.gvp === 0 && vf.volc.cap === 0, `volcanoes fixture: only the 2 sample files fetched (${vf.volc.fixture}/${vf.volc.gvp}/${vf.volc.cap})`);
   check(vf.errors.length === 0, `volcanoes fixture: no console errors (${vf.errors.join(" | ")})`);
   await vf.ctx.close();
+
+  // 7h. Ocean buoys: fixtures mode draws the saved NDBC sample and never calls the relay.
+  const bf = await openPage(browser, "&feeds=fixtures&layers=buoys", "#2/30/-20");
+  await bf.page.waitForFunction(() => /stations ·/.test(document.querySelector('[data-status="buoys"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  await bf.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["buoys-points"] }).length > 5, null, { timeout: 10000 }).catch(() => {});
+  const bfDrawn = await bf.page.evaluate(() => window.__rhe.map.queryRenderedFeatures({ layers: ["buoys-points"] }).length);
+  check(/12 stations · 12 reporting waves/.test(await bf.page.textContent('[data-status="buoys"]')) && bfDrawn > 5, `buoys fixture: drawn (${await bf.page.textContent('[data-status="buoys"]')}, ${bfDrawn} in view)`);
+  check(bf.buoys.fixture === 1 && bf.buoys.relay === 0, `buoys fixture: only the sample file fetched (${bf.buoys.fixture}/${bf.buoys.relay})`);
+  check(bf.errors.length === 0, `buoys fixture: no console errors (${bf.errors.join(" | ")})`);
+  await bf.ctx.close();
 
   // 8. Aircraft from the recorded fixture: drawn, and a click opens the card.
   const f = await openPage(browser, "&feeds=fixtures&layers=air", RIVIERA);
