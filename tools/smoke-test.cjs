@@ -65,6 +65,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const buoys = { relay: 0, fixture: 0 };
   const vis = { ping: 0, get: 0 };
   const tides = { stations: 0, datagetter: 0, fixture: 0 };
+  const emsc = { n: 0 };
   const requests = [];
   page.on("request", (r) => {
     requests.push(r.url());
@@ -83,6 +84,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     if (/:8787\/visitors/.test(r.url())) vis.get++;
     if (/mapservices\.weather\.noaa\.gov|tide-stations-sample/.test(r.url())) tides.stations++;
     if (/api\.tidesandcurrents\.noaa\.gov|tide-level-sample|tide-predictions-sample/.test(r.url())) tides.datagetter++;
+    if (/seismicportal\.eu/.test(r.url())) emsc.n++;
     if (/:8787\/air\//.test(r.url())) proxy.n++; // aircraft requests go to the relay
     if (/earthquake\.usgs\.gov|quakes-usgs/.test(r.url())) usgs.n++;
     if (/decoder-aircraft|:8090\/data\/aircraft/.test(r.url())) dec.n++;
@@ -92,7 +94,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -436,6 +438,13 @@ async function expand(page, id) {
     const n0 = ql.usgs.n;
     await sleep(3000);
     check(ql.usgs.n === n0, "quakes live: off makes no requests");
+    // EMSC feed (Europe): select it and expect EMSC-sourced quakes.
+    await ql.page.check('input[data-layer="quakes"]');
+    await expand(ql.page, "quakes");
+    await ql.page.selectOption("#quakes-feed", "emsc");
+    await ql.page.waitForFunction(() => /EMSC/.test(document.querySelector('[data-status="quakes"]').textContent), null, { timeout: 30000 }).catch(() => {});
+    const emSt = await ql.page.textContent('[data-status="quakes"]');
+    check(/EMSC/.test(emSt) && ql.emsc.n >= 1, `quakes live: EMSC feed works (${emSt}, ${ql.emsc.n} requests)`);
     check(ql.errors.length === 0, `quakes live: no console errors (${ql.errors.join(" | ")})`);
     await ql.ctx.close();
   }
