@@ -20,6 +20,7 @@ import { SatellitesLayer } from "./layers/satellites";
 import { StreamsLayer } from "./layers/streams";
 import { WebcamsLayer } from "./layers/webcams";
 import { ShipsLayer } from "./layers/ships";
+import { TidesLayer } from "./layers/tides";
 import { VolcanoesLayer } from "./layers/volcanoes";
 import { LayerRegistry } from "./layers/registry";
 import { BASEMAPS, buildStyle, isDarkBasemap } from "./basemaps";
@@ -51,6 +52,7 @@ map.on("load", () => {
   registry.register(new FiresLayer());
   registry.register(new VolcanoesLayer());
   registry.register(new BuoysLayer());
+  registry.register(new TidesLayer());
   registry.register(new QuakesLayer());
   registry.register(new LoraLayer());
   registry.register(new SatellitesLayer());

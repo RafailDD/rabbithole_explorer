@@ -140,6 +140,13 @@ export const SOURCES: DataSource[] = [
     terms: "US public domain; courtesy credit. Current CAP alert levels for elevated volcanoes, fetched directly by your browser (open CORS), polled every 15 minutes.",
   },
   {
+    id: "noaa-coops",
+    name: "NOAA CO-OPS (tide stations, water levels, predictions)",
+    url: "https://tidesandcurrents.noaa.gov/",
+    credit: "Tides: NOAA CO-OPS",
+    terms: "US government work (public domain); courtesy credit. Active water-level station list from NOAA's ArcGIS mirror (cached in your browser 24 h); current level and today's high/low predictions fetched per clicked station from the datagetter API. Both endpoints send CORS headers; no key needed.",
+  },
+  {
     id: "noaa-ndbc",
     name: "NOAA National Data Buoy Center (ocean buoys / marine stations)",
     url: "https://www.ndbc.noaa.gov/",
