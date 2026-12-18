@@ -58,10 +58,13 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const sat = { n: 0 };
   const tiles = { eox: 0, gibs: 0, ofm: 0, bad: 0 };
   const lora = { snap: 0, api: 0 };
+  const rain = { n: 0, tiles: 0 };
   const requests = [];
   page.on("request", (r) => {
     requests.push(r.url());
     if (FIXTURE.test(r.url())) hits.n++;
+    if (/api\.rainviewer\.com/.test(r.url())) rain.n++;
+    if (/tilecache\.rainviewer\.com/.test(r.url())) rain.tiles++;
     if (/:8787\/air\//.test(r.url())) proxy.n++; // aircraft requests go to the relay
     if (/earthquake\.usgs\.gov|quakes-usgs/.test(r.url())) usgs.n++;
     if (/decoder-aircraft|:8090\/data\/aircraft/.test(r.url())) dec.n++;
@@ -71,7 +74,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -192,6 +195,31 @@ async function expand(page, id) {
   check(shade > 0 && /sun overhead/.test(await dn.page.textContent('[data-status="night"]')), `day/night: night side drawn (${await dn.page.textContent('[data-status="night"]')})`);
   check(dn.errors.length === 0, `day/night: no console errors (${dn.errors.join(" | ")})`);
   await dn.ctx.close();
+
+  // 7d. Weather radar: fixtures mode must not touch the live API; live mode loads the timeline
+  // and points the raster source at RainViewer tiles; off = zero requests.
+  const rf = await openPage(browser, "&feeds=fixtures&layers=radar");
+  await rf.page.waitForFunction(() => /saved samples|frames/.test(document.querySelector('[data-status="radar"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  await sleep(1500);
+  check(/saved samples/.test(await rf.page.textContent('[data-status="radar"]')), `radar fixtures: sample note shown (${await rf.page.textContent('[data-status="radar"]')})`);
+  check(rf.rain.n === 0 && rf.rain.tiles === 0, `radar fixtures: 0 live API/tile requests (got ${rf.rain.n}/${rf.rain.tiles})`);
+  await rf.page.uncheck('input[data-layer="radar"]');
+  await sleep(300);
+  await rf.ctx.close();
+  if (!process.env.NO_LIVE) {
+    const rl = await openPage(browser, "&feeds=live&layers=radar");
+    await rl.page.waitForFunction(() => /frames · showing/.test(document.querySelector('[data-status="radar"]').textContent), null, { timeout: 20000 }).catch(() => {});
+    const st = await rl.page.textContent('[data-status="radar"]');
+    const tiles = await rl.page.evaluate(() => (window.__rhe.map.getSource("radar-src") || {}).tiles || []);
+    check(/frames · showing/.test(st) && tiles.some((t) => /tilecache\.rainviewer\.com/.test(t)), `radar live: timeline loaded, raster tiles set (${st}; ${tiles[0] || "no tiles"})`);
+    check(rl.rain.n >= 1, `radar live: API polled (${rl.rain.n} requests)`);
+    const nBefore = rl.rain.n;
+    await rl.page.uncheck('input[data-layer="radar"]');
+    await sleep(2500);
+    check(rl.rain.n === nBefore, `radar off: 0 API requests in 2.5 s (got ${rl.rain.n - nBefore})`);
+    check(rl.errors.length === 0, `radar live: no console errors (${rl.errors.join(" | ")})`);
+    await rl.ctx.close();
+  }
 
   // 8. Aircraft from the recorded fixture: drawn, and a click opens the card.
   const f = await openPage(browser, "&feeds=fixtures&layers=air", RIVIERA);

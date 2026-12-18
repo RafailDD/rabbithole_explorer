@@ -18,6 +18,7 @@ graphics, with no accounts, no tracking and no ads.
 | Aircraft | [adsb.lol](https://adsb.lol) (or [adsb.fi](https://adsb.fi)) | Positions every 5–10 s, smooth movement in between. Click a plane for its route guess, rough ETA and today's path. |
 | Ships (AIS) | [AISStream](https://aisstream.io) | Coloured by type; moving ships point along their course. |
 | Earthquakes | [USGS](https://earthquake.usgs.gov) | Pick a minimum magnitude and a period from the last hour to 20 years. |
+| Weather radar | [RainViewer](https://www.rainviewer.com/api.html) | Live radar tiles for 1200+ stations worldwide; play back the last 2 h. |
 | Satellites | [CelesTrak](https://celestrak.org) | Stations, GPS, weather and bright satellites, computed in your browser once a second. Click for the orbit track. |
 | LoRa gateways | [Packet Broker](https://mapper.packetbroker.net) | Daily snapshot; green = online. |
 | Webcams | [Windy](https://www.windy.com/webcams) | Latest picture and a 24 h timelapse for public webcams. |
@@ -85,7 +86,7 @@ Keys (free, optional; each one only enables its own layer):
 | Windy Webcams | Webcams | <https://api.windy.com> (Webcams API, free plan) |
 | MapTiler | Sharp satellite map | <https://cloud.maptiler.com/account/keys/>, pasted in the panel |
 
-Aircraft, earthquakes, satellites, LoRa, live video and day/night need no key. `npm run setup`
+Aircraft, earthquakes, weather radar, satellites, LoRa, live video and day/night need no key. `npm run setup`
 writes the relay keys to `worker/.dev.vars`, which never leaves your computer and is ignored
 by git.
 

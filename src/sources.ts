@@ -119,6 +119,13 @@ export const SOURCES: DataSource[] = [
     terms: "Free plan. Public webcams listed through our Cloudflare Worker, which holds the API key and caches each map tile for 10 minutes. Pictures and timelapse players come straight from Windy and load only when you click a camera. Pictures belong to the camera operators; not to be republished.",
   },
   {
+    id: "rainviewer",
+    name: "RainViewer Weather Maps API",
+    url: "https://www.rainviewer.com/api.html",
+    credit: "Weather radar: RainViewer",
+    terms: "Free for personal, non-commercial use; attribution with a link to rainviewer.com is required (shown in the credit line while the layer is on). The frame timeline and the map tiles are fetched directly by your browser (open CORS); the timeline is polled every 10 minutes.",
+  },
+  {
     id: "youtube",
     name: "YouTube live webcams (hand-picked)",
     url: "https://www.youtube.com/",

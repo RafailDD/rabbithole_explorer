@@ -1,4 +1,4 @@
-import type { GeoJSONSource, GeoJSONSourceSpecification, Map as MlMap } from "maplibre-gl";
+import type { GeoJSONSource, GeoJSONSourceSpecification, Map as MlMap, SourceSpecification } from "maplibre-gl";
 
 export type FeatureCollection = GeoJSON.FeatureCollection;
 
@@ -34,6 +34,10 @@ export abstract class DataLayer {
   protected abstract readonly pollMs: number;
   /** Extra options for the GeoJSON source, e.g. clustering. */
   protected readonly sourceOptions: Partial<GeoJSONSourceSpecification> = {};
+  /** The source spec; override for a non-GeoJSON source (e.g. raster tiles). */
+  protected sourceSpec(): SourceSpecification {
+    return { ...this.sourceOptions, type: "geojson", data: EMPTY } as SourceSpecification;
+  }
   /** Period of frame() in ms (local animation, no network); 0 = no animation. */
   protected readonly frameMs: number = 0;
   /** Called every frameMs while enabled and visible, e.g. to move icons between polls. */
@@ -80,7 +84,7 @@ export abstract class DataLayer {
   /** Create the (empty, hidden) source and style layers. No network traffic. */
   attach(map: MlMap): void {
     this.map = map;
-    map.addSource(this.sourceId, { ...this.sourceOptions, type: "geojson", data: EMPTY });
+    map.addSource(this.sourceId, this.sourceSpec());
     this.addStyleLayers(map);
     this.setVisible(false);
   }
@@ -130,7 +134,9 @@ export abstract class DataLayer {
   }
 
   protected setData(fc: FeatureCollection): void {
-    (this.map.getSource(this.sourceId) as GeoJSONSource | undefined)?.setData(fc);
+    const src = this.map.getSource(this.sourceId) as GeoJSONSource | undefined;
+    // Non-GeoJSON sources (e.g. raster) have no setData; their layers update tiles themselves.
+    if (src && typeof (src as unknown as { setData?: unknown }).setData === "function") src.setData(fc);
   }
 
   protected status(text: string, error = false): void {

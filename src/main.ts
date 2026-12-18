@@ -12,6 +12,7 @@ import { AntennaLayer } from "./layers/antenna";
 import { DayNightLayer } from "./layers/daynight";
 import { LoraLayer } from "./layers/lora";
 import { QuakesLayer } from "./layers/quakes";
+import { RadarLayer } from "./layers/radar";
 import { SatellitesLayer } from "./layers/satellites";
 import { StreamsLayer } from "./layers/streams";
 import { WebcamsLayer } from "./layers/webcams";
@@ -40,6 +41,7 @@ map.on("load", () => {
 
   const registry = new LayerRegistry(map);
   registry.register(new DayNightLayer()); // first = drawn underneath everything else
+  registry.register(new RadarLayer()); // above the night shade, under the point layers
   registry.register(new QuakesLayer());
   registry.register(new LoraLayer());
   registry.register(new SatellitesLayer());
