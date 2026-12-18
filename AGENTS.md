@@ -204,7 +204,8 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 9c | Aurora forecast layer (NOAA OVATION, browser-direct, min-probability select) | **Done in sandbox** (build + smoke test), PR #8 |
 | 9d | Wildfires layer (NASA FIRMS via relay `/fires/…`, FIRMS_KEY secret) | **Done in sandbox** (build + smoke test + worker type-check), PR #9 |
 | 9e | Volcanoes layer (Smithsonian GVP via ArcGIS mirror + USGS alerts) | **Done in sandbox** (build + smoke test), PR #10 |
-| 9f | Ocean buoys layer (NOAA NDBC KML via relay `/buoys/obs`) | **Done in sandbox** (build + smoke test + worker type-check), PR open |
+| 9f | Ocean buoys layer (NOAA NDBC KML via relay `/buoys/obs`) | **Done in sandbox** (build + smoke test + worker type-check), PR #11 |
+| 9g | Retake the 4 README screenshots with the new (8e) look | **Done** (headless Chromium, live feeds via sandbox proxy; same 4 views; no webcam pictures, no home location), PR open |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 

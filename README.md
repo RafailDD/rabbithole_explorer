@@ -5,7 +5,7 @@ LoRa gateways, webcams and more. Every data type is its own layer that you switc
 a layer that is off makes no network requests. Built to stay smooth on a laptop with integrated
 graphics, with no accounts, no tracking and no ads.
 
-![Aircraft over London with one flight selected: its route, path and details](docs/screenshots/aircraft.jpg)
+![Aircraft over London with one flight selected: its details card](docs/screenshots/aircraft.jpg)
 
 | Earthquakes (USGS, past month, M4.5+) | Satellites and day/night | LoRa gateways (The Things Network & peers) |
 | --- | --- | --- |
