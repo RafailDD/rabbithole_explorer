@@ -64,6 +64,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const volc = { gvp: 0, cap: 0, fixture: 0 };
   const buoys = { relay: 0, fixture: 0 };
   const vis = { ping: 0, get: 0 };
+  const tides = { stations: 0, datagetter: 0, fixture: 0 };
   const requests = [];
   page.on("request", (r) => {
     requests.push(r.url());
@@ -80,6 +81,8 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     if (/buoys-sample\.kml/.test(r.url())) buoys.fixture++;
     if (/:8787\/visit(\?|$)/.test(r.url())) vis.ping++;
     if (/:8787\/visitors/.test(r.url())) vis.get++;
+    if (/mapservices\.weather\.noaa\.gov|tide-stations-sample/.test(r.url())) tides.stations++;
+    if (/api\.tidesandcurrents\.noaa\.gov|tide-level-sample|tide-predictions-sample/.test(r.url())) tides.datagetter++;
     if (/:8787\/air\//.test(r.url())) proxy.n++; // aircraft requests go to the relay
     if (/earthquake\.usgs\.gov|quakes-usgs/.test(r.url())) usgs.n++;
     if (/decoder-aircraft|:8090\/data\/aircraft/.test(r.url())) dec.n++;
@@ -89,7 +92,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -309,6 +312,27 @@ async function expand(page, id) {
   check(/page loads seen|not reachable/.test(vStatus), `visitors: readout rendered (${vStatus})`);
   check(vv.errors.length === 0, `visitors: no console errors (${vv.errors.join(" | ")})`);
   await vv.ctx.close();
+
+  // 7j. Tides: fixtures mode draws the saved stations, never calls NOAA; a click opens the card
+  // with level + predictions from the samples.
+  const tf = await openPage(browser, "&feeds=fixtures&layers=tides", "#4/38/-95");
+  await tf.page.waitForFunction(() => /tide stations/.test(document.querySelector('[data-status="tides"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  await tf.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["tides-points"] }).length > 3, null, { timeout: 10000 }).catch(() => {});
+  const tfDrawn = await tf.page.evaluate(() => window.__rhe.map.queryRenderedFeatures({ layers: ["tides-points"] }).length);
+  check(/38 tide stations/.test(await tf.page.textContent('[data-status="tides"]')) && tfDrawn > 3, `tides fixture: stations drawn (${await tf.page.textContent('[data-status="tides"]')}, ${tfDrawn} in view)`);
+  check(tf.tides.stations === 1 && tf.tides.datagetter === 0, `tides fixture: only the sample list fetched (${tf.tides.stations}/${tf.tides.datagetter})`);
+  const tp = await tf.page.evaluate(() => {
+    const m = window.__rhe.map;
+    const f = m.queryRenderedFeatures({ layers: ["tides-points"] }).find((f) => f.properties && f.properties.id === "8724580") || m.queryRenderedFeatures({ layers: ["tides-points"] })[0];
+    const p = m.project(f.geometry.coordinates);
+    return [Math.round(p.x), Math.round(p.y)];
+  });
+  await tf.page.mouse.click(tp[0], tp[1]);
+  await tf.page.waitForFunction(() => /Water level now/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 }).catch(() => {});
+  const tCard = await tf.page.textContent("#details");
+  check(/Water level now/.test(tCard) && /Today's tides/.test(tCard) && /high .* ft/.test(tCard), `tides fixture: click card shows level + hilo (${(tCard || "").slice(0, 90)}…)`);
+  check(tf.errors.length === 0, `tides fixture: no console errors (${tf.errors.join(" | ")})`);
+  await tf.ctx.close();
 
   // 8. Aircraft from the recorded fixture: drawn, and a click opens the card.
   const f = await openPage(browser, "&feeds=fixtures&layers=air", RIVIERA);
