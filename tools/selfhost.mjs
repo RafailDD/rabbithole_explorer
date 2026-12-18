@@ -20,7 +20,7 @@ if (!existsSync(new URL("../worker/node_modules", import.meta.url))) {
   if (spawnSync(npm, ["install"], { cwd: worker, stdio: "inherit" }).status !== 0) process.exit(1);
 }
 const vars = existsSync(new URL("../worker/.dev.vars", import.meta.url)) ? readFileSync(new URL("../worker/.dev.vars", import.meta.url), "utf8") : "";
-for (const [key, what] of [["AISSTREAM_KEY", "ships"], ["WINDY_KEY", "webcams"]]) {
+for (const [key, what] of [["AISSTREAM_KEY", "ships"], ["WINDY_KEY", "webcams"], ["FIRMS_KEY", "wildfires"]]) {
   if (!new RegExp(`^${key}=.+`, "m").test(vars)) console.log(`Note: no ${key}, so ${what} won't load. Add it with: npm run setup`);
 }
 

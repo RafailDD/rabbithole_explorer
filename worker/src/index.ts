@@ -16,6 +16,8 @@ export interface Env {
   SHIPS: DurableObjectNamespace;
   AISSTREAM_KEY: string;
   WINDY_KEY: string;
+  /** NASA FIRMS MAP_KEY (free registration); relayed so browsers never see it (no CORS there). */
+  FIRMS_KEY?: string;
   /** Biggest view (degrees) the ships relay accepts; bigger views get "zoom in". */
   SHIPS_MAX_SPAN_DEG?: string;
   /** How long a webcam tile is kept, in seconds. */
@@ -58,6 +60,11 @@ export default {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
       return webcamTile(Number(tile[1]), Number(tile[2]), Number(tile[3]), env, origin!);
     }
+    const fire = url.pathname.match(/^\/fires\/area\/csv\/([A-Z0-9_]+)\/(-?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+)\/(\d{1,2})$/);
+    if (fire) {
+      if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
+      return fireArea(fire[1], fire[2], Number(fire[3]), env, origin!);
+    }
     if (url.pathname === "/status") {
       // Diagnostics for the owner, readable in a browser: counters only, no ship or viewer data.
       return env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch(req);
@@ -68,7 +75,7 @@ export default {
       if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") return new Response("expected a WebSocket", { status: 426 });
       return env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch(req);
     }
-    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /health, /status", { status: 404 });
+    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /fires/area/csv/<source>/<w,s,e,n>/<days>, /health, /status", { status: 404 });
   },
 };
 
@@ -191,6 +198,42 @@ async function webcamTile(z: number, x: number, y: number, env: Env, origin: str
   if (tileCache.size > 5000) tileCache.clear(); // bounded memory
   tileCache.set(key, { at: Date.now(), body });
   return new Response(body, { headers });
+}
+
+// ---- Wildfires (NASA FIRMS, needs a free MAP_KEY) ----
+//
+// FIRMS sends no CORS header, so the page cannot call it directly and the key must stay secret:
+// the browser asks for one bounding box at a time, we inject the key and cache the CSV for
+// 10 minutes (FIRMS NRT updates roughly hourly; their limit is 5000 transactions / 10 min).
+// Only the area/csv path with an allowlisted dataset and a bbox is relayed (not an open proxy).
+
+const FIRE_SOURCES = new Set(["VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT", "VIIRS_SNPP_NRT", "MODIS_NRT"]);
+const fireCache = new Map<string, { at: number; status: number; body: string }>();
+const FIRE_CACHE_S = 600;
+
+async function fireArea(source: string, bbox: string, days: number, env: Env, origin: string): Promise<Response> {
+  const headers = { "content-type": "text/csv", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay", vary: "origin", "cache-control": "no-store" };
+  if (!FIRE_SOURCES.has(source)) return new Response("unknown fire source", { status: 404, headers: { ...headers, "x-rhe-relay": "error" } });
+  if (!env.FIRMS_KEY?.trim()) {
+    return new Response(JSON.stringify({ error: "relay has no FIRMS key (wrangler secret put FIRMS_KEY)" }), { status: 503, headers: { ...headers, "content-type": "application/json", "x-rhe-relay": "error" } });
+  }
+  const key = `${source}/${bbox}/${days}`;
+  const hit = fireCache.get(key);
+  if (hit && Date.now() - hit.at < FIRE_CACHE_S * 1000) {
+    return new Response(hit.body, { status: hit.status, headers: { ...headers, "x-rhe-relay": "feed" } });
+  }
+  try {
+    const res = await upstream(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${env.FIRMS_KEY.trim()}/${source}/${bbox}/${days}`, env, {
+      headers: { "user-agent": USER_AGENT, accept: "text/csv" },
+      signal: AbortSignal.timeout(20000),
+    });
+    const body = await res.text();
+    if (fireCache.size > 500) fireCache.clear(); // bounded memory
+    if (res.ok || res.status === 404) fireCache.set(key, { at: Date.now(), status: res.status, body });
+    return new Response(body, { status: res.status, headers: { ...headers, "x-rhe-relay": "feed" } });
+  } catch (err) {
+    return new Response(`upstream error: ${err instanceof Error ? err.message : String(err)}`, { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
+  }
 }
 
 /** [west, south, east, north] in degrees. */
