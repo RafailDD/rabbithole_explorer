@@ -12,6 +12,9 @@ import { DataLayer, fetchJson, type FeatureCollection } from "./base";
 //   for the 20,000 biggest and say so.
 const SUMMARY = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary";
 const FDSN = "https://earthquake.usgs.gov/fdsnws/event/1";
+// EMSC-CSEM FDSN event service (European detail, reviewed catalog), Europe bounding box.
+const EMSC = "https://www.seismicportal.eu/fdsnws/event/1";
+const EMSC_BBOX = { minlatitude: 35, maxlatitude: 71, minlongitude: -25, maxlongitude: 45 };
 const MAX_EVENTS = 20000;
 
 const MAGS: [string, string, number][] = [
@@ -41,6 +44,11 @@ const SUMMARY_PERIODS = new Set(["hour", "day", "week", "month"]);
 
 const MAG_KEY = "rhe.quakes.mag";
 const PERIOD_KEY = "rhe.quakes.period";
+const FEED_KEY = "rhe.quakes.feed";
+const FEEDS: [string, string][] = [
+  ["usgs", "USGS (worldwide)"],
+  ["emsc", "EMSC (Europe detail)"],
+];
 const HOUR = 3600 * 1000;
 // Age colours, oldest last. Must match "circle-color" below.
 // Recent = cool and bright, old = warm background (like IRIS's Seismic Monitor).
@@ -58,6 +66,16 @@ function safeUsgsUrl(u: unknown): string | null {
   try {
     const url = new URL(String(u));
     return url.protocol === "https:" && url.hostname.endsWith("usgs.gov") ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** EMSC event page links must stay on emsc-csem.org. */
+function safeEmscUrl(u: unknown): string | null {
+  try {
+    const url = new URL(String(u));
+    return url.protocol === "https:" && url.hostname.endsWith("emsc-csem.org") ? url.href : null;
   } catch {
     return null;
   }
@@ -83,21 +101,25 @@ function pick<T extends [string, string, number]>(list: T[], key: string, fallba
 export class QuakesLayer extends DataLayer {
   readonly id = "quakes";
   readonly label = "Earthquakes";
-  readonly credit = "Earthquakes: USGS";
 
   private mag = pick(MAGS, MAG_KEY, "2.5");
   private period = pick(PERIODS, PERIOD_KEY, "week");
+  private feed: string = loadString(FEED_KEY) === "emsc" ? "emsc" : "usgs";
   private note = "";
   private last: FeatureCollection | undefined;
   private selected: string | undefined;
   private tip: Popup | undefined;
+
+  get credit(): string {
+    return this.feed === "emsc" ? "Earthquakes: EMSC-CSEM" : "Earthquakes: USGS";
+  }
 
   protected get pollMs(): number {
     return this.period[2] >= 24 * 365 ? 30 * 60 * 1000 : 5 * 60 * 1000;
   }
 
   sourceIds(): string[] {
-    return ["usgs"];
+    return [this.feed === "emsc" ? "emsc" : "usgs"];
   }
 
   disable(): void {
@@ -149,12 +171,28 @@ export class QuakesLayer extends DataLayer {
       this.period = PERIODS.find((m) => m[0] === v)!;
       saveString(PERIOD_KEY, v);
     });
-    wrap.append(magSel, " ", perSel, legend);
+    const feedSel = document.createElement("select");
+    feedSel.id = "quakes-feed";
+    for (const [value, text] of FEEDS) {
+      const o = document.createElement("option");
+      o.value = value;
+      o.textContent = text;
+      o.selected = value === this.feed;
+      feedSel.append(o);
+    }
+    feedSel.addEventListener("change", () => {
+      this.feed = feedSel.value;
+      saveString(FEED_KEY, feedSel.value);
+      closeDetails(this);
+      this.refreshSoon(0);
+      changed();
+    });
+    wrap.append(feedSel, " ", magSel, " ", perSel, legend);
     return wrap;
   }
 
   protected describe(fc: FeatureCollection): string {
-    const what = FEED_MODE === "fixtures" ? "sample (M2.5+, week)" : `${this.mag[1]}, ${this.period[1]}`;
+    const what = FEED_MODE === "fixtures" ? "sample (M2.5+, week)" : `${this.feed === "emsc" ? "EMSC" : "USGS"}, ${this.mag[1]}, ${this.period[1]}`;
     return `${fc.features.length.toLocaleString("en")} quakes · ${what}${this.note ? ` · ${this.note}` : ""}`;
   }
 
@@ -182,6 +220,39 @@ export class QuakesLayer extends DataLayer {
             alert: p.alert ?? null,
             kind: p.type ?? "earthquake",
             url: p.url ?? "",
+            src: "usgs",
+            sel: id === this.selected,
+          },
+        };
+      });
+  }
+
+  /** EMSC-CSEM GeoJSON → our properties (unid is the event id; flynn_region the place). */
+  private fromEmsc(data: FeatureCollection, now: number): GeoJSON.Feature[] {
+    return data.features
+      .filter((f) => f.geometry?.type === "Point" && typeof f.properties?.mag === "number")
+      .map((f) => {
+        const p = f.properties ?? {};
+        const id = String(p.unid ?? f.id ?? "");
+        const time = Date.parse(String(p.time));
+        return {
+          type: "Feature" as const,
+          geometry: f.geometry,
+          properties: {
+            id,
+            mag: p.mag,
+            place: p.flynn_region ?? "",
+            time,
+            ageH: (now - time) / HOUR,
+            depth: Number(p.depth) || null,
+            magType: p.magtype ?? "",
+            status: "",
+            tsunami: 0,
+            felt: null,
+            alert: null,
+            kind: "earthquake",
+            url: `https://www.emsc-csem.org/Earthquake/earthquake.php?id=${encodeURIComponent(id)}`,
+            src: "emsc",
             sel: id === this.selected,
           },
         };
@@ -212,6 +283,7 @@ export class QuakesLayer extends DataLayer {
           magType: c[9] ?? "",
           url: `https://earthquake.usgs.gov/earthquakes/eventpage/${encodeURIComponent(c[0])}`,
           kind: "earthquake",
+          src: "usgs",
           sel: c[0] === this.selected,
         },
       });
@@ -225,6 +297,11 @@ export class QuakesLayer extends DataLayer {
     let features: GeoJSON.Feature[];
     if (FEED_MODE === "fixtures") {
       features = this.fromGeoJson(await fetchJson<FeatureCollection>(fixtureUrl("quakes-usgs-2.5_week.geojson"), signal), now);
+    } else if (this.feed === "emsc") {
+      // EMSC-CSEM FDSN query, Europe bounding box, GeoJSON out (CORS *).
+      const start = new Date(now - this.period[2] * HOUR).toISOString();
+      const q = `format=json&minlatitude=${EMSC_BBOX.minlatitude}&maxlatitude=${EMSC_BBOX.maxlatitude}&minlongitude=${EMSC_BBOX.minlongitude}&maxlongitude=${EMSC_BBOX.maxlongitude}&minmagnitude=${Math.max(this.mag[2], 0)}&starttime=${encodeURIComponent(start)}&orderby=magnitude&limit=${MAX_EVENTS}`;
+      features = this.fromEmsc(await fetchJson<FeatureCollection>(`${EMSC}/query?${q}`, signal), now);
     } else if (SUMMARY_MAGS.has(this.mag[0]) && SUMMARY_PERIODS.has(this.period[0])) {
       const file = `${this.mag[0] === "all" ? "all" : this.mag[0]}_${this.period[0]}`;
       features = this.fromGeoJson(await fetchJson<FeatureCollection>(`${SUMMARY}/${file}.geojson`, signal), now);
@@ -340,16 +417,16 @@ export class QuakesLayer extends DataLayer {
     if (p.alert) rows.push(["PAGER alert", String(p.alert)]);
     if (Number(p.tsunami) === 1) rows.push(["Tsunami", "flagged by USGS (check official warnings)"]);
     rows.push(["Status", p.status === "reviewed" ? "reviewed by a seismologist" : "automatic (may change)"]);
-    const href = safeUsgsUrl(p.url);
+    const href = p.src === "emsc" ? safeEmscUrl(p.url) : safeUsgsUrl(p.url);
     if (href) {
       const a = document.createElement("a");
       a.href = href;
       a.target = "_blank";
       a.rel = "noopener";
-      a.textContent = "USGS event page";
+      a.textContent = p.src === "emsc" ? "EMSC event page" : "USGS event page";
       rows.push(["More", a]);
     }
-    rows.push(["Source", "USGS"]);
+    rows.push(["Source", p.src === "emsc" ? "EMSC-CSEM (Europe)" : "USGS"]);
     return buildCard(`M ${Number(p.mag).toFixed(1)} earthquake`, rows);
   }
 }

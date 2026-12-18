@@ -17,7 +17,7 @@ graphics, with no accounts, no tracking and no ads.
 | --- | --- | --- |
 | Aircraft | [adsb.lol](https://adsb.lol) (or [adsb.fi](https://adsb.fi)) | Positions every 5–10 s, smooth movement in between. Click a plane for its route guess, rough ETA and today's path. |
 | Ships (AIS) | [AISStream](https://aisstream.io) | Coloured by type; moving ships point along their course. |
-| Earthquakes | [USGS](https://earthquake.usgs.gov) | Pick a minimum magnitude and a period from the last hour to 20 years. |
+| Earthquakes | [USGS](https://earthquake.usgs.gov) (worldwide) or [EMSC](https://www.emsc-csem.org/) (Europe detail) | Pick a minimum magnitude and a period from the last hour to 20 years. |
 | Weather radar | [RainViewer](https://www.rainviewer.com/api.html) | Live radar tiles for 1200+ stations worldwide; play back the last 2 h. |
 | Aurora forecast | [NOAA SWPC OVATION](https://www.spaceweather.gov/products/aurora-30-minute-forecast) | 30-minute aurora probability for both hemispheres; pick a minimum probability. |
 | Wildfires | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) | Near-real-time satellite fire hotspots for your current view, last 24 h; sized by fire power, coloured by confidence. Needs the relay's free FIRMS key. |

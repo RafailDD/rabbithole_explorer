@@ -91,6 +91,13 @@ export const SOURCES: DataSource[] = [
     terms: "US public domain; courtesy credit.",
   },
   {
+    id: "emsc",
+    name: "EMSC-CSEM (European-Mediterranean Seismological Centre)",
+    url: "https://www.emsc-csem.org/",
+    credit: "Earthquakes (Europe): EMSC-CSEM",
+    terms: "FDSN event query (GeoJSON, open CORS, no key), restricted to a Europe bounding box, same magnitude × period selects as USGS. Reviewed European catalog; courtesy credit.",
+  },
+  {
     id: "celestrak",
     name: "CelesTrak",
     url: "https://celestrak.org/",
