@@ -29,6 +29,7 @@ import { initialBasemap, initialLayerIds, saveLayerIds } from "./state";
 import { buildBasemapPicker } from "./ui/basemap-picker";
 import { buildRelayPicker } from "./ui/relay-picker";
 import { buildSearch } from "./ui/search";
+import { buildVisitors } from "./ui/visitors";
 import { buildAbout, buildPanel, updateCredits } from "./ui/panel";
 
 // Background map: from the URL / localStorage; "none" (plain) for the offline tests. If the
@@ -69,8 +70,11 @@ map.on("load", () => {
   const layersList = panel.querySelector(".layers")!;
   layersList.before(buildSearch(map));
   if (BASEMAP_ENABLED) layersList.before(buildBasemapPicker(map, basemapId, () => updateCredits(credits, registry, openAbout)));
-  // Which relay serves aircraft, ships and webcams (hosted, this computer, or custom).
-  if (FEED_MODE === "live") layersList.before(buildRelayPicker());
+  // Which relay serves aircraft, ships, webcams, fires and buoys (hosted, this computer, or custom).
+  if (FEED_MODE === "live") {
+    layersList.before(buildRelayPicker());
+    layersList.before(buildVisitors());
+  }
 
   const sync = () => {
     saveLayerIds(registry.enabledIds());

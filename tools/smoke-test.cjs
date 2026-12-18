@@ -63,6 +63,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const fires = { relay: 0, fixture: 0 };
   const volc = { gvp: 0, cap: 0, fixture: 0 };
   const buoys = { relay: 0, fixture: 0 };
+  const vis = { ping: 0, get: 0 };
   const requests = [];
   page.on("request", (r) => {
     requests.push(r.url());
@@ -77,6 +78,8 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     if (/volcano.*sample/.test(r.url())) volc.fixture++;
     if (/:8787\/buoys\//.test(r.url())) buoys.relay++;
     if (/buoys-sample\.kml/.test(r.url())) buoys.fixture++;
+    if (/:8787\/visit(\?|$)/.test(r.url())) vis.ping++;
+    if (/:8787\/visitors/.test(r.url())) vis.get++;
     if (/:8787\/air\//.test(r.url())) proxy.n++; // aircraft requests go to the relay
     if (/earthquake\.usgs\.gov|quakes-usgs/.test(r.url())) usgs.n++;
     if (/decoder-aircraft|:8090\/data\/aircraft/.test(r.url())) dec.n++;
@@ -86,7 +89,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -104,7 +107,7 @@ async function expand(page, id) {
   await sleep(6000);
   check(!(await isChecked(a.page)), "fresh visit: antenna layer off by default");
   check(a.hits.n === 0, `fresh visit: 0 requests while off (got ${a.hits.n})`);
-  check(a.proxy.n === 0 && a.usgs.n === 0 && a.dec.n === 0 && a.sat.n === 0 && a.lora.snap === 0, `fresh visit: no aircraft, quake, decoder or satellite requests (got ${a.proxy.n}/${a.usgs.n}/${a.dec.n}/${a.sat.n})`);
+  check(a.proxy.n === 0 && a.usgs.n === 0 && a.dec.n === 0 && a.sat.n === 0 && a.lora.snap === 0 && a.vis.ping === 0, `fresh visit: no aircraft, quake, decoder, satellite or visit-ping requests (got ${a.proxy.n}/${a.usgs.n}/${a.dec.n}/${a.sat.n}/${a.vis.ping})`);
 
   // 2. Turn it on: requests start, features drawn, URL updated.
   await a.page.check('input[data-layer="mine"]');
@@ -296,6 +299,16 @@ async function expand(page, id) {
   check(bf.buoys.fixture === 1 && bf.buoys.relay === 0, `buoys fixture: only the sample file fetched (${bf.buoys.fixture}/${bf.buoys.relay})`);
   check(bf.errors.length === 0, `buoys fixture: no console errors (${bf.errors.join(" | ")})`);
   await bf.ctx.close();
+
+  // 7i. Visitor counter: one /visit ping per live page load; graceful readout without a relay.
+  const vv = await openPage(browser, "&feeds=live&layers=", RIVIERA);
+  await vv.page.waitForFunction(() => (document.querySelector("#visitors")?.textContent || "").length > 5, null, { timeout: 15000 }).catch(() => {});
+  await sleep(2000);
+  const vStatus = await vv.page.textContent("#visitors");
+  check(vv.vis.ping === 1, `visitors: exactly one /visit ping per page load (got ${vv.vis.ping})`);
+  check(/page loads seen|not reachable/.test(vStatus), `visitors: readout rendered (${vStatus})`);
+  check(vv.errors.length === 0, `visitors: no console errors (${vv.errors.join(" | ")})`);
+  await vv.ctx.close();
 
   // 8. Aircraft from the recorded fixture: drawn, and a click opens the card.
   const f = await openPage(browser, "&feeds=fixtures&layers=air", RIVIERA);

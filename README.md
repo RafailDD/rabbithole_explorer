@@ -39,6 +39,8 @@ imagery from [MapTiler](https://www.maptiler.com). Place search uses
 ## Privacy and ethics
 
 - No accounts, cookies, analytics or ads. Your settings stay in your own browser.
+- The relay counts page loads per country for its visitor counter (Cloudflare's country header
+  only): no IPs, cookies or IDs are stored, and the numbers are loads, not unique visitors.
 - Nothing is stored: no history of aircraft or ships, short trails in memory only.
 - No military filters, no owner names, no search or alerts by registration, tail number or
   ship ID.

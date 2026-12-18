@@ -69,6 +69,16 @@ export default {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
       return buoyObs(env, origin!);
     }
+    if (url.pathname === "/visit" || url.pathname === "/visitors") {
+      // Visitor counter: page loads per country (from Cloudflare's CF-IPCountry header).
+      // No IPs, cookies or IDs are stored — only per-country load counts.
+      if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
+      const res = await env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch(req);
+      const headers = new Headers(res.headers);
+      headers.set("access-control-allow-origin", origin!);
+      headers.set("cache-control", "no-store");
+      return new Response(res.body, { status: res.status, headers });
+    }
     if (url.pathname === "/status") {
       // Diagnostics for the owner, readable in a browser: counters only, no ship or viewer data.
       return env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch(req);
@@ -79,7 +89,7 @@ export default {
       if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") return new Response("expected a WebSocket", { status: 426 });
       return env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch(req);
     }
-    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /fires/area/csv/<source>/<w,s,e,n>/<days>, /buoys/obs, /health, /status", { status: 404 });
+    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /fires/area/csv/<source>/<w,s,e,n>/<days>, /buoys/obs, /visit, /visitors, /health, /status", { status: 404 });
   },
 };
 
@@ -312,7 +322,10 @@ export class ShipsRelay {
   ) {}
 
   async fetch(req: Request): Promise<Response> {
-    if (new URL(req.url).pathname === "/status") return this.statusPage();
+    const path = new URL(req.url).pathname;
+    if (path === "/status") return this.statusPage();
+    if (path === "/visit") return this.recordVisit(req);
+    if (path === "/visitors") return this.visitors();
     if (this.viewers.size >= MAX_VIEWERS) return new Response("busy", { status: 503 });
     const pair = new WebSocketPair();
     const [client, server] = [pair[0], pair[1]];
@@ -326,6 +339,24 @@ export class ShipsRelay {
     // Tell the page this relay's limits (a self-hosted relay may allow bigger views).
     this.send(server, { t: "hello", maxSpan: Number(this.env.SHIPS_MAX_SPAN_DEG) || DEFAULT_MAX_SPAN_DEG });
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** Count one page load for the visitor's country (CF-IPCountry). Nothing else is stored. */
+  private recordVisit(req: Request): Response {
+    const cc = (req.cf?.ipCountry as string) || "??";
+    this.state.storage.sql.exec("CREATE TABLE IF NOT EXISTS visits (country TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)");
+    this.state.storage.sql.exec("INSERT INTO visits (country, n) VALUES (?, 1) ON CONFLICT(country) DO UPDATE SET n = n + 1", cc);
+    return new Response(null, { status: 204 });
+  }
+
+  /** Per-country page-load counts, biggest first. Loads, not unique visitors. */
+  private visitors(): Response {
+    this.state.storage.sql.exec("CREATE TABLE IF NOT EXISTS visits (country TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)");
+    const rows = this.state.storage.sql.exec("SELECT country, n FROM visits ORDER BY n DESC LIMIT 25").toArray() as { country: string; n: number }[];
+    const total = this.state.storage.sql.exec("SELECT COALESCE(SUM(n), 0) AS s FROM visits").one().s as number;
+    return new Response(JSON.stringify({ total, countries: rows.map((r) => [r.country, r.n]) }), {
+      headers: { "content-type": "application/json" },
+    });
   }
 
   private statusPage(): Response {

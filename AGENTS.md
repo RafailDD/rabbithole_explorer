@@ -123,7 +123,7 @@ parts: `npm run dev` / `npm run selfhost` and the smoke test work as written.
   hover → small tooltip (callsign · altitude); × / Esc / click on empty map deselects.
   Registrations deliberately not shown.
 - `src/layers/ships.ts` — ships layer (see Decisions); fixtures `public/fixtures/ships-sample.json`.
-- `worker/` — Cloudflare Worker `rabbithole-relay` (own `package.json`, wrangler 4.151.1): `src/index.ts` = `/health`, `/air/<feed>/<path>` (aircraft), `/ships` → Durable Object `ShipsRelay` (SQLite class, free plan), `/webcams/tile/z/x/y` (Windy, 10-min cache), `/fires/area/csv/<source>/<w,s,e,n>/<days>` (NASA FIRMS, 10-min cache, key `FIRMS_KEY`), `/buoys/obs` (NOAA NDBC KML, 30-min cache). `AISSTREAM_URL` var overrides the upstream (sandbox bridge). `/status` = JSON diagnostics (upstream state, HTTP of last connect, messages received, last close/error, ship counts; no ship or viewer data). Every upstream close or error while viewers watch is shown in the panel. **AISStream allows one connection per key** (a second one is cut with 1006 within ~2 s): never run sandbox probes or a local relay with the same key while the deployed relay is in use; the relay reports "key already in use" and waits 60 s. AISStream sends **binary frames, which arrive as a `Blob` on Cloudflare** (Node gives text): the relay reads them with `blob.text()`; the sandbox bridge forwards binary to reproduce this. Durable Object instance name `INSTANCE` (`ships-v2`): bump it to force a fresh instance (an old instance kept running old code after a deploy, 15 Oct). Commands in `worker/`: `npm run dev` (:8787), `npx wrangler secret put AISSTREAM_KEY`, `npx wrangler deploy`.
+- `worker/` — Cloudflare Worker `rabbithole-relay` (own `package.json`, wrangler 4.151.1): `src/index.ts` = `/health`, `/air/<feed>/<path>` (aircraft), `/ships` → Durable Object `ShipsRelay` (SQLite class, free plan), `/webcams/tile/z/x/y` (Windy, 10-min cache), `/fires/area/csv/<source>/<w,s,e,n>/<days>` (NASA FIRMS, 10-min cache, key `FIRMS_KEY`), `/buoys/obs` (NOAA NDBC KML, 30-min cache), `/visit` + `/visitors` (visitor counter, step 10). `AISSTREAM_URL` var overrides the upstream (sandbox bridge). `/status` = JSON diagnostics (upstream state, HTTP of last connect, messages received, last close/error, ship counts; no ship or viewer data). Every upstream close or error while viewers watch is shown in the panel. **AISStream allows one connection per key** (a second one is cut with 1006 within ~2 s): never run sandbox probes or a local relay with the same key while the deployed relay is in use; the relay reports "key already in use" and waits 60 s. AISStream sends **binary frames, which arrive as a `Blob` on Cloudflare** (Node gives text): the relay reads them with `blob.text()`; the sandbox bridge forwards binary to reproduce this. Durable Object instance name `INSTANCE` (`ships-v2`): bump it to force a fresh instance (an old instance kept running old code after a deploy, 15 Oct). Commands in `worker/`: `npm run dev` (:8787), `npx wrangler secret put AISSTREAM_KEY`, `npx wrangler deploy`.
 - `src/relay.ts` + `src/ui/relay-picker.ts` — relay address (localStorage `rhe.relay.url`; default `VITE_RELAY_URL`, else
   `http://localhost:8787`), change listeners, the "Relay:" picker. `tools/setup.mjs` / `tools/selfhost.mjs` — `npm run setup` /
   `npm run selfhost` (see Decisions).
@@ -171,6 +171,8 @@ parts: `npm run dev` / `npm run selfhost` and the smoke test work as written.
   About dialog (DOM built with textContent, no innerHTML). Dev-only "data: live feeds / saved samples" switch.
 - `src/ui/search.ts` — place search: coordinates (decimal or DMS) parsed locally; anything else → OSM Nominatim
   on Enter only (max 1/s, no type-ahead); red pin in `search-src`. Places only, never aircraft/registrations.
+- `src/ui/visitors.ts` — visitor counter readout under the Relay picker (step 10): one `/visit` ping per page
+  load, `/visitors` polled every 60 s, pauses when the tab is hidden (see Decisions/backlog).
 - `public/fixtures/` — hand-written sample data. `tools/` — feed probe, smoke test.
 
 Versions pinned: maplibre-gl 6.11.2 (ESM-only; worker wired via `?worker&url` + `setWorkerUrl`),
@@ -205,7 +207,8 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 9d | Wildfires layer (NASA FIRMS via relay `/fires/…`, FIRMS_KEY secret) | **Done in sandbox** (build + smoke test + worker type-check), PR #9 |
 | 9e | Volcanoes layer (Smithsonian GVP via ArcGIS mirror + USGS alerts) | **Done in sandbox** (build + smoke test), PR #10 |
 | 9f | Ocean buoys layer (NOAA NDBC KML via relay `/buoys/obs`) | **Done in sandbox** (build + smoke test + worker type-check), PR #11 |
-| 9g | Retake the 4 README screenshots with the new (8e) look | **Done** (headless Chromium, live feeds via sandbox proxy; same 4 views; no webcam pictures, no home location), PR open |
+| 9g | Retake the 4 README screenshots with the new (8e) look | **Done** (headless Chromium, live feeds via sandbox proxy; same 4 views; no webcam pictures, no home location), PR #12 |
+| 10 | Visitor counter: relay `/visit` + `/visitors` (per-country page-load counts from CF-IPCountry, SQLite in the DO; no IPs/cookies/IDs), panel readout + one ping per page load | **Done in sandbox** (build + worker type-check + smoke test), PR open |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 
@@ -215,7 +218,7 @@ the legal/ethics row above. Notes per idea:
 
 | Idea | Likely source | Notes |
 | --- | --- | --- |
-| Visitor counter by country (overlay + full list under the toggle) | Our Cloudflare Worker (step 5): country from Cloudflare's `CF-IPCountry` header, one counter per country | Idea, parked (15 Oct). If built: count page loads only (no IPs, cookies or IDs stored, so not unique visitors), stated on the About panel. Only meaningful once public. |
+| Visitor counter by country (overlay + full list under the toggle) | Our Cloudflare Worker (step 5): country from Cloudflare's `CF-IPCountry` header, one counter per country | Idea, parked (15 Oct). If built: count page loads only (no IPs, cookies or IDs stored, so not unique visitors), stated on the About panel. Only meaningful once public. **Built as step 10** (panel readout, not a map overlay): relay `/visit` (POST, once per page load, fire-and-forget) + `/visitors` (top 25 countries + total, SQLite `visits` table in the DO), shown under the Relay picker, polled 60 s. |
 | Geocaching | OpenCaching network (opencaching.de / .pl / .us…) via its OKAPI (open, free consumer key) | geocaching.com's API is partner-only: not usable. |
 | User-curated maps with messages | Community maps the owner has collected (to be listed) | Review each one before integrating: its terms/licence and API or export, and whether pins or messages identify private people or addresses (if so, not shown as such: legal/ethics row). |
 | Crime reports | Official open data, aggregated: UK data.police.uk (anonymised street-level API), France data.gouv.fr crime statistics per commune (yearly), US city open-data portals | Aggregated / area-level only (choropleth by area), never incident pins tied to people or homes. |
