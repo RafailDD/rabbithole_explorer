@@ -1,6 +1,6 @@
-# rabbithole relay (Cloudflare Worker): aircraft feeds (no CORS), ships (AISStream) and
-# webcams (Windy) for the page. Keys are secrets, never in git:
-#   hosted:       npx wrangler secret put AISSTREAM_KEY   /   npx wrangler secret put WINDY_KEY
+# rabbithole relay (Cloudflare Worker): aircraft feeds (no CORS), ships (AISStream), webcams
+# (Windy) and wildfires (NASA FIRMS) for the page. Keys are secrets, never in git:
+#   hosted:       npx wrangler secret put AISSTREAM_KEY / WINDY_KEY / FIRMS_KEY
 #   self-hosted:  worker/.dev.vars (written by `npm run setup`), used by `npm run selfhost`
 # Values in worker/.dev.vars also override the [vars] below when running locally, e.g.
 #   SHIPS_MAX_SPAN_DEG=40  (bigger ship views for your own relay)   WEBCAM_CACHE_S=300

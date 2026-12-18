@@ -1,4 +1,4 @@
-// npm run setup: store your own AISStream and Windy keys for the self-hosted relay.
+// npm run setup: store your own AISStream, Windy and NASA FIRMS keys for the self-hosted relay.
 // Writes worker/.dev.vars (git-ignored, stays on this computer). Run again any time to change
 // a key; press Enter to keep the current one. Aircraft need no key.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -8,6 +8,7 @@ const FILE = new URL("../worker/.dev.vars", import.meta.url);
 const KEYS = [
   ["AISSTREAM_KEY", "AISStream key (ships)", "free at https://aisstream.io (sign in with GitHub, then API Keys)"],
   ["WINDY_KEY", "Windy Webcams key (webcams)", "free at https://api.windy.com (Webcams API, free plan)"],
+  ["FIRMS_KEY", "NASA FIRMS MAP_KEY (wildfires)", "free at https://firms.modaps.eosdis.nasa.gov/api/map_key/ (emailed to you)"],
 ];
 
 const lines = existsSync(FILE) ? readFileSync(FILE, "utf8").split("\n") : [];
@@ -27,7 +28,7 @@ for (const [name, label, where] of KEYS) {
 rl.close();
 
 // Keep any other settings already in the file (e.g. SHIPS_MAX_SPAN_DEG), rewrite the keys.
-const others = lines.filter((l) => l.trim() && !/^(AISSTREAM_KEY|WINDY_KEY)=/.test(l) && !l.startsWith("# rabbithole"));
+const others = lines.filter((l) => l.trim() && !/^(AISSTREAM_KEY|WINDY_KEY|FIRMS_KEY)=/.test(l) && !l.startsWith("# rabbithole"));
 const out = ["# rabbithole relay settings for `npm run selfhost` (git-ignored: never commit this file)"];
 for (const [name] of KEYS) if (current.get(name)) out.push(`${name}=${current.get(name)}`);
 writeFileSync(FILE, [...out, ...others, ""].join("\n"));

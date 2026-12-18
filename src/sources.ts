@@ -126,6 +126,13 @@ export const SOURCES: DataSource[] = [
     terms: "US government work (public domain); courtesy credit. Global 1° grid of aurora probability for both hemispheres, fetched directly by your browser (open CORS) and polled every 30 minutes; only cells above the chosen probability are drawn.",
   },
   {
+    id: "nasafirms",
+    name: "NASA FIRMS (LANCE) active fires",
+    url: "https://firms.modaps.eosdis.nasa.gov/",
+    credit: "Wildfires: NASA FIRMS",
+    terms: "US government work (public domain); courtesy credit. Near-real-time satellite fire hotspots (MODIS/VIIRS). Free MAP_KEY held as a secret by our Cloudflare Worker (FIRMS sends no CORS header); the page asks the relay for its current view, last 24 h, and the relay caches each box for 10 minutes.",
+  },
+  {
     id: "rainviewer",
     name: "RainViewer Weather Maps API",
     url: "https://www.rainviewer.com/api.html",

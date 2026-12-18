@@ -60,6 +60,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const lora = { snap: 0, api: 0 };
   const rain = { n: 0, tiles: 0 };
   const ovation = { n: 0 };
+  const fires = { relay: 0, fixture: 0 };
   const requests = [];
   page.on("request", (r) => {
     requests.push(r.url());
@@ -67,6 +68,8 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     if (/api\.rainviewer\.com/.test(r.url())) rain.n++;
     if (/tilecache\.rainviewer\.com/.test(r.url())) rain.tiles++;
     if (/services\.swpc\.noaa\.gov|ovation-sample/.test(r.url())) ovation.n++;
+    if (/:8787\/fires\//.test(r.url())) fires.relay++;
+    if (/fires-sample\.csv/.test(r.url())) fires.fixture++;
     if (/:8787\/air\//.test(r.url())) proxy.n++; // aircraft requests go to the relay
     if (/earthquake\.usgs\.gov|quakes-usgs/.test(r.url())) usgs.n++;
     if (/decoder-aircraft|:8090\/data\/aircraft/.test(r.url())) dec.n++;
@@ -76,7 +79,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -245,6 +248,27 @@ async function expand(page, id) {
     check(al.errors.length === 0, `aurora live: no console errors (${al.errors.join(" | ")})`);
     await al.ctx.close();
   }
+
+  // 7f. Wildfires: fixtures mode draws the saved sample and never calls the relay; live mode
+  // without a relay must fail gracefully with a readable message (no key here in the sandbox).
+  const ff = await openPage(browser, "&feeds=fixtures&layers=fires", "#4/40/10");
+  await ff.page.waitForFunction(() => /fires in view/.test(document.querySelector('[data-status="fires"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  await ff.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["fires-points"] }).length > 3, null, { timeout: 10000 }).catch(() => {});
+  const ffDrawn = await ff.page.evaluate(() => window.__rhe.map.queryRenderedFeatures({ layers: ["fires-points"] }).length);
+  check(/fires in view/.test(await ff.page.textContent('[data-status="fires"]')) && ffDrawn > 3, `fires fixture: hotspots drawn (${await ff.page.textContent('[data-status="fires"]')}, ${ffDrawn} in view)`);
+  check(ff.fires.fixture === 1 && ff.fires.relay === 0, `fires fixture: only the sample file fetched (${ff.fires.fixture}/${ff.fires.relay})`);
+  await ff.page.click('[data-expand="fires"]').catch(() => {});
+  await ff.page.selectOption("#fires-source", "MODIS_NRT");
+  await ff.page.waitForFunction(() => /MODIS NRT/.test(document.querySelector('[data-status="fires"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  check(/MODIS NRT/.test(await ff.page.textContent('[data-status="fires"]')), `fires fixture: satellite select works (${await ff.page.textContent('[data-status="fires"]')})`);
+  check(ff.errors.length === 0, `fires fixture: no console errors (${ff.errors.join(" | ")})`);
+  await ff.ctx.close();
+  const fl = await openPage(browser, "&feeds=live&layers=fires", "#4/40/10");
+  await fl.page.waitForFunction(() => /fires in view|error/.test(document.querySelector('[data-status="fires"]').textContent), null, { timeout: 15000 }).catch(() => {});
+  const flStatus = await fl.page.textContent('[data-status="fires"]');
+  check(/error/.test(flStatus), `fires live without relay/key: readable error, no crash (${flStatus})`);
+  check(fl.errors.length === 0, `fires live: no console errors (${fl.errors.join(" | ")})`);
+  await fl.ctx.close();
 
   // 8. Aircraft from the recorded fixture: drawn, and a click opens the card.
   const f = await openPage(browser, "&feeds=fixtures&layers=air", RIVIERA);
