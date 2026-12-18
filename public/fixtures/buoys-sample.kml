@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://earth.google.com/kml/2.2" xmlns:atom="http://www.w3.org/2005/Atom">
+<Document>
+  <name>Marine Obs via NDBC</name>
+  <atom:author>
+    <atom:name>NOAA National Data Buoy Center (NDBC)</atom:name>
+  </atom:author>
+  <atom:link href="https://www.ndbc.noaa.gov/" />
+  <open>1</open>
+  <Style id="stationStyle">
+    <BalloonStyle>
+      <!-- a background color for the balloon -->
+      <color>80ffffff</color>
+      <!-- styling of the balloon text -->
+      <text><![CDATA[
+      <table border="0" cellpadding="0" cellspacing="0" width="300" align="left"><tr><td>
+      <b>Station $[name]</b>
+      <br/>
+      $[description]
+      <br/><br/>
+      <a href="https://www.ndbc.noaa.gov/station_page.php?station=$[name]">See more observations from $[name]</a>
+      </td></tr></table>
+      ]]></text>
+    </BalloonStyle>
+  </Style>
+  <Style id="shipStyle">
+    <BalloonStyle>
+      <!-- a background color for the balloon -->
+      <color>80ffffff</color>
+      <!-- styling of the balloon text -->
+      <text><![CDATA[
+      <table border="0" cellpadding="0" cellspacing="0" width="300" align="left"><tr><td>
+      <b>$[name]</b>
+      <br/>
+      $[description]
+      </td></tr></table>
+      ]]></text>
+    </BalloonStyle>
+  </Style>
+  <Style id="taoStyle">
+    <BalloonStyle>
+      <!-- a background color for the balloon -->
+      <color>80ffffff</color>
+      <!-- styling of the balloon text -->
+      <text><![CDATA[
+      <table border="0" cellpadding="0" cellspacing="0" width="300" align="left"><tr><td>
+      <b>Station $[name]</b>
+      <br/><br/>
+      $[description]
+      </td></tr></table>
+      ]]></text>
+    </BalloonStyle>
+  </Style>
+<Folder>
+<name>Marine Obs by Station Owner</name>
+<open>1</open>
+<description>List of active stations by Station Owner with their recent marine observations (when available).</description>
+<Folder>
+	<name>Alaska Ocean Observing System Stations</name>
+	<open>0</open>
+	<description>Stations owned and maintained by Alaska Ocean Observing System</description>
+	<Placemark>
+		<name>46108</name>
+		<visibility>1</visibility>
+		<Snippet>Station 46108 - Lower Cook Inlet (204)</Snippet>
+		<description><![CDATA[<b>Alaska Ocean Observing System</b><br /><b>Location:</b> 59.598N 151.828W
+<br /><b>12/18/2026 1030 UTC</b><br /><b>Significant Wave Height:</b> 2.6 ft<br />
+<b>Dominant Wave period:</b> 6 sec<br />
+<b>Mean Wave Direction:</b> SW (236&#176;)<br />
+<b>Water Temperature:</b> 43.2 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-151.828,59.598,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-151.828</longitude>
+			<latitude>59.598</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark><Placemark>
+		<name>41159</name>
+		<visibility>1</visibility>
+		<Snippet>Station 41159 - Onslow Bay Outer, NC (217)</Snippet>
+		<description><![CDATA[<b>CORMP</b><br /><b>Location:</b> 34.211N 76.944W
+<br /><b>12/18/2026 1056 UTC</b><br /><b>Significant Wave Height:</b> 4.3 ft<br />
+<b>Dominant Wave period:</b> 9 sec<br />
+<b>Mean Wave Direction:</b> ESE (121&#176;)<br />
+<b>Water Temperature:</b> 67.6 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-76.944,34.211,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-76.944</longitude>
+			<latitude>34.211</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark><Placemark>
+		<name>46132</name>
+		<visibility>1</visibility>
+		<Snippet>Station 46132 - South Brooks</Snippet>
+		<description><![CDATA[<b>Environment and Climate Change Canada</b><br /><b>Location:</b> 49.78N 127.89W
+<br /><b>12/18/2026 1100 UTC</b><br /><b>Winds:</b> W (260&#176;) at 21.4 kts gusting to 27.2<br />
+<b>Significant Wave Height:</b> 22.3 ft<br />
+<b>Dominant Wave period:</b> 12 sec<br />
+<b>Atmospheric Pressure:</b> 29.89 in  and rising<br />
+<b>Air Temperature:</b> 49.6 &#176;F<br />
+<b>Water Temperature:</b> 53.2 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-127.89,49.78,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-127.89</longitude>
+			<latitude>49.78</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark><Placemark>
+		<name>46208</name>
+		<visibility>1</visibility>
+		<Snippet>Station 46208 - West Moresby</Snippet>
+		<description><![CDATA[<b>Environment and Climate Change Canada</b><br /><b>Location:</b> 52.52N 132.69W
+<br /><b>12/18/2026 1100 UTC</b><br /><b>Winds:</b> WSW (240&#176;) at 25.3 kts gusting to 33.0<br />
+<b>Significant Wave Height:</b> 26.6 ft<br />
+<b>Dominant Wave period:</b> 15 sec<br />
+<b>Atmospheric Pressure:</b> 29.56 in  and rising<br />
+<b>Air Temperature:</b> 44.8 &#176;F<br />
+<b>Water Temperature:</b> 49.1 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-132.69,52.52,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-132.69</longitude>
+			<latitude>52.52</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark><Placemark>
+		<name>51209</name>
+		<visibility>1</visibility>
+		<Snippet>Station 51209 - Aunuu, American Samoa (189)</Snippet>
+		<description><![CDATA[<b>Pacific Islands Ocean Observing System</b><br /><b>Location:</b> 14.273S 170.501W
+<br /><b>12/18/2026 0956 UTC</b><br /><b>Significant Wave Height:</b> 8.5 ft<br />
+<b>Dominant Wave period:</b> 9 sec<br />
+<b>Mean Wave Direction:</b> ESE (108&#176;)<br />
+<b>Air Temperature:</b> 82.2 &#176;F<br />
+<b>Water Temperature:</b> 83.1 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-170.501,-14.273,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-170.501</longitude>
+			<latitude>-14.273</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark><Placemark>
+		<name>62146</name>
+		<visibility>1</visibility>
+		<Snippet>Station 62146 - Lomond AWS</Snippet>
+		<description><![CDATA[<b>Private Industry Oil Platform</b><br /><b>Location:</b> 57.2N 2.1E
+<br /><b>12/18/2026 1000 UTC</b><br /><b>Winds:</b> SE (140&#176;) at 27.0 kts<br />
+<b>Significant Wave Height:</b> 11.8 ft<br />
+<b>Atmospheric Pressure:</b> 29.26 in  and falling<br />
+<b>Air Temperature:</b> 47.8 &#176;F<br />
+<b>Dew Point:</b> 47.8 &#176;F<br />
+<b>Visibility:</b> 5 nmi<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/oilrig.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>2.1,57.2,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>2.1</longitude>
+			<latitude>57.2</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark><Placemark>
+		<name>42354</name>
+		<visibility>1</visibility>
+		<Snippet>Station 42354 - Chandeleur Island SE, LA (279)</Snippet>
+		<description><![CDATA[<b>SCRIPPS</b><br /><b>Location:</b> 29.579N 88.645W
+<br /><b>12/18/2026 1030 UTC</b><br /><b>Significant Wave Height:</b> 2.3 ft<br />
+<b>Dominant Wave period:</b> 4 sec<br />
+<b>Mean Wave Direction:</b> NNE (19&#176;)<br />
+<b>Air Temperature:</b> 60.6 &#176;F<br />
+<b>Water Temperature:</b> 65.1 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-88.645,29.579,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-88.645</longitude>
+			<latitude>29.579</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark><Placemark>
+		<name>46224</name>
+		<visibility>1</visibility>
+		<Snippet>Station 46224 - Oceanside Offshore, CA (045)</Snippet>
+		<description><![CDATA[<b>SCRIPPS</b><br /><b>Location:</b> 33.178N 117.472W
+<br /><b>12/18/2026 1056 UTC</b><br /><b>Significant Wave Height:</b> 3.3 ft<br />
+<b>Dominant Wave period:</b> 20 sec<br />
+<b>Mean Wave Direction:</b> WSW (243&#176;)<br />
+<b>Water Temperature:</b> 70.3 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-117.472,33.178,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-117.472</longitude>
+			<latitude>33.178</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark><Placemark>
+		<name>46256</name>
+		<visibility>1</visibility>
+		<Snippet>Station 46256 - Long Beach Channel, CA (215)</Snippet>
+		<description><![CDATA[<b>SCRIPPS</b><br /><b>Location:</b> 33.7N 118.201W
+<br /><b>12/18/2026 1056 UTC</b><br /><b>Significant Wave Height:</b> 3.0 ft<br />
+<b>Dominant Wave period:</b> 20 sec<br />
+<b>Mean Wave Direction:</b> WSW (237&#176;)<br />
+<b>Water Temperature:</b> 70.3 &#176;F<br />
+]]></description>
+<styleUrl>#stationStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/mooredbuoyicon.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-118.201,33.7,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-118.201</longitude>
+			<latitude>33.7</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark><Placemark>
+		<name>SHIP</name>
+		<visibility>1</visibility>
+		<Snippet>Ship at 22.5S 70.7W</Snippet>
+		<description><![CDATA[<b>Location:</b> 22.5S 70.7W
+<br /><b>12/18/2026 1100 UTC</b><br /><b>Winds:</b> SW (220&#176;) at 6.0 kts<br />
+<b>Significant Wave Height:</b> 1.6 ft<br />
+<b>Dominant Wave period:</b> 3 sec<br />
+<b>Atmospheric Pressure:</b> 29.90 in  and steady<br />
+<b>Air Temperature:</b> 68.0 &#176;F<br />
+<b>Dew Point:</b> 62.1 &#176;F<br />
+<b>Water Temperature:</b> 77.0 &#176;F<br />
+<b>Visibility:</b> 11 nmi<br />
+]]></description>
+<styleUrl>#shipStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/ship.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-70.7,-22.5,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-70.7</longitude>
+			<latitude>-22.5</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark><Placemark>
+		<name>SHIP</name>
+		<visibility>1</visibility>
+		<Snippet>Ship at 32.1N 141.9E</Snippet>
+		<description><![CDATA[<b>Location:</b> 32.1N 141.9E
+<br /><b>12/18/2026 1000 UTC</b><br /><b>Winds:</b> WNW (300&#176;) at 29.0 kts<br />
+<b>Significant Wave Height:</b> 17.4 ft<br />
+<b>Atmospheric Pressure:</b> 30.15 in  and rising<br />
+<b>Air Temperature:</b> 69.1 &#176;F<br />
+<b>Dew Point:</b> 54.7 &#176;F<br />
+<b>Water Temperature:</b> 72.9 &#176;F<br />
+]]></description>
+<styleUrl>#shipStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/ship.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>141.9,32.1,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>141.9</longitude>
+			<latitude>32.1</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark><Placemark>
+		<name>SHIP</name>
+		<visibility>1</visibility>
+		<Snippet>Ship at 54.1N 141W</Snippet>
+		<description><![CDATA[<b>Location:</b> 54.1N 141W
+<br /><b>12/18/2026 1100 UTC</b><br /><b>Winds:</b> W (260&#176;) at 22.0 kts<br />
+<b>Significant Wave Height:</b> 13.1 ft<br />
+<b>Dominant Wave period:</b> 5 sec<br />
+<b>Atmospheric Pressure:</b> 29.08 in  and rising<br />
+<b>Air Temperature:</b> 32.0 &#176;F<br />
+<b>Dew Point:</b> 14.9 &#176;F<br />
+<b>Water Temperature:</b> 44.6 &#176;F<br />
+<b>Visibility:</b> 11 nmi<br />
+]]></description>
+<styleUrl>#shipStyle</styleUrl>
+		<Style>
+			<IconStyle>
+				<Icon>
+					<href>https://www.ndbc.noaa.gov/images/kml/ship.png</href>
+				</Icon>
+				<hotSpot x="0.5" y="0.5" xunits="fraction" yunits="fraction"/>
+			</IconStyle>
+		</Style>
+		<Point>
+			<coordinates>-141.0,54.1,0</coordinates>
+		</Point>
+		<LookAt>
+			<longitude>-141.0</longitude>
+			<latitude>54.1</latitude>
+			<altitude>0</altitude>
+			<range>482803.2</range>
+			<tilt>0</tilt>
+			<heading>0</heading>
+			<altitudeMode>clampToGround</altitudeMode>
+		</LookAt>
+	</Placemark></Document>
+</kml>

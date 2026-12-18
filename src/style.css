@@ -25,6 +25,7 @@
   --aurora: #66ff99;
   --ember: #ff6b35;
   --lava: #c94f6d;
+  --buoy: #f472b6;
   --teal: #00c6a9;
   --radius: 10px;
   --f-body: "Space Grotesk", system-ui, sans-serif;
@@ -346,6 +347,7 @@ button.link {
 [data-accent="aurora"] { --accent: var(--aurora); }
 [data-accent="fires"] { --accent: var(--ember); }
 [data-accent="volcanoes"] { --accent: var(--lava); }
+[data-accent="buoys"] { --accent: var(--buoy); }
 [data-accent="quakes"] { --accent: var(--magenta); }
 [data-accent="lora"] { --accent: var(--lime); }
 [data-accent="sats"] { --accent: var(--violet); }

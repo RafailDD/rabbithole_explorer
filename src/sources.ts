@@ -140,6 +140,13 @@ export const SOURCES: DataSource[] = [
     terms: "US public domain; courtesy credit. Current CAP alert levels for elevated volcanoes, fetched directly by your browser (open CORS), polled every 15 minutes.",
   },
   {
+    id: "noaa-ndbc",
+    name: "NOAA National Data Buoy Center (ocean buoys / marine stations)",
+    url: "https://www.ndbc.noaa.gov/",
+    credit: "Ocean buoys: NOAA NDBC",
+    terms: "US government work (public domain); courtesy credit. Latest reading of every marine station (wind, waves, temperatures) as one KML. NDBC sends no CORS header, so the page reads it through our relay, which caches it for 30 minutes; polled every 30 min. Station pages link to ndbc.noaa.gov.",
+  },
+  {
     id: "nasafirms",
     name: "NASA FIRMS (LANCE) active fires",
     url: "https://firms.modaps.eosdis.nasa.gov/",
