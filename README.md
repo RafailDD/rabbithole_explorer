@@ -21,6 +21,7 @@ graphics, with no accounts, no tracking and no ads.
 | Weather radar | [RainViewer](https://www.rainviewer.com/api.html) | Live radar tiles for 1200+ stations worldwide; play back the last 2 h. |
 | Aurora forecast | [NOAA SWPC OVATION](https://www.spaceweather.gov/products/aurora-30-minute-forecast) | 30-minute aurora probability for both hemispheres; pick a minimum probability. |
 | Wildfires | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) | Near-real-time satellite fire hotspots for your current view, last 24 h; sized by fire power, coloured by confidence. Needs the relay's free FIRMS key. |
+| Volcanoes | [Smithsonian GVP](https://volcano.si.edu/) + [USGS](https://volcanoes.usgs.gov/) | All 1,400+ Holocene volcanoes; those with an elevated alert are coloured by alert level. Click for the GVP profile. |
 | Satellites | [CelesTrak](https://celestrak.org) | Stations, GPS, weather and bright satellites, computed in your browser once a second. Click for the orbit track. |
 | LoRa gateways | [Packet Broker](https://mapper.packetbroker.net) | Daily snapshot; green = online. |
 | Webcams | [Windy](https://www.windy.com/webcams) | Latest picture and a 24 h timelapse for public webcams. |
@@ -88,7 +89,7 @@ Keys (free, optional; each one only enables its own layer):
 | Windy Webcams | Webcams | <https://api.windy.com> (Webcams API, free plan) |
 | MapTiler | Sharp satellite map | <https://cloud.maptiler.com/account/keys/>, pasted in the panel |
 
-Aircraft, earthquakes, weather radar, aurora, satellites, LoRa, live video and day/night need no key. Wildfires, ships and webcams use keys held only by the relay. `npm run setup`
+Aircraft, earthquakes, weather radar, aurora, volcanoes, satellites, LoRa, live video and day/night need no key. Wildfires, ships and webcams use keys held only by the relay. `npm run setup`
 writes the relay keys to `worker/.dev.vars`, which never leaves your computer and is ignored
 by git.
 

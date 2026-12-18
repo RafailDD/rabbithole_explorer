@@ -126,6 +126,20 @@ export const SOURCES: DataSource[] = [
     terms: "US government work (public domain); courtesy credit. Global 1° grid of aurora probability for both hemispheres, fetched directly by your browser (open CORS) and polled every 30 minutes; only cells above the chosen probability are drawn.",
   },
   {
+    id: "smithsonian-gvp",
+    name: "Smithsonian Global Volcanism Program (Volcanoes of the World)",
+    url: "https://volcano.si.edu/",
+    credit: "Volcanoes: Smithsonian GVP",
+    terms: "Holocene volcano list (1434 volcanoes), read from GVP's ArcGIS Online mirror (open CORS, GeoJSON); cached in your browser for 24 h. Cite: Global Volcanism Program, 2026, Volcanoes of the World (v5.4.1), Smithsonian Institution.",
+  },
+  {
+    id: "usgs-vhp",
+    name: "USGS Volcano Hazards Program (current alerts)",
+    url: "https://volcanoes.usgs.gov/",
+    credit: "Volcano alerts: USGS VHP",
+    terms: "US public domain; courtesy credit. Current CAP alert levels for elevated volcanoes, fetched directly by your browser (open CORS), polled every 15 minutes.",
+  },
+  {
     id: "nasafirms",
     name: "NASA FIRMS (LANCE) active fires",
     url: "https://firms.modaps.eosdis.nasa.gov/",
