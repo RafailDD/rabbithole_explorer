@@ -59,12 +59,14 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const tiles = { eox: 0, gibs: 0, ofm: 0, bad: 0 };
   const lora = { snap: 0, api: 0 };
   const rain = { n: 0, tiles: 0 };
+  const ovation = { n: 0 };
   const requests = [];
   page.on("request", (r) => {
     requests.push(r.url());
     if (FIXTURE.test(r.url())) hits.n++;
     if (/api\.rainviewer\.com/.test(r.url())) rain.n++;
     if (/tilecache\.rainviewer\.com/.test(r.url())) rain.tiles++;
+    if (/services\.swpc\.noaa\.gov|ovation-sample/.test(r.url())) ovation.n++;
     if (/:8787\/air\//.test(r.url())) proxy.n++; // aircraft requests go to the relay
     if (/earthquake\.usgs\.gov|quakes-usgs/.test(r.url())) usgs.n++;
     if (/decoder-aircraft|:8090\/data\/aircraft/.test(r.url())) dec.n++;
@@ -74,7 +76,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -219,6 +221,29 @@ async function expand(page, id) {
     check(rl.rain.n === nBefore, `radar off: 0 API requests in 2.5 s (got ${rl.rain.n - nBefore})`);
     check(rl.errors.length === 0, `radar live: no console errors (${rl.errors.join(" | ")})`);
     await rl.ctx.close();
+  }
+
+  // 7e. Aurora: fixtures mode draws the saved OVATION cells and never calls SWPC; live mode
+  // loads the real nowcast (guarded by NO_LIVE).
+  const af = await openPage(browser, "&feeds=fixtures&layers=aurora", "#3/70/-150");
+  await af.page.waitForFunction(() => /cells · prob/.test(document.querySelector('[data-status="aurora"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  await af.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["aurora-cells"] }).length > 50, null, { timeout: 10000 }).catch(() => {});
+  const afDrawn = await af.page.evaluate(() => window.__rhe.map.queryRenderedFeatures({ layers: ["aurora-cells"] }).length);
+  check(/cells · prob ≥ 10%/.test(await af.page.textContent('[data-status="aurora"]')) && afDrawn > 50, `aurora fixture: cells drawn (${await af.page.textContent('[data-status="aurora"]')}, ${afDrawn} in view)`);
+  check(af.ovation.n === 1 && !af.requests.some((u) => /services\.swpc\.noaa\.gov/.test(u)), `aurora fixture: only the sample file fetched (${af.ovation.n} request, 0 live)`);
+  await af.page.click('[data-expand="aurora"]').catch(() => {});
+  await af.page.selectOption("#aurora-min", "50");
+  await af.page.waitForFunction(() => /prob ≥ 50%/.test(document.querySelector('[data-status="aurora"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  check(/prob ≥ 50%/.test(await af.page.textContent('[data-status="aurora"]')), `aurora fixture: min-probability select works (${await af.page.textContent('[data-status="aurora"]')})`);
+  check(af.errors.length === 0, `aurora fixture: no console errors (${af.errors.join(" | ")})`);
+  await af.ctx.close();
+  if (!process.env.NO_LIVE) {
+    const al = await openPage(browser, "&feeds=live&layers=aurora", "#3/70/-150");
+    await al.page.waitForFunction(() => /cells · prob/.test(document.querySelector('[data-status="aurora"]').textContent), null, { timeout: 30000 }).catch(() => {});
+    const st = await al.page.textContent('[data-status="aurora"]');
+    check(/cells · prob ≥ 10% · forecast/.test(st) && al.ovation.n >= 1, `aurora live: nowcast loaded (${st})`);
+    check(al.errors.length === 0, `aurora live: no console errors (${al.errors.join(" | ")})`);
+    await al.ctx.close();
   }
 
   // 8. Aircraft from the recorded fixture: drawn, and a click opens the card.

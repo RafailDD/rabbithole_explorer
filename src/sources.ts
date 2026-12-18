@@ -119,6 +119,13 @@ export const SOURCES: DataSource[] = [
     terms: "Free plan. Public webcams listed through our Cloudflare Worker, which holds the API key and caches each map tile for 10 minutes. Pictures and timelapse players come straight from Windy and load only when you click a camera. Pictures belong to the camera operators; not to be republished.",
   },
   {
+    id: "noaa-ovation",
+    name: "NOAA SWPC OVATION Prime aurora nowcast",
+    url: "https://www.spaceweather.gov/products/aurora-30-minute-forecast",
+    credit: "Aurora forecast: NOAA SWPC OVATION",
+    terms: "US government work (public domain); courtesy credit. Global 1° grid of aurora probability for both hemispheres, fetched directly by your browser (open CORS) and polled every 30 minutes; only cells above the chosen probability are drawn.",
+  },
+  {
     id: "rainviewer",
     name: "RainViewer Weather Maps API",
     url: "https://www.rainviewer.com/api.html",

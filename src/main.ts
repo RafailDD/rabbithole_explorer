@@ -9,6 +9,7 @@ import "@fontsource/press-start-2p/latin-400.css";
 import "./style.css";
 import { AircraftLayer } from "./layers/aircraft";
 import { AntennaLayer } from "./layers/antenna";
+import { AuroraLayer } from "./layers/aurora";
 import { DayNightLayer } from "./layers/daynight";
 import { LoraLayer } from "./layers/lora";
 import { QuakesLayer } from "./layers/quakes";
@@ -42,6 +43,7 @@ map.on("load", () => {
   const registry = new LayerRegistry(map);
   registry.register(new DayNightLayer()); // first = drawn underneath everything else
   registry.register(new RadarLayer()); // above the night shade, under the point layers
+  registry.register(new AuroraLayer());
   registry.register(new QuakesLayer());
   registry.register(new LoraLayer());
   registry.register(new SatellitesLayer());
