@@ -19,6 +19,7 @@ import { SatellitesLayer } from "./layers/satellites";
 import { StreamsLayer } from "./layers/streams";
 import { WebcamsLayer } from "./layers/webcams";
 import { ShipsLayer } from "./layers/ships";
+import { VolcanoesLayer } from "./layers/volcanoes";
 import { LayerRegistry } from "./layers/registry";
 import { BASEMAPS, buildStyle, isDarkBasemap } from "./basemaps";
 import { BASEMAP_ENABLED, FEED_MODE } from "./config";
@@ -46,6 +47,7 @@ map.on("load", () => {
   registry.register(new RadarLayer()); // above the night shade, under the point layers
   registry.register(new AuroraLayer());
   registry.register(new FiresLayer());
+  registry.register(new VolcanoesLayer());
   registry.register(new QuakesLayer());
   registry.register(new LoraLayer());
   registry.register(new SatellitesLayer());
