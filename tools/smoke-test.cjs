@@ -486,7 +486,7 @@ async function expand(page, id) {
     paleo: getComputedStyle(document.querySelector(".paleo-overlay")).display,
     paleoSrc: document.querySelector(".paleo-overlay").currentSrc.slice(-20),
   }));
-  check(/540 Ma/.test(st1) && vis1.paleo === "block" && vis1.borders === "none" && /540ma\.jpg/.test(vis1.paleoSrc), `history: slider max shows 540 Ma continents (${st1}, ${JSON.stringify(vis1)})`);
+  check(/540 Ma · Cambrian/.test(st1) && vis1.paleo === "block" && vis1.borders === "none" && /540ma\.jpg/.test(vis1.paleoSrc), `history: slider max shows 540 Ma continents (${st1}, ${JSON.stringify(vis1)})`);
   // play button animates the slider
   await hi.page.click("#history-play");
   await sleep(1200);
