@@ -388,6 +388,63 @@ button.link {
   color: var(--muted);
 }
 
+/* "What's around here?" buttons and card rows. */
+.nearby {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.nearby button.armed {
+  background: var(--lime);
+}
+
+.nearby-status {
+  flex-basis: 100%;
+  font: 500 11px/1.5 var(--f-mono);
+  color: var(--muted);
+}
+
+.nearby-notes:empty {
+  display: none;
+}
+
+.nearby-note {
+  font: 500 11px/1.5 var(--f-mono);
+  color: var(--muted);
+  margin: 4px 0;
+}
+
+.nearby-error {
+  font: 700 11px/1.5 var(--f-mono);
+  color: var(--red);
+  margin: 4px 0;
+}
+
+.nearby-list {
+  margin-top: 6px;
+}
+
+.nearby-list .nearby-row {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  font: 500 12px/1.5 var(--f-mono);
+  padding: 5px 8px;
+  margin: 4px 0;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.nearby-list .nearby-row:hover {
+  background: var(--yellow);
+}
+
 .layers li:has(> .layer-row input:checked) {
   background: color-mix(in srgb, var(--accent, var(--lime)) 22%, var(--paper-2));
   box-shadow: 3px 3px 0 var(--ink);
