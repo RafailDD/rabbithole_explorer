@@ -174,9 +174,14 @@ parts: `npm run dev` / `npm run selfhost` and the smoke test work as written.
 - `src/state.ts` — `?layers=` URL param + localStorage (`rhe.layers`); URL wins. Map view in `#zoom/lat/lon` hash (MapLibre).
 - `src/config.ts` — home view (Western Europe), `?feeds=live|fixtures` (default live, remembered), `?basemap=none`.
 - `src/sources.ts` — every data source (id, credit, terms, `planned`) for the About panel; layers report active ids via `sourceIds()`.
-- `src/ui/panel.ts` — panel (fold button `#panel-fold`, remembered `rhe.ui.panel`), one row per layer with a ▸/▾
-  button folding its options (open set remembered `rhe.ui.open`; tests call `expand(page, id)` first), credit line,
+- `src/ui/panel.ts` — panel (fold button `#panel-fold`, remembered `rhe.ui.panel`): filter box (`#layer-filter`),
+  "turn all off" (`#layers-off`) and 4 preset buttons, active layers pinned at the top (`#layers-pinned`), then the
+  layer groups (Moving now / Earth / Weather and sea / Look / Radio and other) where off rows are one compact line.
+  One row per layer with a ▸/▾ button folding its options (open set remembered `rhe.ui.open`; tests call
+  `expand(page, id)` first); `buildPanel` returns `refresh()`, which `registry.onChange` must call. Credit line,
   About dialog (DOM built with textContent, no innerHTML). Dev-only "data: live feeds / saved samples" switch.
+  First visit defaults to Earthquakes + Day/night (`initialLayerIds(["quakes", "night"])` in `main.ts`); on phones
+  (≤ 600 px) the panel is a bottom sheet and the map's scale/attribution move below the navigation buttons.
 - `src/ui/search.ts` — place search: coordinates (decimal or DMS) parsed locally; anything else → OSM Nominatim
   on Enter only (max 1/s, no type-ahead); red pin in `search-src`. Places only, never aircraft/registrations.
 - `src/ui/visitors.ts` — visitor counter readout under the Relay picker (step 10): one `/visit` ping per page
@@ -226,6 +231,7 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 17 | Relay /status shows FIRMS_KEY/OPENAQ_KEY presence (length only) | **Done in sandbox** (worker type-check + wrangler dev), PR open |
 | 18 | `npm run check` = build + worker tsc; `npm run smoke` / `check:live` run the Playwright smoke suite (skips with a clear message if playwright is not installed) | **Done in sandbox**, PR open |
 | 19 | Safe base: offline smoke test in CI on every PR; all fixtures, test coordinates and examples synthetic around Rotterdam (51.95, 4.10) | **Done in sandbox** (build + worker tsc + offline smoke, 118 checks), PR #22 into `develop` |
+| 20 | First visit and panel: Earthquakes + Day/night on by default, layer groups, pinned actives, compact off rows, filter box, turn-all-off, 4 presets, phone bottom sheet | **Done in sandbox** (build + offline smoke, 136 checks, screenshots at 1366x768 and 390x844), PR #23 into `develop` |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 

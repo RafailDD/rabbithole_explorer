@@ -119,12 +119,12 @@ async function expand(page, id) {
 (async () => {
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
-  // 1. Fresh visit, nothing enabled: zero fixture requests.
-  const a = await openPage(browser, "&feeds=fixtures", ROTTERDAM);
+  // 1. Everything off (?layers=): zero fixture requests.
+  const a = await openPage(browser, "&feeds=fixtures&layers=", ROTTERDAM);
   await sleep(6000);
-  check(!(await isChecked(a.page)), "fresh visit: antenna layer off by default");
-  check(a.hits.n === 0, `fresh visit: 0 requests while off (got ${a.hits.n})`);
-  check(a.proxy.n === 0 && a.usgs.n === 0 && a.dec.n === 0 && a.sat.n === 0 && a.lora.snap === 0 && a.vis.ping === 0, `fresh visit: no aircraft, quake, decoder, satellite or visit-ping requests (got ${a.proxy.n}/${a.usgs.n}/${a.dec.n}/${a.sat.n}/${a.vis.ping})`);
+  check(!(await isChecked(a.page)), "all off: antenna layer off");
+  check(a.hits.n === 0, `all off: 0 requests while off (got ${a.hits.n})`);
+  check(a.proxy.n === 0 && a.usgs.n === 0 && a.dec.n === 0 && a.sat.n === 0 && a.lora.snap === 0 && a.vis.ping === 0, `all off: no aircraft, quake, decoder, satellite or visit-ping requests (got ${a.proxy.n}/${a.usgs.n}/${a.dec.n}/${a.sat.n}/${a.vis.ping})`);
 
   // 2. Turn it on: requests start, features drawn, URL updated.
   await a.page.check('input[data-layer="mine"]');
@@ -172,6 +172,76 @@ async function expand(page, id) {
   await a.page.screenshot({ path: process.env.SHOT || require("path").join(require("os").tmpdir(), "rhe-smoke.png") });
   check(a.errors.length === 0, `no console errors (${a.errors.join(" | ")})`);
   await a.ctx.close();
+
+  // 6b. First visit and panel (step 20): Earthquakes and Day/night on by default, active
+  // layers pinned at the top, off rows compact, filter box, turn-all-off, presets, and a
+  // returning visitor keeps their saved layers. Then the phone bottom sheet.
+  {
+    const fv = await openPage(browser, "&feeds=fixtures", ROTTERDAM);
+    await sleep(2500);
+    const checked = (id) => fv.page.isChecked(`input[data-layer="${id}"]`);
+    check((await checked("quakes")) && (await checked("night")), "first visit: Earthquakes and Day/night on by default");
+    check(!(await checked("air")) && !(await checked("ships")) && !(await checked("mine")) && !(await checked("sats")), "first visit: other layers off");
+    check(/[?&]layers=(night,quakes|quakes,night)(&|#|$)/.test(fv.page.url()), `first visit: defaults saved to the URL (${fv.page.url()})`);
+    check(fv.usgs.n >= 1, `first visit: the default quakes layer loads its fixture (${fv.usgs.n} request)`);
+    const pinned = await fv.page.$$eval("#layers-pinned li input", (ls) => ls.map((l) => l.dataset.layer));
+    check(pinned.length === 2 && pinned.includes("quakes") && pinned.includes("night"), `first visit: active layers pinned at the top (${pinned})`);
+    const compact = await fv.page.$eval('li:has([data-layer="air"]) .status', (e) => getComputedStyle(e).display === "none");
+    check(compact, "first visit: rows that are off are one compact line (status hidden)");
+    // Filter box: only matching rows stay visible.
+    await fv.page.fill("#layer-filter", "ship");
+    await sleep(300);
+    const vis = await fv.page.evaluate(() => ({
+      ships: !document.querySelector('li:has([data-layer="ships"])').hidden,
+      air: !document.querySelector('li:has([data-layer="air"])').hidden,
+      quakes: !document.querySelector('li:has([data-layer="quakes"])').hidden,
+    }));
+    check(vis.ships && !vis.air && !vis.quakes, `filter: "ship" shows only Ships (ships ${vis.ships}, air ${vis.air}, quakes ${vis.quakes})`);
+    await fv.page.fill("#layer-filter", "");
+    await sleep(300);
+    // Turn all off.
+    await fv.page.click("#layers-off");
+    await sleep(600);
+    check(!(await checked("quakes")) && !(await checked("night")), "turn all off: every layer off");
+    check(/[?&]layers=(&|#|$)/.test(fv.page.url()), `turn all off: URL has empty layers= (${fv.page.url()})`);
+    check(await fv.page.$eval("#layers-pinned", (e) => e.children.length === 0), "turn all off: pinned list empty");
+    // Preset "Earth" switches on quakes, volcanoes and wildfires (additive).
+    await fv.page.click('.preset[data-preset="earth"]');
+    await sleep(600);
+    check((await checked("quakes")) && (await checked("volcanoes")) && (await checked("fires")) && !(await checked("air")), "preset Earth: quakes + volcanoes + wildfires on, others kept");
+    const pinned2 = await fv.page.$$eval("#layers-pinned li input", (ls) => ls.map((l) => l.dataset.layer));
+    check(pinned2.length === 3, `preset Earth: 3 layers pinned (${pinned2})`);
+    // Returning visitor: the saved layers win over the defaults (bare address, no ?layers=).
+    await fv.page.goto(`${BASE}?basemap=none&feeds=fixtures`);
+    await fv.page.waitForFunction(() => window.__rhe !== undefined);
+    await sleep(1500);
+    check((await checked("quakes")) && (await checked("volcanoes")) && (await checked("fires")), "returning visit: saved layers kept");
+    check(!(await checked("night")), "returning visit: defaults not re-applied over the saved layers");
+    check(fv.errors.length === 0, `first visit/panel: no console errors (${fv.errors.join(" | ")})`);
+    await fv.ctx.close();
+  }
+
+  // 6c. Viewports: on a phone (390x844) the panel is a bottom sheet leaving most of the map
+  // visible; on a desktop (1366x768) it stays at the top left.
+  {
+    const vp = await openPage(browser, "&feeds=fixtures&layers=", "");
+    await vp.page.setViewportSize({ width: 390, height: 844 });
+    await sleep(800);
+    const ph = await vp.page.evaluate(() => {
+      const p = document.getElementById("panel").getBoundingClientRect();
+      return { top: p.top, bottom: p.bottom, vh: window.innerHeight };
+    });
+    check(ph.bottom <= ph.vh && ph.top > ph.vh * 0.4, `phone 390x844: panel is a bottom sheet leaving most of the map visible (top ${Math.round(ph.top)} of ${ph.vh})`);
+    await vp.page.setViewportSize({ width: 1366, height: 768 });
+    await sleep(800);
+    const dk = await vp.page.evaluate(() => {
+      const p = document.getElementById("panel").getBoundingClientRect();
+      return { top: p.top, left: p.left };
+    });
+    check(dk.top < 40 && dk.left < 40, `desktop 1366x768: panel stays top-left (${Math.round(dk.left)},${Math.round(dk.top)})`);
+    check(vp.errors.length === 0, `viewports: no console errors (${vp.errors.join(" | ")})`);
+    await vp.ctx.close();
+  }
 
   // 7. A copied URL reproduces the state in a fresh browser profile (empty localStorage).
   const b = await openPage(browser, "&feeds=fixtures&layers=mine", ROTTERDAM);
