@@ -231,6 +231,7 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 17 | Relay /status shows FIRMS_KEY/OPENAQ_KEY presence (length only) | **Done in sandbox** (worker type-check + wrangler dev), PR open |
 | 18 | `npm run check` = build + worker tsc; `npm run smoke` / `check:live` run the Playwright smoke suite (skips with a clear message if playwright is not installed) | **Done in sandbox**, PR open |
 | 19 | Safe base: offline smoke test in CI on every PR; all fixtures, test coordinates and examples synthetic around Rotterdam (51.95, 4.10) | **Done in sandbox** (build + worker tsc + offline smoke, 118 checks), PR #22 into `develop` |
+| 20 | First visit and panel: Earthquakes + Day/night on by default, layer groups, pinned actives, compact off rows, filter box, turn-all-off, 4 presets, phone bottom sheet | **Done in sandbox** (build + offline smoke, 136 checks, screenshots at 1366x768 and 390x844), PR #23 into `develop` |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 
