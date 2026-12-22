@@ -6,7 +6,13 @@
 // them); in a proxied sandbox start Vite with NODE_USE_ENV_PROXY=1. Software WebGL, so no
 // performance conclusions.
 "use strict";
-const { chromium } = require("playwright");
+let chromium;
+try {
+  ({ chromium } = require("playwright"));
+} catch {
+  console.error("smoke test needs playwright: npm i -D playwright && npx playwright install chromium (or set NODE_PATH to a dir that has it)");
+  process.exit(2);
+}
 
 const BASE = process.argv[2] || "http://localhost:5173/";
 // Framework checks use the antenna layer in fixtures mode: it polls a fixture every second.
