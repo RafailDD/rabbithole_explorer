@@ -237,6 +237,7 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 18 | `npm run check` = build + worker tsc; `npm run smoke` / `check:live` run the Playwright smoke suite (skips with a clear message if playwright is not installed) | **Done in sandbox**, PR open |
 | 19 | Safe base: offline smoke test in CI on every PR; all fixtures, test coordinates and examples synthetic around Rotterdam (51.95, 4.10) | **Done in sandbox** (build + worker tsc + offline smoke, 118 checks), PR #22 into `develop` |
 | 20 | First visit and panel: Earthquakes + Day/night on by default, layer groups, pinned actives, compact off rows, filter box, turn-all-off, 4 presets, phone bottom sheet | **Done in sandbox** (build + offline smoke, 136 checks, screenshots at 1366x768 and 390x844), PR #23 into `develop` |
+| 21 | "What's around here?": pick a point (button/click, right-click, long-press, geolocation on press only), one card sorted by distance with direction, rows fly + enable their layer, geo unit tests | **Done in sandbox** (build + `npm test` 16 tests + offline smoke, 149 checks), PR #24 into `develop` |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 
