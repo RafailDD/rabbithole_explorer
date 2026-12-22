@@ -472,6 +472,24 @@ async function expand(page, id) {
   await hi.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["history-borders-line"] }).length > 50, null, { timeout: 10000 }).catch(() => {});
   const bFeats = await hi.page.evaluate(() => window.__rhe.map.queryRenderedFeatures({ layers: ["history-borders-line"] }).length);
   check(bFeats > 50, `history: border polygons actually rendered (${bFeats} features)`);
+  const bp = await hi.page.evaluate(() => {
+    const m = window.__rhe.map;
+    const fs = m.queryRenderedFeatures({ layers: ["history-borders-fill"] });
+    for (const f of fs) {
+      const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+      for (const ring of polys[0]) {
+        const lngs = ring.map((c) => c[0]), lats = ring.map((c) => c[1]);
+        const p = m.project([(Math.min(...lngs) + Math.max(...lngs)) / 2, (Math.min(...lats) + Math.max(...lats)) / 2]);
+        if (p.x > 430 && p.x < 1200 && p.y > 100 && p.y < 700) return [Math.round(p.x), Math.round(p.y)];
+      }
+    }
+    return null;
+  });
+  if (!bp) throw new Error("no border feature to hover");
+  await hi.page.mouse.move(bp[0], bp[1]);
+  await hi.page.waitForFunction(() => (document.querySelector(".hover-tip")?.textContent || "").includes("·"), null, { timeout: 5000 }).catch(() => {});
+  const tip = await hi.page.textContent(".hover-tip").catch(() => "");
+  check(/· 19\d\d/.test(tip), `history: border hover tooltip shows country + year (${tip})`);
   check(hi.hist.manifest === 1 && hi.hist.borders >= 1 && hi.hist.paleo === 1, `history: manifest+borders fetched, paleo image preloaded (${hi.hist.manifest}/${hi.hist.borders}/${hi.hist.paleo})`);
   await hi.page.evaluate(() => {
     const s = document.querySelector("#history-slider");

@@ -244,6 +244,7 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 23 | Old maps overlay engine (empty manifest + fixture) | **Done in sandbox** (build + smoke), PR open |
 | 24 | History timeline play button: ▶ animates the slider (100 ms ticks, wraps at 540 Ma), pauses, stops on layer disable | **Done in sandbox** (build + smoke), PR open |
 | 25 | History readout now names the geological era (Precambrian…Quaternary) next to the Ma age | **Done in sandbox**, PR open |
+| 26 | History borders hover tooltip: country name + year (cshapes `name` property) | **Done in sandbox**, PR open |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 
