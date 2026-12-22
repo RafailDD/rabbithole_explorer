@@ -17,8 +17,8 @@ try {
 const BASE = process.argv[2] || "http://localhost:5173/";
 // Framework checks use the antenna layer in fixtures mode: it polls a fixture every second.
 const FIXTURE = /decoder-aircraft\.json/;
-// The fixtures (recorded aircraft, fake decoder) are around the French Riviera.
-const RIVIERA = "#8/43.6/7.2";
+// The fixtures (synthetic aircraft, fake decoder) are around Rotterdam.
+const ROTTERDAM = "#8/51.95/4.1";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failures = 0;
 function check(ok, what) {
@@ -120,7 +120,7 @@ async function expand(page, id) {
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
   // 1. Fresh visit, nothing enabled: zero fixture requests.
-  const a = await openPage(browser, "&feeds=fixtures", RIVIERA);
+  const a = await openPage(browser, "&feeds=fixtures", ROTTERDAM);
   await sleep(6000);
   check(!(await isChecked(a.page)), "fresh visit: antenna layer off by default");
   check(a.hits.n === 0, `fresh visit: 0 requests while off (got ${a.hits.n})`);
@@ -174,7 +174,7 @@ async function expand(page, id) {
   await a.ctx.close();
 
   // 7. A copied URL reproduces the state in a fresh browser profile (empty localStorage).
-  const b = await openPage(browser, "&feeds=fixtures&layers=mine", RIVIERA);
+  const b = await openPage(browser, "&feeds=fixtures&layers=mine", ROTTERDAM);
   check(await isChecked(b.page), "copied URL ?layers=mine: layer on in a fresh profile");
   await b.ctx.close();
   const c = await openPage(browser, "&layers=");
@@ -182,7 +182,7 @@ async function expand(page, id) {
   await c.ctx.close();
 
   // 7b. Panel: demo layer gone, sections folded by default and remembered, panel folds.
-  const pn = await openPage(browser, "&feeds=fixtures", RIVIERA);
+  const pn = await openPage(browser, "&feeds=fixtures", ROTTERDAM);
   check(!(await pn.page.$('input[data-layer="demo"]')), "panel: no demo layer");
   check(await pn.page.$eval('li:has([data-layer="sats"]) .setting', (e) => e.hidden), "panel: layer options folded by default");
   await expand(pn.page, "sats");
@@ -194,18 +194,18 @@ async function expand(page, id) {
   await pn.page.click("#panel-fold");
   check(!(await pn.page.$eval("#panel-body", (e) => e.hidden)), "panel: fold button shows it again");
   // Search: coordinates are handled locally (no request), with a pin.
-  await pn.page.fill("#search-input", "43.58, 7.12");
+  await pn.page.fill("#search-input", "51.95, 4.10");
   await pn.page.press("#search-input", "Enter");
   await sleep(1500);
   const sc = await pn.page.evaluate(() => { const c = window.__rhe.map.getCenter(); return { lat: c.lat, lng: c.lng, pin: window.__rhe.map.querySourceFeatures("search-src").length }; });
-  check(Math.abs(sc.lat - 43.58) < 0.01 && Math.abs(sc.lng - 7.12) < 0.01 && sc.pin > 0, `search: "43.58, 7.12" flies there and drops a pin (${sc.lat.toFixed(3)}, ${sc.lng.toFixed(3)})`);
-  await pn.page.fill("#search-input", "48°51'30\"N 2°17'40\"E");
+  check(Math.abs(sc.lat - 51.95) < 0.01 && Math.abs(sc.lng - 4.1) < 0.01 && sc.pin > 0, `search: "51.95, 4.10" flies there and drops a pin (${sc.lat.toFixed(3)}, ${sc.lng.toFixed(3)})`);
+  await pn.page.fill("#search-input", "51°57'0\"N 4°6'0\"E");
   await pn.page.press("#search-input", "Enter");
   await sleep(1500);
   const sd = await pn.page.evaluate(() => window.__rhe.map.getCenter());
-  check(Math.abs(sd.lat - 48.858) < 0.01 && Math.abs(sd.lng - 2.294) < 0.01, `search: degrees-minutes-seconds understood (${sd.lat.toFixed(3)}, ${sd.lng.toFixed(3)})`);
+  check(Math.abs(sd.lat - 51.95) < 0.01 && Math.abs(sd.lng - 4.1) < 0.01, `search: degrees-minutes-seconds understood (${sd.lat.toFixed(3)}, ${sd.lng.toFixed(3)})`);
   if (!process.env.NO_LIVE) {
-    await pn.page.fill("#search-input", "Marseille, France");
+    await pn.page.fill("#search-input", "Rotterdam, Netherlands");
     await pn.page.press("#search-input", "Enter");
     await pn.page.waitForFunction(() => /Nominatim|nothing|failed/.test(document.querySelector(".search .status")?.textContent || ""), null, { timeout: 15000 }).catch(() => {});
     const first = await pn.page.$("#search-results button");
@@ -214,7 +214,7 @@ async function expand(page, id) {
     const sa = await pn.page.evaluate(() => window.__rhe.map.getCenter());
     const sNote = (await pn.page.textContent(".search .status").catch(() => "")) || "";
     if (/search failed/.test(sNote) && pn.nominatimRefused) console.log(`INFO  search: Nominatim refused this IP (no CORS header); the app said "${sNote}"`);
-    else check(Math.abs(sa.lat - 43.3) < 0.1 && Math.abs(sa.lng - 5.37) < 0.1, `search: "Marseille, France" via Nominatim (${sa.lat.toFixed(3)}, ${sa.lng.toFixed(3)})`);
+    else check(Math.abs(sa.lat - 51.92) < 0.1 && Math.abs(sa.lng - 4.48) < 0.1, `search: "Rotterdam, Netherlands" via Nominatim (${sa.lat.toFixed(3)}, ${sa.lng.toFixed(3)})`);
   }
   check(pn.errors.length === 0, `panel/search: no console errors (${pn.errors.join(" | ")})`);
   await pn.ctx.close();
@@ -318,7 +318,7 @@ async function expand(page, id) {
   await bf.ctx.close();
 
   // 7i. Visitor counter: one /visit ping per live page load; graceful readout without a relay.
-  const vv = await openPage(browser, "&feeds=live&layers=", RIVIERA);
+  const vv = await openPage(browser, "&feeds=live&layers=", ROTTERDAM);
   await vv.page.waitForFunction(() => (document.querySelector("#visitors")?.textContent || "").length > 5, null, { timeout: 15000 }).catch(() => {});
   await sleep(2000);
   const vStatus = await vv.page.textContent("#visitors");
@@ -329,7 +329,7 @@ async function expand(page, id) {
 
   // 7k. Air quality: fixtures mode draws the sample stations, never calls the relay; a click
   // opens the card with pollutant values. Without a relay/key the live layer degrades gracefully.
-  const aq = await openPage(browser, "&feeds=fixtures&layers=airq", "#9/43.65/7.2");
+  const aq = await openPage(browser, "&feeds=fixtures&layers=airq", "#9/51.95/4.1");
   await aq.page.waitForFunction(() => /air-quality stations/.test(document.querySelector('[data-status="airq"]').textContent), null, { timeout: 10000 }).catch(() => {});
   await aq.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["airq-points"] }).length > 0, null, { timeout: 10000 }).catch(() => {});
   const aqDrawn = await aq.page.evaluate(() => window.__rhe.map.queryRenderedFeatures({ layers: ["airq-points"] }).length);
@@ -347,7 +347,7 @@ async function expand(page, id) {
   check(/PM2\.5/.test(aqCard) && /NO₂/.test(aqCard) && /OpenAQ/.test(aqCard), `airq fixture: click card shows pollutants (${(aqCard || "").slice(0, 80)}…)`);
   check(aq.errors.length === 0, `airq fixture: no console errors (${aq.errors.join(" | ")})`);
   await aq.ctx.close();
-  const aql = await openPage(browser, "&feeds=live&layers=airq", "#9/43.65/7.2");
+  const aql = await openPage(browser, "&feeds=live&layers=airq", "#9/51.95/4.1");
   await sleep(2500);
   const aqSt = await aql.page.textContent('[data-status="airq"]');
   check(/air-quality|relay|key|error/i.test(aqSt), `airq live without relay/key degrades gracefully (${aqSt})`);
@@ -402,7 +402,7 @@ async function expand(page, id) {
   await tf.ctx.close();
 
   // 8. Aircraft from the recorded fixture: drawn, and a click opens the card.
-  const f = await openPage(browser, "&feeds=fixtures&layers=air", RIVIERA);
+  const f = await openPage(browser, "&feeds=fixtures&layers=air", ROTTERDAM);
   await f.page.waitForFunction(() => /aircraft · fixture/.test(document.querySelector('[data-status="air"]').textContent), null, { timeout: 10000 });
   // Drawing happens a frame or two after the data arrives.
   await f.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["air-planes"] }).length > 5, null, { timeout: 10000 }).catch(() => {});
@@ -515,7 +515,7 @@ async function expand(page, id) {
   }
 
   // 8c. Antenna overlay (draft) against the synthetic decoder fixture.
-  const an = await openPage(browser, "&feeds=fixtures&layers=air,mine", "#8/43.58/7.12");
+  const an = await openPage(browser, "&feeds=fixtures&layers=air,mine", "#8/51.95/4.1");
   const anOk = await an.page
     .waitForFunction(() => /both \d+.* · only mine 2/.test(document.querySelector('[data-status="mine"]').textContent), null, { timeout: 10000 })
     .then(() => true, () => false);
@@ -568,7 +568,7 @@ async function expand(page, id) {
   if (!process.env.NO_LIVE) {
     const up = await fetch("http://localhost:8090/data/aircraft.json").then((r) => r.ok, () => false);
     if (up) {
-      const al = await openPage(browser, "&feeds=live&layers=air,mine", "#7.5/43.58/7.12");
+      const al = await openPage(browser, "&feeds=live&layers=air,mine", "#7.5/51.95/4.1");
       const okl = await al.page
         .waitForFunction(() => /both [1-9]\d*.* · only mine 2/.test(document.querySelector('[data-status="mine"]').textContent), null, { timeout: 20000 })
         .then(() => true, () => false);
@@ -711,7 +711,7 @@ async function expand(page, id) {
   await lo.ctx.close();
 
   // 8g. Ships: saved sample, then the live relay (worker/, `npx wrangler dev` on :8787) if running.
-  const sh = await openPage(browser, "&feeds=fixtures&layers=ships", "#8/43.4/7.3");
+  const sh = await openPage(browser, "&feeds=fixtures&layers=ships", "#8/51.95/4.1");
   const shOk = await sh.page
     .waitForFunction(() => /[\d,]+ ships · saved sample/.test(document.querySelector('[data-status="ships"]').textContent), null, { timeout: 10000 })
     .then(() => true, () => false);
@@ -735,7 +735,7 @@ async function expand(page, id) {
     // NO_AIS=1: AISStream allows one connection per key; don't compete with a deployed relay.
     if (up && process.env.NO_AIS) console.log("SKIP  ships live: NO_AIS set");
     else if (up) {
-      const sl = await openPage(browser, "&feeds=live&layers=ships", "#9/43.55/7.1");
+      const sl = await openPage(browser, "&feeds=live&layers=ships", "#9/51.95/4.1");
       const slOk = await sl.page
         .waitForFunction(() => /[1-9][\d,]* ships · AISStream via relay/.test(document.querySelector('[data-status="ships"]').textContent), null, { timeout: 30000 })
         .then(() => true, () => false);
@@ -750,7 +750,7 @@ async function expand(page, id) {
       await sl.ctx.close();
     } else console.log("SKIP  ships live: relay not running on :8787");
     // A relay that isn't there: a clear message, no crash.
-    const sx = await openPage(browser, "&feeds=live&layers=ships", "#9/43.55/7.1");
+    const sx = await openPage(browser, "&feeds=live&layers=ships", "#9/51.95/4.1");
     await sx.page.evaluate(() => localStorage.setItem("rhe.relay.url", "http://localhost:9"));
     await sx.page.reload();
     await sx.page.waitForFunction(() => /not reachable/.test(document.querySelector('[data-status="ships"]')?.textContent || ""), null, { timeout: 15000 }).catch(() => {});
@@ -759,7 +759,7 @@ async function expand(page, id) {
   }
 
   // 8h. Webcams (Windy via the relay) and hand-picked live video (YouTube).
-  const wf = await openPage(browser, "&feeds=fixtures&layers=webcams,streams", "#8/43.6/7.15");
+  const wf = await openPage(browser, "&feeds=fixtures&layers=webcams,streams", "#8/51.95/4.1");
   await wf.page.waitForFunction(() => /webcams in view · saved sample/.test(document.querySelector('[data-status="webcams"]').textContent), null, { timeout: 10000 }).catch(() => {});
   check(/14 webcams in view/.test(await wf.page.textContent('[data-status="webcams"]')), `webcams fixture: ${await wf.page.textContent('[data-status="webcams"]')}`);
   check(/Webcams provided by windy\.com – add new webcam/.test(await wf.page.textContent("#credits")), "webcams: Windy credit with its links in the attribution line");
@@ -813,7 +813,7 @@ async function expand(page, id) {
   check(wf.errors.length === 0, `webcams/streams fixture: no console errors (${wf.errors.join(" | ")})`);
   await wf.ctx.close();
   if (!process.env.NO_LIVE && (await fetch("http://localhost:8787/health").then((r) => r.ok, () => false))) {
-    const wl = await openPage(browser, "&feeds=live&layers=webcams", "#9/43.6/7.1");
+    const wl = await openPage(browser, "&feeds=live&layers=webcams", "#9/51.95/4.1");
     const wlOk = await wl.page
       .waitForFunction(() => /^[1-9][\d,]* webcams in view/.test(document.querySelector('[data-status="webcams"]').textContent), null, { timeout: 20000 })
       .then(() => true, () => false);
@@ -844,7 +844,7 @@ async function expand(page, id) {
 
   // 8i. Relay picker: local relay answers; a wrong address is explained by the picker and the layers.
   if (!process.env.NO_LIVE) {
-    const rp = await openPage(browser, "&feeds=live&layers=air", "#7/43.6/7.2");
+    const rp = await openPage(browser, "&feeds=live&layers=air", "#7/51.95/4.1");
     await rp.page.waitForFunction(() => /answering|not reachable|no relay/.test(document.querySelector(".relay .setting")?.textContent || ""), null, { timeout: 8000 }).catch(() => {});
     const up = await fetch("http://localhost:8787/health").then((r) => r.ok, () => false);
     check((await rp.page.$eval("#relay-select", (s) => s.value)) === "local", "relay picker: defaults to this computer in a local build");
@@ -867,7 +867,7 @@ async function expand(page, id) {
   // 8j. A shared relay refused by the feeds (seen on Cloudflare: adsb.fi 403 "Attention Required",
   // adsb.lol 429): readable messages pointing to self-hosting, never raw HTML. Simulated relay.
   {
-    const fake = await openPage(browser, "&feeds=live&layers=air", "#7/43.6/7.2");
+    const fake = await openPage(browser, "&feeds=live&layers=air", "#7/51.95/4.1");
     let answer = 403;
     await fake.page.route("http://relay.test/**", (route) => {
       const cors = { "access-control-allow-origin": "*", "access-control-expose-headers": "x-rhe-relay" };
@@ -894,7 +894,7 @@ async function expand(page, id) {
 
   // 8e. Background maps (needs internet): switching keeps the data layers and their data.
   if (!process.env.NO_LIVE) {
-    const bm = await openPage(browser, "&feeds=fixtures&layers=quakes,air&map=light", "#7/43.6/7.2", true);
+    const bm = await openPage(browser, "&feeds=fixtures&layers=quakes,air&map=light", "#7/51.95/4.1", true);
     await bm.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["air-planes"] }).length > 3, null, { timeout: 20000 }).catch(() => {});
     const count = () => bm.page.evaluate(() => ({
       planes: window.__rhe.map.queryRenderedFeatures({ layers: ["air-planes"] }).length,
@@ -957,18 +957,18 @@ async function expand(page, id) {
     // Reload keeps the choice (URL); a bare address keeps it via localStorage.
     await bm.page.selectOption("#basemap-select", "bw");
     await sleep(2000);
-    await bm.page.goto(`${BASE}#6/43.6/7.2`);
+    await bm.page.goto(`${BASE}#6/51.95/4.1`);
     await bm.page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
     check((await bm.page.$eval("#basemap-select", (e) => e.value)) === "bw", "basemap: choice remembered after reload");
     check(bm.errors.length === 0, `basemap: no console errors (${bm.errors.join(" | ")})`);
     await bm.ctx.close();
-    const df = await openPage(browser, "", "#6/43.6/7.2", true);
+    const df = await openPage(browser, "", "#6/51.95/4.1", true);
     check((await df.page.$eval("#basemap-select", (e) => e.value)) === "colour", "basemap: Colour is the default for a new visitor");
     await df.ctx.close();
   }
 
   // 9. Zoomed out below zoom 5: no aircraft requests at all.
-  const z = await openPage(browser, "&feeds=live&layers=air", "#4/43.58/7.12");
+  const z = await openPage(browser, "&feeds=live&layers=air", "#4/51.95/4.1");
   await sleep(4000);
   check(z.proxy.n === 0, `zoom 4: 0 aircraft requests (got ${z.proxy.n})`);
   check(/zoom in/.test(await z.page.textContent('[data-status="air"]')), "zoom 4: status says zoom in");
@@ -986,7 +986,7 @@ async function expand(page, id) {
   const relayUp = await fetch("http://localhost:8787/health").then((r) => r.ok, () => false);
   if (!process.env.NO_LIVE && !relayUp) console.log("SKIP  live aircraft: relay not running on :8787");
   if (!process.env.NO_LIVE && relayUp) {
-    const l = await openPage(browser, "&feeds=live&layers=air", "#6.5/46.5/3"); // busy airspace over France
+    const l = await openPage(browser, "&feeds=live&layers=air", "#6.5/51.95/4.1"); // busy airspace around Rotterdam
     const liveOk = await l.page
       .waitForFunction(() => /\d+ aircraft · adsb\.lol/.test(document.querySelector('[data-status="air"]').textContent), null, { timeout: 20000 })
       .then(() => true, () => false);
@@ -1041,7 +1041,7 @@ async function expand(page, id) {
       const far = await l.page.evaluate(() => window.__rhe.map.getSource("air-src")._data);
       const farFeats = far.features || far.geojson?.features || [];
       check(farFeats.some((f) => f.properties.sel), "live: panned far away, the selected plane is still tracked");
-      await l.page.evaluate(() => window.__rhe.map.jumpTo({ zoom: 6.5, center: [3, 46.5] }));
+      await l.page.evaluate(() => window.__rhe.map.jumpTo({ zoom: 6.5, center: [4.1, 51.95] }));
       await l.page.click("#details .close").catch(() => {});
       await sleep(1500);
       const trails3 = await l.page.evaluate(() => window.__rhe.map.querySourceFeatures("air-trails-src").length);

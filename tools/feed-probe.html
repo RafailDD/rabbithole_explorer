@@ -22,7 +22,7 @@
 <body>
 <h1>rabbithole_explorer — feed probe (step 0)</h1>
 <p>Calls each public feed once from <b>this</b> browser and reports whether the browser may read the response (CORS).
-Point queries are centred on Nice (43.70 N, 7.27 E), radius 50 nm / 50 km.</p>
+Point queries are centred on Rotterdam (51.95 N, 4.10 E), radius 50 nm / 50 km.</p>
 <p class="muted">Each feed is requested once per click, one at a time, 1.2 s apart (adsb.fi and airplanes.live allow 1 request/s).
 CelesTrak asks for one download per 2 hours per data set, so this page skips it if it ran less than 2 hours ago.</p>
 <button id="run">Run probe</button>
@@ -35,7 +35,7 @@ CelesTrak asks for one download per 2 hours per data set, so this page skips it 
 <pre id="md" hidden></pre>
 <script>
 "use strict";
-const LAT = 43.7, LON = 7.27;
+const LAT = 51.95, LON = 4.10;
 
 // One entry per feed. `once2h` marks feeds with a strict download policy.
 const FEEDS = [

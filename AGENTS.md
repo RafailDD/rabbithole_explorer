@@ -26,6 +26,7 @@ then this file.**
 - **Public repo: never commit personal details** (names, location, home or work details,
   hardware owned, emails, keys, decoder recordings, quotes attributed to the owner). Personal
   context goes in the private notes repo, never here. Never put a model or agent product name in commits, code or docs.
+- Fixtures and examples use the Rotterdam area only.
 - MIT (`LICENSE`, RafailDD, 2026). Borrowed code under `vendor/<project>/` with a header naming
   source file + commit, listed in `THIRD_PARTY_NOTICES.md`.
 

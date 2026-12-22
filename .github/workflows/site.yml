@@ -1,6 +1,8 @@
 # Build the site (a check on every push and pull request) and publish it on GitHub Pages.
 #
 # - Every push / PR: type-check + build the app and type-check the relay (worker/).
+# - Every pull request: the offline smoke test (tools/smoke-test.cjs with NO_LIVE=1) against
+#   a local dev server — fixtures only, no live feeds, no relay needed.
 # - Daily (and on pushes to main): refresh the LoRa gateway snapshot from Packet Broker at
 #   build time, so the published map is at most a day old without committing the file daily.
 # - Publishing runs only when the repository is public (GitHub Pages on free accounts needs a
@@ -56,6 +58,34 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+  smoke:
+    name: Offline smoke test
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start the dev server
+        run: nohup npx vite --port 5173 --strictPort > /tmp/vite.log 2>&1 &
+      - name: Wait for the dev server
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:5173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          echo "dev server did not start"; cat /tmp/vite.log; exit 1
+      - name: Run the offline smoke test (fixtures only, no live feeds)
+        run: NO_LIVE=1 node tools/smoke-test.cjs
 
   deploy:
     needs: build
