@@ -26,6 +26,7 @@ graphics, with no accounts, no tracking and no ads.
 | Tides | [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/) | Tide stations; click one for the current water level and today's high/low tides. |
 | Air quality | [OpenAQ](https://openaq.org/) | Monitoring stations in view, dots coloured by latest PM2.5; click for all pollutants. Via the relay (OpenAQ needs a key, kept server-side as `OPENAQ_KEY`). |
 | Crime (UK) | [data.police.uk](https://data.police.uk/) | Latest month, aggregated to ~1 km areas; areas with fewer than 5 reported crimes are never shown. UK only, zoom to ≤ 2°. |
+| Old maps | Manifest-driven (Rumsey / LOC / Old Maps Online) | Georeferenced historical map scans draped over the live map, per-map toggle + opacity. |
 | History timeline | [cshapes](https://www.cshapes.org/) + [PALEOMAP PaleoAtlas](https://www.earthbyte.org/) | A slider from today to 540 Ma: state borders 1946→today, continent maps further back, overlaid on the current basemap (which you can switch off). |
 | Satellites | [CelesTrak](https://celestrak.org) | Stations, GPS, weather and bright satellites, computed in your browser once a second. Click for the orbit track. |
 | LoRa gateways | [Packet Broker](https://mapper.packetbroker.net) | Daily snapshot; green = online. |

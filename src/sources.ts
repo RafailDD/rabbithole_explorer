@@ -182,6 +182,13 @@ export const SOURCES: DataSource[] = [
     terms: "Per-age world rasters bundled in the app (public/history/paleo), from the PaleoAtlas for GPlates (CC BY 4.0, Zenodo 10596610), downscaled to 2048 px. Shown as an overlay; the current basemap can be switched off separately.",
   },
   {
+    id: "oldmaps",
+    name: "Old scanned maps (manifest-driven, public domain / IIIF)",
+    url: "https://www.davidrumsey.com/",
+    credit: "Old maps: per-map sources in the manifest",
+    terms: "Georeferenced historical map scans draped over the live map, each with its own toggle and a shared opacity slider. Manifest format in public/oldmaps/manifest.json; curate from public-domain IIIF collections (Rumsey, LOC, Old Maps Online).",
+  },
+  {
     id: "noaa-ndbc",
     name: "NOAA National Data Buoy Center (ocean buoys / marine stations)",
     url: "https://www.ndbc.noaa.gov/",

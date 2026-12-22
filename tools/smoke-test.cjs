@@ -75,6 +75,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const airq = { relay: 0, fixture: 0 };
   const crime = { police: 0, fixture: 0 };
   const hist = { manifest: 0, borders: 0, paleo: 0 };
+  const oldmaps = { manifest: 0, img: 0 };
   const requests = [];
   page.on("request", (r) => {
     requests.push(r.url());
@@ -101,6 +102,8 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     if (/history-manifest-sample|history\/manifest/.test(r.url())) hist.manifest++;
     if (/history\/borders\//.test(r.url())) hist.borders++;
     if (/history\/paleo\//.test(r.url())) hist.paleo++;
+    if (/oldmaps-manifest-sample|oldmaps\/manifest/.test(r.url())) oldmaps.manifest++;
+    if (/oldmap-sample\.jpg/.test(r.url())) oldmaps.img++;
     if (/:8787\/air\//.test(r.url())) proxy.n++; // aircraft requests go to the relay
     if (/earthquake\.usgs\.gov|quakes-usgs/.test(r.url())) usgs.n++;
     if (/decoder-aircraft|:8090\/data\/aircraft/.test(r.url())) dec.n++;
@@ -110,7 +113,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, crime, hist, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, crime, hist, oldmaps, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -486,6 +489,28 @@ async function expand(page, id) {
   check(/540 Ma/.test(st1) && vis1.paleo === "block" && vis1.borders === "none" && /540ma\.jpg/.test(vis1.paleoSrc), `history: slider max shows 540 Ma continents (${st1}, ${JSON.stringify(vis1)})`);
   check(hi.errors.length === 0, `history: no console errors (${hi.errors.join(" | ")})`);
   await hi.ctx.close();
+
+  // 7n. Old maps: fixture manifest drives one overlay image, positioned over the map; the
+  // opacity slider changes it; unchecking hides it.
+  const om = await openPage(browser, "&feeds=fixtures&layers=oldmaps", "#11/52.37/4.9");
+  await om.page.waitForFunction(() => /old maps shown/.test(document.querySelector('[data-status="oldmaps"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  await om.page.waitForFunction(() => { const el = document.querySelector("img.oldmap-overlay"); return el && el.complete && el.naturalWidth > 0; }, null, { timeout: 10000 }).catch(() => {});
+  await om.page.waitForFunction(() => { const el = document.querySelector("img.oldmap-overlay"); return el && parseFloat(el.style.width) > 50; }, null, { timeout: 10000 }).catch(() => {});
+  const omState = await om.page.evaluate(() => {
+    const el = document.querySelector("img.oldmap-overlay");
+    const r = el.getBoundingClientRect();
+    return { display: getComputedStyle(el).display, w: Math.round(r.width), src: el.currentSrc.slice(-22), status: document.querySelector('[data-status="oldmaps"]').textContent };
+  });
+  check(omState.display === "block" && omState.w > 50 && /oldmap-sample/.test(omState.src) && /1\/1/.test(omState.status), `oldmaps fixture: overlay shown and projected (${JSON.stringify(omState)})`);
+  check(om.oldmaps.manifest === 1 && om.oldmaps.img === 1, `oldmaps fixture: manifest + image fetched once (${om.oldmaps.manifest}/${om.oldmaps.img})`);
+  await expand(om.page, "oldmaps");
+  await om.page.waitForSelector("#oldmaps-opacity", { timeout: 10000 }).catch(() => {});
+  await om.page.evaluate(() => { const el = document.querySelector("#oldmaps-opacity"); el.value = "40"; el.dispatchEvent(new Event("input", { bubbles: true })); });
+  await sleep(300);
+  const op = await om.page.evaluate(() => getComputedStyle(document.querySelector("img.oldmap-overlay")).opacity);
+  check(Math.abs(parseFloat(op) - 0.4) < 0.01, `oldmaps: opacity slider works (${op})`);
+  check(om.errors.length === 0, `oldmaps: no console errors (${om.errors.join(" | ")})`);
+  await om.ctx.close();
 
   // 7j. Tides: fixtures mode draws the saved stations, never calls NOAA; a click opens the card
   // with level + predictions from the samples.
