@@ -15,12 +15,32 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 const OPEN_KEY = "rhe.ui.open";
 const FOLD_KEY = "rhe.ui.panel";
 
+/** Layer groups in the panel, in order. Every layer id appears exactly once. */
+const GROUPS: [string, string[]][] = [
+  ["Moving now", ["air", "ships", "sats"]],
+  ["Earth", ["quakes", "volcanoes", "fires"]],
+  ["Weather and sea", ["radar", "aurora", "buoys", "tides", "airq", "night"]],
+  ["Look", ["webcams", "streams"]],
+  ["Radio and other", ["lora", "mine", "crime"]],
+];
+
+/** Preset buttons: each switches on a set of layers (other layers keep their state). */
+const PRESETS: [string, string, string[]][] = [
+  ["moving", "Moving now", ["air", "ships", "sats"]],
+  ["earth", "Earth", ["quakes", "volcanoes", "fires"]],
+  ["weather", "Weather & sea", ["radar", "aurora", "buoys", "tides", "airq", "night"]],
+  ["look", "Look & radio", ["webcams", "streams", "lora"]],
+];
+
 /**
- * Left-hand panel: title with a fold button, then (in the body) one row per layer with its
- * checkbox, a ▸/▾ button that shows or hides the layer's options, and its status line.
- * Which sections are open, and whether the whole panel is folded, is remembered.
+ * Left-hand panel: title with a fold button, then (in the body) a filter box, a "turn all
+ * off" button and presets; active layers pinned at the top under "On"; then the layer
+ * groups, where rows that are off are one compact line. Each row has its checkbox, a ▸/▾
+ * button that shows or hides the layer's options, and its status line. Which sections are
+ * open, and whether the whole panel is folded, is remembered. Returns a refresh function
+ * the registry's onChange handler must call after any enable/disable.
  */
-export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout: () => void): void {
+export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout: () => void): { refresh: () => void } {
   root.replaceChildren();
   const open = new Set((loadString(OPEN_KEY) ?? "").split(",").filter(Boolean));
   const saveOpen = () => saveString(OPEN_KEY, [...open].join(","));
@@ -43,7 +63,58 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
   root.append(head, body);
   setFolded(loadString(FOLD_KEY) === "folded");
 
-  const list = el("ul", "layers");
+  // Toolbar: filter box, "turn all off", presets.
+  const tools = el("div", "layer-tools");
+  tools.id = "layer-tools";
+  const filter = el("input", "layer-filter");
+  filter.type = "search";
+  filter.id = "layer-filter";
+  filter.placeholder = "Filter layers…";
+  filter.setAttribute("aria-label", "Filter layers");
+  const off = el("button", "layers-off", "Turn all off");
+  off.id = "layers-off";
+  off.title = "Switch every layer off";
+  off.addEventListener("click", () => {
+    for (const id of registry.enabledIds()) registry.setEnabled(id, false);
+  });
+  const presets = el("div", "presets");
+  for (const [id, label, ids] of PRESETS) {
+    const b = el("button", "preset", label);
+    b.dataset.preset = id;
+    b.title = `Switch on: ${ids.map((i) => registry.get(i)?.label ?? i).join(", ")}`;
+    b.addEventListener("click", () => {
+      for (const layerId of ids) registry.setEnabled(layerId, true);
+    });
+    presets.append(b);
+  }
+  tools.append(filter, off, presets);
+  body.append(tools);
+
+  // Active layers pinned at the top.
+  const pinnedSection = el("section", "layer-group pinned-section");
+  pinnedSection.id = "pinned-section";
+  pinnedSection.append(el("h2", undefined, "On"));
+  const pinnedList = el("ul", "layers");
+  pinnedList.id = "layers-pinned";
+  pinnedSection.append(pinnedList);
+  body.append(pinnedSection);
+
+  // One row per layer, built once and moved between the pinned list and its group.
+  const rows = new Map<string, HTMLLIElement>();
+  const groupList = new Map<string, HTMLUListElement>();
+  const groups = el("div", "layer-groups");
+  groups.id = "layer-groups";
+  for (const [name, ids] of GROUPS) {
+    const section = el("section", "layer-group");
+    section.dataset.group = name;
+    section.append(el("h2", undefined, name));
+    const list = el("ul", "layers");
+    for (const id of ids) groupList.set(id, list);
+    section.append(list);
+    groups.append(section);
+  }
+  body.append(groups);
+
   for (const layer of registry.layers) {
     const li = el("li");
     li.dataset.accent = layer.id; // per-layer colour (style.css)
@@ -85,9 +156,42 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
       li.append(settings);
     }
     li.append(status);
-    list.append(li);
+    rows.set(layer.id, li);
   }
-  body.append(list);
+
+  const noMatch = el("p", "no-match", "No layers match the filter.");
+  noMatch.hidden = true;
+  body.append(noMatch);
+
+  /** Move each row to the pinned list (on) or its group (off), sync the checkbox, apply the filter. */
+  const refresh = () => {
+    for (const layer of registry.layers) {
+      const li = rows.get(layer.id)!;
+      const on = layer.isEnabled;
+      const box = li.querySelector("input");
+      if (box) box.checked = on; // programmatic changes (presets, turn-all-off) reach the row too
+      li.classList.toggle("compact", !on);
+      const target = on ? pinnedList : groupList.get(layer.id);
+      if (target && li.parentElement !== target) target.append(li);
+    }
+    applyFilter();
+  };
+
+  const applyFilter = () => {
+    const q = filter.value.trim().toLowerCase();
+    for (const [id, li] of rows) {
+      li.hidden = q !== "" && !(registry.get(id)?.label ?? "").toLowerCase().includes(q);
+    }
+    const visible = (ul: HTMLElement) => [...ul.children].some((li) => !(li as HTMLElement).hidden);
+    pinnedSection.hidden = pinnedList.children.length === 0 || !visible(pinnedList);
+    for (const section of groups.children) {
+      const ul = section.querySelector("ul");
+      (section as HTMLElement).hidden = !ul || ul.children.length === 0 || !visible(ul);
+    }
+    noMatch.hidden = [...rows.values()].some((li) => !li.hidden);
+  };
+  filter.addEventListener("input", applyFilter);
+  refresh();
 
   const about = el("button", "link", "About the data");
   about.addEventListener("click", openAbout);
@@ -113,6 +217,7 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
     dev.append("dev · data: ", sel);
     body.append(dev);
   }
+  return { refresh };
 }
 
 /** Always-visible credit line for the data layers that are on (basemap credit is MapLibre's). */

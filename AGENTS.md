@@ -26,6 +26,7 @@ then this file.**
 - **Public repo: never commit personal details** (names, location, home or work details,
   hardware owned, emails, keys, decoder recordings, quotes attributed to the owner). Personal
   context goes in the private notes repo, never here. Never put a model or agent product name in commits, code or docs.
+- Fixtures and examples use the Rotterdam area only.
 - MIT (`LICENSE`, RafailDD, 2026). Borrowed code under `vendor/<project>/` with a header naming
   source file + commit, listed in `THIRD_PARTY_NOTICES.md`.
 
@@ -71,6 +72,7 @@ stays **draft** until tested with real hardware.
 | Antenna overlay | Settings field for decoder URL (dump1090-fa / readsb / tar1090 `aircraft.json`), 1 s poll, ICAO match, all client-side. Chrome 142+ shows a one-time Local Network Access prompt; decoder must send `Access-Control-Allow-Origin` (dump1090-fa SkyAware does on `/skyaware/data/*.json`; tar1090 needs a lighttpd rule). Until hardware: **fake decoder** script replaying a recorded `aircraft.json` on localhost with CORS. |
 | Legal / ethics | Non-commercial, non-surveillance. **No military layer/filter, no owner names, no stored history, no search/watchlists/alerts by registration, tail or MMSI.** Short trails in memory only. Always-visible attribution line + "About the data" panel crediting every source (see `src/sources.ts`). |
 | Look (7 Nov, "more fun") | Mix of three reference sites: neo-brutalist base (cream grid paper `#fff8e5`, 3 px ink borders, hard offset shadows with no blur, Archivo Black / Space Grotesk / JetBrains Mono), friendlier rounded corners + chunky yellow buttons, Windows-3.1 navy title bars with a pixel font (Press Start 2P) on the panel and About. One neon colour per layer (`li[data-accent=<layer id>]` → `--accent`: swatch checkbox + tinted row when on). Shadows turn lime on dark/imagery maps (`<html data-map="dark">`, set in `main.ts` + basemap picker). Fonts self-hosted via `@fontsource/*` (OFL, `public/fonts-LICENSE.txt`), no font CDN. Map tiles unchanged. All in `src/style.css` tokens on `:root`. |
+| What's around here? (21) | Button + map click, right-click or long-press picks a point; "Use my location" asks the browser only when pressed. The point is never stored or put in the URL. One card lists what is near, sorted by distance with a compass direction: quakes ≤ 300 km, volcanoes ≤ 500 km, tide stations ≤ 200 km, LoRa gateways ≤ 30 km, satellites above the horizon (one tick in a short-lived reuse of the sat worker chunk), aurora chance overhead, aircraft ≤ 100 km and ships ≤ 50 km via the relay when it works. Rows fly to the item and turn on its layer; a failing source shows one short line and never blocks the others. All lookups are one-time (the ethics rule's button-press exception); fixtures mode reads the saved samples. Geo maths in `src/geo.ts`, unit-tested by `tools/test-geo.ts` (`npm test`). |
 | Licence | MIT + `THIRD_PARTY_NOTICES.md`. |
 
 ### Feed CORS status (step 0 probe, Chrome 155, 13 Oct 2026)
@@ -173,18 +175,27 @@ parts: `npm run dev` / `npm run selfhost` and the smoke test work as written.
 - `src/state.ts` — `?layers=` URL param + localStorage (`rhe.layers`); URL wins. Map view in `#zoom/lat/lon` hash (MapLibre).
 - `src/config.ts` — home view (Western Europe), `?feeds=live|fixtures` (default live, remembered), `?basemap=none`.
 - `src/sources.ts` — every data source (id, credit, terms, `planned`) for the About panel; layers report active ids via `sourceIds()`.
-- `src/ui/panel.ts` — panel (fold button `#panel-fold`, remembered `rhe.ui.panel`), one row per layer with a ▸/▾
-  button folding its options (open set remembered `rhe.ui.open`; tests call `expand(page, id)` first), credit line,
+- `src/ui/panel.ts` — panel (fold button `#panel-fold`, remembered `rhe.ui.panel`): filter box (`#layer-filter`),
+  "turn all off" (`#layers-off`) and 4 preset buttons, active layers pinned at the top (`#layers-pinned`), then the
+  layer groups (Moving now / Earth / Weather and sea / Look / Radio and other) where off rows are one compact line.
+  One row per layer with a ▸/▾ button folding its options (open set remembered `rhe.ui.open`; tests call
+  `expand(page, id)` first); `buildPanel` returns `refresh()`, which `registry.onChange` must call. Credit line,
   About dialog (DOM built with textContent, no innerHTML). Dev-only "data: live feeds / saved samples" switch.
+  First visit defaults to Earthquakes + Day/night (`initialLayerIds(["quakes", "night"])` in `main.ts`); on phones
+  (≤ 600 px) the panel is a bottom sheet and the map's scale/attribution move below the navigation buttons.
 - `src/ui/search.ts` — place search: coordinates (decimal or DMS) parsed locally; anything else → OSM Nominatim
   on Enter only (max 1/s, no type-ahead); red pin in `search-src`. Places only, never aircraft/registrations.
+- `src/ui/nearby.ts` — "What's around here?" (see Decisions): pick button (`#nearby-btn`), right-click, long-press,
+  `#nearby-geolocate`; pin in `nearby-src`; card in the shared details panel, rows are buttons that fly + enable
+  the layer. `src/geo.ts` — haversine distance, bearing, compass16, ECEF look angles (no imports, so Node can
+  unit-test it directly). `tools/test-geo.ts` — `npm test` (Node type-stripping, no framework).
 - `src/ui/visitors.ts` — visitor counter readout under the Relay picker (step 10): one `/visit` ping per page
   load, `/visitors` polled every 60 s, pauses when the tab is hidden (see Decisions/backlog).
 - `public/fixtures/` — hand-written sample data. `tools/` — feed probe, smoke test.
 
 Versions pinned: maplibre-gl 6.11.2 (ESM-only; worker wired via `?worker&url` + `setWorkerUrl`),
 vite 8.3.1, typescript 5.9.3. Commands: `npm run selfhost` (relay + app), `npm run setup` (keys), `npm run dev` (app only), `npm run build` (tsc + vite),
-`npm run preview`. Sandbox test: run `npx vite` in background, then
+`npm run preview`, `npm test` (geo unit tests), `npm run smoke` / `npm run check:live` (browser suite). Sandbox test: run `npx vite` in background, then
 `NODE_PATH=$(npm root -g) node tools/smoke-test.cjs` (`NO_LIVE=1` skips the live-feed checks; `MAPTILER_KEY=…` adds the HD check; start
 `NODE_USE_ENV_PROXY=1 node tools/fake-decoder.mjs` first for the live antenna check).
 
@@ -224,8 +235,11 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 16 | Crime card source link as a proper row (no DOM hack) | **Done**, PR #19 (stacked on #18) |
 | 17 | Relay /status shows FIRMS_KEY/OPENAQ_KEY presence (length only) | **Done in sandbox** (worker type-check + wrangler dev), PR open |
 | 18 | `npm run check` = build + worker tsc; `npm run smoke` / `check:live` run the Playwright smoke suite (skips with a clear message if playwright is not installed) | **Done in sandbox**, PR open |
-| 19 | History timeline layer (`history`): slider over deep time. Borders 1946→2020 from cshapes 2.0 GW topojson (per-change-year GeoJSON, ~10–20 km simplified, bundled); pre-1946 shows PALEOMAP PaleoAtlas rasters (CC BY 4.0, Zenodo 10596610) as a DOM image overlay re-projected on map move (maplibre image sources don't composite in headless GL). Data pipeline `tools/fetch-history.mjs` (HISTORY_SUBSET=1 for the PoC payload: 9 ages + 4 border years; full run = 36 ages + 49 years). Basemap toggle unchanged. |
-| 19 | History timeline layer + fetch-history.mjs data pipeline (cshapes + PALEOMAP, CC BY 4.0) | **Done in sandbox** (build + 123 smoke checks + visual), PR open |
+| 19 | Safe base: offline smoke test in CI on every PR; all fixtures, test coordinates and examples synthetic around Rotterdam (51.95, 4.10) | **Done in sandbox** (build + worker tsc + offline smoke, 118 checks), PR #22 into `develop` |
+| 20 | First visit and panel: Earthquakes + Day/night on by default, layer groups, pinned actives, compact off rows, filter box, turn-all-off, 4 presets, phone bottom sheet | **Done in sandbox** (build + offline smoke, 136 checks, screenshots at 1366x768 and 390x844), PR #23 into `develop` |
+| 21 | "What's around here?": pick a point (button/click, right-click, long-press, geolocation on press only), one card sorted by distance with direction, rows fly + enable their layer, geo unit tests | **Done in sandbox** (build + `npm test` 16 tests + offline smoke, 149 checks), PR #24 into `develop` |
+| 22 | History timeline layer (`history`): slider over deep time. Borders 1946→2020 from cshapes 2.0 GW topojson (per-change-year GeoJSON, ~10–20 km simplified, bundled); pre-1946 shows PALEOMAP PaleoAtlas rasters (CC BY 4.0, Zenodo 10596610) as a DOM image overlay re-projected on map move (maplibre image sources don't composite in headless GL). Data pipeline `tools/fetch-history.mjs` (HISTORY_SUBSET=1 for the PoC payload: 9 ages + 4 border years; full run = 36 ages + 49 years). Basemap toggle unchanged. PR #26 |
+| 22 | History timeline layer + fetch-history.mjs data pipeline (cshapes + PALEOMAP, CC BY 4.0) | **Done in sandbox** (build + 123 smoke checks + visual), PR #26 |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 

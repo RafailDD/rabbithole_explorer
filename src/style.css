@@ -329,6 +329,123 @@ button.link {
   border-radius: 8px;
 }
 
+.layers li[hidden] {
+  display: none;
+}
+
+/* Rows that are off are one compact line: no status line, tighter box. */
+.layers li.compact {
+  margin-bottom: 5px;
+  padding: 4px 8px;
+}
+
+.layers li.compact .status {
+  display: none;
+}
+
+/* Group headers ("Moving now", "Earth", …) and the pinned "On" section. */
+.layer-group h2 {
+  margin: 12px 0 6px;
+  font: 700 11px/1.4 var(--f-mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--navy);
+  border-bottom: 2px solid var(--ink);
+}
+
+.layer-group[hidden] {
+  display: none;
+}
+
+.pinned-section h2 {
+  color: var(--ink);
+}
+
+/* Toolbar: filter box, "turn all off", presets. */
+.layer-tools {
+  margin: 0 0 10px;
+}
+
+.layer-tools .layer-filter {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+}
+
+.layer-tools .presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.layer-tools .preset {
+  font-size: 11px;
+  padding: 3px 7px;
+}
+
+.no-match {
+  font: 500 12px/1.5 var(--f-mono);
+  color: var(--muted);
+}
+
+/* "What's around here?" buttons and card rows. */
+.nearby {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+
+.nearby button.armed {
+  background: var(--lime);
+}
+
+.nearby-status {
+  flex-basis: 100%;
+  font: 500 11px/1.5 var(--f-mono);
+  color: var(--muted);
+}
+
+.nearby-notes:empty {
+  display: none;
+}
+
+.nearby-note {
+  font: 500 11px/1.5 var(--f-mono);
+  color: var(--muted);
+  margin: 4px 0;
+}
+
+.nearby-error {
+  font: 700 11px/1.5 var(--f-mono);
+  color: var(--red);
+  margin: 4px 0;
+}
+
+.nearby-list {
+  margin-top: 6px;
+}
+
+.nearby-list .nearby-row {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  font: 500 12px/1.5 var(--f-mono);
+  padding: 5px 8px;
+  margin: 4px 0;
+  color: var(--ink);
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.nearby-list .nearby-row:hover {
+  background: var(--yellow);
+}
+
 .layers li:has(> .layer-row input:checked) {
   background: color-mix(in srgb, var(--accent, var(--lime)) 22%, var(--paper-2));
   box-shadow: 3px 3px 0 var(--ink);
@@ -684,28 +801,39 @@ h1 .badge {
 }
 
 @media (max-width: 600px) {
-  /* Phones: details become a bottom sheet. */
+  /* Phones: the panel is a bottom sheet that leaves most of the map visible. */
+  #panel {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    max-height: 42%;
+  }
+  /* Details slide over the panel (later in the DOM, so they paint on top). */
   #details {
     top: auto;
     left: 10px;
     right: 10px;
     bottom: 10px;
     width: auto;
-    max-height: 40%;
+    max-height: 55%;
   }
   #details:has(.media-card) {
     width: auto;
   }
-  #panel {
-    left: 10px;
-    top: 10px;
-    width: auto;
-    right: 60px;
-    max-height: 55%;
-  }
+  /* The credit line moves to the top, now that the panel owns the bottom. */
   #credits {
     left: 10px;
+    top: 10px;
+    bottom: auto;
     max-width: calc(100% - 44px);
-    bottom: 44px;
+  }
+  /* Keep the scale and the map attribution visible: below the navigation buttons,
+     clear of the bottom sheet. */
+  .maplibregl-ctrl-bottom-right,
+  .maplibregl-ctrl-bottom-left {
+    top: 84px;
+    bottom: auto;
   }
 }

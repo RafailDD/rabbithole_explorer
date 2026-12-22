@@ -1,7 +1,7 @@
 import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
 
 // Place search at the top of the panel.
-// - Coordinates ("43.58, 7.12", "43.58 7.12", "43°34'50\"N 7°07'30\"E") are understood
+// - Coordinates ("51.95, 4.10", "51.95 4.10", "51°57'0\"N 4°6'0\"E") are understood
 //   locally: no request.
 // - Anything else (address, town, country) goes to OpenStreetMap's Nominatim, only when the
 //   user presses Enter / the button (their policy: max 1 request/s, no type-ahead).
@@ -26,7 +26,7 @@ export function parseCoords(text: string): [number, number] | null {
     const lon = Number(dec[2]);
     return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null;
   }
-  // 43°34'50"N 7°07'30"E (minutes/seconds optional, any order of N/S then E/W)
+  // 51°57'0"N 4°6'0"E (minutes/seconds optional, any order of N/S then E/W)
   const part = String.raw`(\d+(?:\.\d+)?)\s*°\s*(?:(\d+(?:\.\d+)?)\s*['′]\s*)?(?:(\d+(?:\.\d+)?)\s*["″]\s*)?([NSEW])`;
   const dms = new RegExp(`^${part}[\\s,]+${part}$`, "i").exec(t);
   if (dms) {

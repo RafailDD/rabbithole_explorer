@@ -165,11 +165,11 @@ export class AircraftLayer extends DataLayer {
   }
 
   get credit(): string {
-    return FEED_MODE === "fixtures" ? "Aircraft: adsb.lol sample (ODbL)" : `${FEEDS[this.feed].credit} · routes: VRS standing data`;
+    return FEED_MODE === "fixtures" ? "Aircraft: synthetic sample" : `${FEEDS[this.feed].credit} · routes: VRS standing data`;
   }
 
   sourceIds(): string[] {
-    return FEED_MODE === "fixtures" ? ["adsblol"] : [...new Set([this.feed, "adsblol", "vrsroutes"])];
+    return FEED_MODE === "fixtures" ? [] : [...new Set([this.feed, "adsblol", "vrsroutes"])];
   }
 
   private get trailSourceId(): string {
@@ -295,7 +295,7 @@ export class AircraftLayer extends DataLayer {
         this.covered = { lat: q.lat, lon: q.lon, km: q.nm * 1.852 };
         records = await this.get(FEEDS[this.feed].path(q.lat, q.lon, q.nm), signal);
       } else {
-        this.covered = { lat: 43.58, lon: 7.12, km: 150 * 1.852 }; // what the fixture was recorded with
+        this.covered = { lat: 51.95, lon: 4.1, km: 150 * 1.852 }; // the synthetic fixture's area (Rotterdam)
         records = await this.get("", signal);
       }
     } else if (!(live && this.selected)) {
