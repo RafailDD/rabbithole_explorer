@@ -71,7 +71,9 @@ export class HistoryLayer extends DataLayer {
     if (ya < PRESENT - (this.manifest?.firstBorderYear ?? FIRST_BORDER_YEAR_DEFAULT)) {
       return `borders, ${this.borderYear()} (cshapes)`;
     }
-    return `continents, ${this.paleoAge()} Ma (PALEOMAP)`;
+    const age = this.paleoAge();
+    const era = age >= 541 ? "Precambrian" : age >= 485 ? "Cambrian–Ordovician" : age >= 419 ? "Silurian–Devonian" : age >= 359 ? "Carboniferous" : age >= 299 ? "Permian" : age >= 252 ? "Triassic" : age >= 201 ? "Jurassic" : age >= 145 ? "Cretaceous" : age >= 66 ? "Paleogene" : age >= 23 ? "Neogene" : age >= 2.58 ? "Quaternary" : "today";
+    return `continents, ${age} Ma · ${era} (PALEOMAP)`;
   }
 
   private borderYear(): number {

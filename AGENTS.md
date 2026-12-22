@@ -243,6 +243,7 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 23 | Old scanned maps layer (`oldmaps`): manifest-driven georeferenced IIIF/public-domain scans as DOM image overlays (per-map toggle + shared opacity), re-projected on map move. Production manifest ships empty; curate entries from Rumsey/LOC/Old Maps Online with NW/NE/SE/SW corners (their georeferencer export); fixture `oldmaps-manifest-sample.json` + synthetic `oldmap-sample.jpg` drive the smoke test. IIIF hosts were unreachable/captcha’d from the sandbox, so no unverified entries shipped. |
 | 23 | Old maps overlay engine (empty manifest + fixture) | **Done in sandbox** (build + smoke), PR open |
 | 24 | History timeline play button: ▶ animates the slider (100 ms ticks, wraps at 540 Ma), pauses, stops on layer disable | **Done in sandbox** (build + smoke), PR open |
+| 25 | History readout now names the geological era (Precambrian…Quaternary) next to the Ma age | **Done in sandbox**, PR open |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 
