@@ -221,6 +221,8 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 13 | Air-quality relay plumbing (OpenAQ via `/airq/obs`, `OPENAQ_KEY` secret) + `airq` layer | **Done in sandbox** (build + worker type-check + smoke test), PR open |
 | 14 | Radar legend (rain-intensity gradient bar in the radar settings) + retake the 4 README screenshots (live feeds routed through curl; aircraft shot may lack the selected-flight card while adsb.lol rate-limits) | **Done in sandbox** (build + smoke test + screenshots), PR open |
 | 15 | UK crime layer (data.police.uk, area-level only) + a11y/docs polish | **Done in sandbox** (build + smoke test), PR open |
+| 16 | Crime card source link as a proper row (no DOM hack) | **Done**, PR #19 (stacked on #18) |
+| 17 | Relay /status shows FIRMS_KEY/OPENAQ_KEY presence (length only) | **Done in sandbox** (worker type-check + wrangler dev), PR open |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 
