@@ -1,4 +1,4 @@
-import type { Map as MlMap } from "maplibre-gl";
+import { Popup, type Map as MlMap, type MapLayerMouseEvent } from "maplibre-gl";
 import { DataLayer, EMPTY, fetchJson, type FeatureCollection } from "./base";
 import { FEED_MODE, fixtureUrl } from "../config";
 
@@ -233,6 +233,17 @@ export class HistoryLayer extends DataLayer {
       source: this.sourceId,
       paint: { "line-color": "#c2255c", "line-width": ["interpolate", ["linear"], ["zoom"], 0, 0.6, 6, 2] },
       layout: { visibility: "none" },
+    });
+    // hover tooltip with the country name while in borders mode
+    const tip = new Popup({ closeButton: false, closeOnClick: false, className: "hover-tip", offset: 10 });
+    map.on("mousemove", `${this.id}-borders-fill`, (e: MapLayerMouseEvent) => {
+      map.getCanvas().style.cursor = "pointer";
+      const name = e.features?.[0]?.properties?.name;
+      if (name) tip.setLngLat(e.lngLat).setText(`${name} · ${this.borderYear()}`).addTo(map);
+    });
+    map.on("mouseleave", `${this.id}-borders-fill`, () => {
+      map.getCanvas().style.cursor = "";
+      tip.remove();
     });
     // paleo overlay: hidden div, shown when the slider goes pre-firstBorderYear
     this.addPaleoSource(`history/paleo/${this.paleoAge()}ma.jpg`);
