@@ -1,0 +1,24 @@
+{
+ "paleoAges": [
+  0,
+  10,
+  25,
+  50,
+  100,
+  150,
+  200,
+  300,
+  540
+ ],
+ "borderYears": [
+  1946,
+  1960,
+  1975,
+  1991
+ ],
+ "firstBorderYear": 1946,
+ "credits": {
+  "paleo": "PALEOMAP PaleoAtlas (CC BY 4.0)",
+  "borders": "cshapes 2.0"
+ }
+}

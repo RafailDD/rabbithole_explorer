@@ -1,0 +1,24 @@
+{
+ "paleoAges": [
+  0,
+  10,
+  25,
+  50,
+  100,
+  150,
+  200,
+  300,
+  540
+ ],
+ "borderYears": [
+  1946,
+  1960,
+  1975,
+  1991
+ ],
+ "firstBorderYear": 1946,
+ "credits": {
+  "paleo": "PALEOMAP PaleoAtlas for GPlates (Scotese), CC BY 4.0, via Zenodo 10596610",
+  "borders": "cshapes 2.0 (Gleditsch & Ward state system), via the CRAN R package, data CC BY 4.0"
+ }
+}

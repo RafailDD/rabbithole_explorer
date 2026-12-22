@@ -29,6 +29,7 @@
   --tide: #5eead4;
   --airq: #86efac;
   --crime: #e0342b;
+  --history: #c2255c;
   --teal: #00c6a9;
   --radius: 10px;
   --f-body: "Space Grotesk", system-ui, sans-serif;
@@ -354,6 +355,7 @@ button.link {
 [data-accent="tides"] { --accent: var(--tide); }
 [data-accent="airq"] { --accent: var(--airq); }
 [data-accent="crime"] { --accent: var(--crime); }
+[data-accent="history"] { --accent: var(--history); }
 [data-accent="quakes"] { --accent: var(--magenta); }
 [data-accent="lora"] { --accent: var(--lime); }
 [data-accent="sats"] { --accent: var(--violet); }
@@ -412,6 +414,15 @@ button.link {
   height: 8px;
   border-radius: 4px;
   margin-top: 4px;
+}
+
+.paleo-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0.85;
+  z-index: 2000;
 }
 
 .legend-cap {

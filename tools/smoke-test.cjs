@@ -74,6 +74,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const emsc = { n: 0 };
   const airq = { relay: 0, fixture: 0 };
   const crime = { police: 0, fixture: 0 };
+  const hist = { manifest: 0, borders: 0, paleo: 0 };
   const requests = [];
   page.on("request", (r) => {
     requests.push(r.url());
@@ -97,6 +98,9 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     if (/airq-sample\.json/.test(r.url())) airq.fixture++;
     if (/data\.police\.uk/.test(r.url())) crime.police++;
     if (/crime-sample\.json/.test(r.url())) crime.fixture++;
+    if (/history-manifest-sample|history\/manifest/.test(r.url())) hist.manifest++;
+    if (/history\/borders\//.test(r.url())) hist.borders++;
+    if (/history\/paleo\//.test(r.url())) hist.paleo++;
     if (/:8787\/air\//.test(r.url())) proxy.n++; // aircraft requests go to the relay
     if (/earthquake\.usgs\.gov|quakes-usgs/.test(r.url())) usgs.n++;
     if (/decoder-aircraft|:8090\/data\/aircraft/.test(r.url())) dec.n++;
@@ -106,7 +110,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, crime, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, crime, hist, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -379,6 +383,39 @@ async function expand(page, id) {
   await sleep(2000);
   check(crl.crime.police === 0, `crime live outside UK: no police.uk requests (${crl.crime.police})`);
   await crl.ctx.close();
+
+  // 7m. History timeline: at slider 0 the border year loads (geojson) and paleo is hidden;
+  // at max the paleo image shows and borders hide. All same-origin static files.
+  const hi = await openPage(browser, "&feeds=fixtures&layers=history", "#2/30/10");
+  await hi.page.waitForFunction(() => /borders|cshapes|continents/i.test(document.querySelector('[data-status="history"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  await hi.page.waitForFunction(() => window.__rhe.map.getLayer("history-borders-line") && document.querySelector(".paleo-overlay"), null, { timeout: 10000 }).catch(() => {});
+  await expand(hi.page, "history");
+  const st0 = await hi.page.textContent('[data-status="history"]');
+  const vis0 = await hi.page.evaluate(() => ({
+    borders: window.__rhe.map.getLayoutProperty("history-borders-line", "visibility"),
+    paleo: getComputedStyle(document.querySelector(".paleo-overlay")).display,
+  }));
+  check(/borders/.test(st0) && vis0.borders === "visible" && vis0.paleo === "none", `history: slider 0 shows borders (${st0}, ${JSON.stringify(vis0)})`);
+  await hi.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["history-borders-line"] }).length > 50, null, { timeout: 10000 }).catch(() => {});
+  const bFeats = await hi.page.evaluate(() => window.__rhe.map.queryRenderedFeatures({ layers: ["history-borders-line"] }).length);
+  check(bFeats > 50, `history: border polygons actually rendered (${bFeats} features)`);
+  check(hi.hist.manifest === 1 && hi.hist.borders >= 1 && hi.hist.paleo === 1, `history: manifest+borders fetched, paleo image preloaded (${hi.hist.manifest}/${hi.hist.borders}/${hi.hist.paleo})`);
+  await hi.page.evaluate(() => {
+    const s = document.querySelector("#history-slider");
+    s.value = "1000";
+    s.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await hi.page.waitForFunction(() => /Ma/.test(document.querySelector("#history-slider + div")?.textContent || ""), null, { timeout: 10000 }).catch(() => {});
+  await sleep(1200);
+  const st1 = await hi.page.textContent("#history-slider + div");
+  const vis1 = await hi.page.evaluate(() => ({
+    borders: window.__rhe.map.getLayoutProperty("history-borders-line", "visibility"),
+    paleo: getComputedStyle(document.querySelector(".paleo-overlay")).display,
+    paleoSrc: document.querySelector(".paleo-overlay").currentSrc.slice(-20),
+  }));
+  check(/540 Ma/.test(st1) && vis1.paleo === "block" && vis1.borders === "none" && /540ma\.jpg/.test(vis1.paleoSrc), `history: slider max shows 540 Ma continents (${st1}, ${JSON.stringify(vis1)})`);
+  check(hi.errors.length === 0, `history: no console errors (${hi.errors.join(" | ")})`);
+  await hi.ctx.close();
 
   // 7j. Tides: fixtures mode draws the saved stations, never calls NOAA; a click opens the card
   // with level + predictions from the samples.
