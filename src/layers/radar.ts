@@ -87,6 +87,18 @@ export class RadarLayer extends DataLayer {
     this.playing = loadString(PLAY_KEY) === "1";
     sync();
     wrap.append(btn);
+    // RainViewer intensity scale (mm/h), same palette as the tiles.
+    const legend = document.createElement("div");
+    legend.className = "legend";
+    const bar = document.createElement("div");
+    bar.className = "legend-bar";
+    bar.style.background =
+      "linear-gradient(90deg,#b2d8f7 0%,#6fa8dc 20%,#3f7fbf 35%,#2e8b57 50%,#f7d154 65%,#f29900 78%,#e0342b 90%,#a21caf 100%)";
+    const cap = document.createElement("div");
+    cap.className = "legend-cap";
+    cap.textContent = "rain intensity (mm/h): light → heavy";
+    legend.append(bar, cap);
+    wrap.append(legend);
     return wrap;
   }
 
