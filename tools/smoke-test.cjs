@@ -67,6 +67,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const tides = { stations: 0, datagetter: 0, fixture: 0 };
   const emsc = { n: 0 };
   const airq = { relay: 0, fixture: 0 };
+  const crime = { police: 0, fixture: 0 };
   const requests = [];
   page.on("request", (r) => {
     requests.push(r.url());
@@ -88,6 +89,8 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     if (/seismicportal\.eu/.test(r.url())) emsc.n++;
     if (/:8787\/air\/obs/.test(r.url())) airq.relay++;
     if (/airq-sample\.json/.test(r.url())) airq.fixture++;
+    if (/data\.police\.uk/.test(r.url())) crime.police++;
+    if (/crime-sample\.json/.test(r.url())) crime.fixture++;
     if (/:8787\/air\//.test(r.url())) proxy.n++; // aircraft requests go to the relay
     if (/earthquake\.usgs\.gov|quakes-usgs/.test(r.url())) usgs.n++;
     if (/decoder-aircraft|:8090\/data\/aircraft/.test(r.url())) dec.n++;
@@ -97,7 +100,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, crime, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -344,6 +347,32 @@ async function expand(page, id) {
   check(/air-quality|relay|key|error/i.test(aqSt), `airq live without relay/key degrades gracefully (${aqSt})`);
   check(aql.errors.length === 0, `airq live: no console errors (${aql.errors.join(" | ")})`);
   await aql.ctx.close();
+
+  // 7l. Crime (UK): fixtures aggregate into cells and suppress cells with < 5 incidents;
+  // a click shows the per-category breakdown. Off/outside-UK makes no police.uk calls.
+  const cr = await openPage(browser, "&feeds=fixtures&layers=crime", "#11/51.51/-0.13");
+  await cr.page.waitForFunction(() => /areas/.test(document.querySelector('[data-status="crime"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  await cr.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["crime-cells"] }).length > 0, null, { timeout: 10000 }).catch(() => {});
+  const crStatus = await cr.page.textContent('[data-status="crime"]');
+  const crDrawn = await cr.page.evaluate(() => window.__rhe.map.queryRenderedFeatures({ layers: ["crime-cells"] }).length);
+  check(/3 areas/.test(crStatus) && crDrawn === 3, `crime fixture: 3 cells drawn, <5-incident cells suppressed (${crStatus}, ${crDrawn} drawn)`);
+  check(cr.crime.fixture === 1 && cr.crime.police === 0, `crime fixture: only the sample fetched (${cr.crime.fixture}/${cr.crime.police})`);
+  const crPt = await cr.page.evaluate(() => {
+    const m = window.__rhe.map;
+    const f = m.queryRenderedFeatures({ layers: ["crime-cells"] }).sort((a, b) => b.properties.total - a.properties.total)[0];
+    const p = m.project(f.geometry.coordinates);
+    return [Math.round(p.x), Math.round(p.y)];
+  });
+  await cr.page.mouse.click(crPt[0], crPt[1]);
+  await cr.page.waitForFunction(() => /By category/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 }).catch(() => {});
+  const crCard = await cr.page.textContent("#details");
+  check(/By category/.test(crCard) && /anti social behaviour: 28/.test(crCard) && /Total reported/.test(crCard), `crime fixture: click card shows aggregated breakdown (${(crCard || "").slice(0, 80)}…)`);
+  check(cr.errors.length === 0, `crime fixture: no console errors (${cr.errors.join(" | ")})`);
+  await cr.ctx.close();
+  const crl = await openPage(browser, "&feeds=live&layers=crime", "#3/30/170"); // outside UK
+  await sleep(2000);
+  check(crl.crime.police === 0, `crime live outside UK: no police.uk requests (${crl.crime.police})`);
+  await crl.ctx.close();
 
   // 7j. Tides: fixtures mode draws the saved stations, never calls NOAA; a click opens the card
   // with level + predictions from the samples.

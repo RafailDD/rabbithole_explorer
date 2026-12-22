@@ -28,6 +28,7 @@
   --buoy: #f472b6;
   --tide: #5eead4;
   --airq: #86efac;
+  --crime: #e0342b;
   --teal: #00c6a9;
   --radius: 10px;
   --f-body: "Space Grotesk", system-ui, sans-serif;
@@ -352,6 +353,7 @@ button.link {
 [data-accent="buoys"] { --accent: var(--buoy); }
 [data-accent="tides"] { --accent: var(--tide); }
 [data-accent="airq"] { --accent: var(--airq); }
+[data-accent="crime"] { --accent: var(--crime); }
 [data-accent="quakes"] { --accent: var(--magenta); }
 [data-accent="lora"] { --accent: var(--lime); }
 [data-accent="sats"] { --accent: var(--violet); }

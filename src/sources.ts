@@ -161,6 +161,13 @@ export const SOURCES: DataSource[] = [
     terms: "OpenAQ API v3 via our relay (no CORS there, key kept server-side as the OPENAQ_KEY secret): stations in the current view with their latest PM2.5/PM10/O₃/NO₂/SO₂/CO. 30-min cache on the relay. CC BY 4.0 data, courtesy credit.",
   },
   {
+    id: "policeuk",
+    name: "data.police.uk (UK street-level crime)",
+    url: "https://data.police.uk/",
+    credit: "Crime (UK): data.police.uk",
+    terms: "UK only, latest month. Street-level records are aggregated into ~1 km grid cells in your browser; areas with fewer than 5 reported crimes are never shown. No individual incidents or locations are displayed. Open data (OGL), courtesy credit.",
+  },
+  {
     id: "noaa-ndbc",
     name: "NOAA National Data Buoy Center (ocean buoys / marine stations)",
     url: "https://www.ndbc.noaa.gov/",
