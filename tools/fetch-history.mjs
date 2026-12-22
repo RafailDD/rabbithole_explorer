@@ -114,6 +114,7 @@ async function main() {
         properties: { gwcode: f.properties.gwcode, name: f.properties.country_name },
       });
     }
+    if (feats.length === 0) { console.log(`  ${y}: empty, skipped`); continue; }
     const gj = { type: "FeatureCollection", features: feats };
     writeFileSync(join(OUT, "borders", `${y}.geojson`), JSON.stringify(gj));
     const kb = Math.round(readFileSync(join(OUT, "borders", `${y}.geojson`)).length / 1024);
