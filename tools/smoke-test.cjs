@@ -66,6 +66,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const vis = { ping: 0, get: 0 };
   const tides = { stations: 0, datagetter: 0, fixture: 0 };
   const emsc = { n: 0 };
+  const airq = { relay: 0, fixture: 0 };
   const requests = [];
   page.on("request", (r) => {
     requests.push(r.url());
@@ -85,6 +86,8 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     if (/mapservices\.weather\.noaa\.gov|tide-stations-sample/.test(r.url())) tides.stations++;
     if (/api\.tidesandcurrents\.noaa\.gov|tide-level-sample|tide-predictions-sample/.test(r.url())) tides.datagetter++;
     if (/seismicportal\.eu/.test(r.url())) emsc.n++;
+    if (/:8787\/air\/obs/.test(r.url())) airq.relay++;
+    if (/airq-sample\.json/.test(r.url())) airq.fixture++;
     if (/:8787\/air\//.test(r.url())) proxy.n++; // aircraft requests go to the relay
     if (/earthquake\.usgs\.gov|quakes-usgs/.test(r.url())) usgs.n++;
     if (/decoder-aircraft|:8090\/data\/aircraft/.test(r.url())) dec.n++;
@@ -94,7 +97,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -314,6 +317,33 @@ async function expand(page, id) {
   check(/page loads seen|not reachable/.test(vStatus), `visitors: readout rendered (${vStatus})`);
   check(vv.errors.length === 0, `visitors: no console errors (${vv.errors.join(" | ")})`);
   await vv.ctx.close();
+
+  // 7k. Air quality: fixtures mode draws the sample stations, never calls the relay; a click
+  // opens the card with pollutant values. Without a relay/key the live layer degrades gracefully.
+  const aq = await openPage(browser, "&feeds=fixtures&layers=airq", "#9/43.65/7.2");
+  await aq.page.waitForFunction(() => /air-quality stations/.test(document.querySelector('[data-status="airq"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  await aq.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["airq-points"] }).length > 0, null, { timeout: 10000 }).catch(() => {});
+  const aqDrawn = await aq.page.evaluate(() => window.__rhe.map.queryRenderedFeatures({ layers: ["airq-points"] }).length);
+  check(/5 air-quality stations/.test(await aq.page.textContent('[data-status="airq"]')) && aqDrawn > 0, `airq fixture: stations drawn (${await aq.page.textContent('[data-status="airq"]')}, ${aqDrawn} in view)`);
+  check(aq.airq.fixture === 1 && aq.airq.relay === 0, `airq fixture: only the sample fetched (${aq.airq.fixture}/${aq.airq.relay})`);
+  const aqPt = await aq.page.evaluate(() => {
+    const m = window.__rhe.map;
+    const f = m.queryRenderedFeatures({ layers: ["airq-points"] })[0];
+    const p = m.project(f.geometry.coordinates);
+    return [Math.round(p.x), Math.round(p.y)];
+  });
+  await aq.page.mouse.click(aqPt[0], aqPt[1]);
+  await aq.page.waitForFunction(() => /PM2\.5/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 }).catch(() => {});
+  const aqCard = await aq.page.textContent("#details");
+  check(/PM2\.5/.test(aqCard) && /NO₂/.test(aqCard) && /OpenAQ/.test(aqCard), `airq fixture: click card shows pollutants (${(aqCard || "").slice(0, 80)}…)`);
+  check(aq.errors.length === 0, `airq fixture: no console errors (${aq.errors.join(" | ")})`);
+  await aq.ctx.close();
+  const aql = await openPage(browser, "&feeds=live&layers=airq", "#9/43.65/7.2");
+  await sleep(2500);
+  const aqSt = await aql.page.textContent('[data-status="airq"]');
+  check(/air-quality|relay|key|error/i.test(aqSt), `airq live without relay/key degrades gracefully (${aqSt})`);
+  check(aql.errors.length === 0, `airq live: no console errors (${aql.errors.join(" | ")})`);
+  await aql.ctx.close();
 
   // 7j. Tides: fixtures mode draws the saved stations, never calls NOAA; a click opens the card
   // with level + predictions from the samples.
