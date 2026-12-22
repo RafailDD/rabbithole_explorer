@@ -406,6 +406,17 @@ button.link {
   margin-top: 2px;
 }
 
+.legend-bar {
+  height: 8px;
+  border-radius: 4px;
+  margin-top: 4px;
+}
+
+.legend-cap {
+  font: 10px var(--f-mono);
+  color: var(--muted);
+}
+
 .legend .dot.ring {
   background: transparent;
   border: 2px solid #2b8a3e;
