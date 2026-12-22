@@ -71,22 +71,27 @@ map.on("load", () => {
   const credits = document.getElementById("credits")!;
   const openAbout = buildAbout(document.getElementById("about") as HTMLDialogElement, registry);
 
-  for (const id of initialLayerIds([])) registry.setEnabled(id, true);
-  buildPanel(panel, registry, openAbout);
-  const layersList = panel.querySelector(".layers")!;
-  layersList.before(buildSearch(map));
-  if (BASEMAP_ENABLED) layersList.before(buildBasemapPicker(map, basemapId, () => updateCredits(credits, registry, openAbout)));
+  // First visit: Earthquakes and Day/night (no key or relay needed). Returning visitors
+  // keep their saved layers (URL ?layers= wins, then localStorage, then these defaults).
+  for (const id of initialLayerIds(["quakes", "night"])) registry.setEnabled(id, true);
+  const panelView = buildPanel(panel, registry, openAbout);
+  const tools = panel.querySelector("#layer-tools")!;
+  tools.before(buildSearch(map));
+  if (BASEMAP_ENABLED) tools.before(buildBasemapPicker(map, basemapId, () => updateCredits(credits, registry, openAbout)));
   // Which relay serves aircraft, ships, webcams, fires and buoys (hosted, this computer, or custom).
   if (FEED_MODE === "live") {
-    layersList.before(buildRelayPicker());
-    layersList.before(buildVisitors());
+    tools.before(buildRelayPicker());
+    tools.before(buildVisitors());
   }
 
   const sync = () => {
     saveLayerIds(registry.enabledIds());
     updateCredits(credits, registry, openAbout);
   };
-  registry.onChange = sync;
+  registry.onChange = () => {
+    panelView.refresh();
+    sync();
+  };
   sync();
 
   // Exposed for the automated browser test only (tools/smoke-test.cjs).
