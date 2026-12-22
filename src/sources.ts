@@ -168,6 +168,20 @@ export const SOURCES: DataSource[] = [
     terms: "UK only, latest month. Street-level records are aggregated into ~1 km grid cells in your browser; areas with fewer than 5 reported crimes are never shown. No individual incidents or locations are displayed. Open data (OGL), courtesy credit.",
   },
   {
+    id: "cshapes",
+    name: "cshapes 2.0 — historical state boundaries (1946→today)",
+    url: "https://www.cshapes.org/",
+    credit: "Historical borders: cshapes (Gleditsch & Ward)",
+    terms: "Pre-generated per-change-year GeoJSON bundled in the app (public/history/borders), decoded from the cshapes 2.0 topojson via the CRAN R package mirror; data CC BY 4.0, attribution shown. Coordinates simplified to ~10 km — world-scale overlay only.",
+  },
+  {
+    id: "paleomap",
+    name: "PALEOMAP PaleoAtlas for GPlates — continents through deep time",
+    url: "https://www.earthbyte.org/",
+    credit: "Continents: PALEOMAP PaleoAtlas (Scotese)",
+    terms: "Per-age world rasters bundled in the app (public/history/paleo), from the PaleoAtlas for GPlates (CC BY 4.0, Zenodo 10596610), downscaled to 2048 px. Shown as an overlay; the current basemap can be switched off separately.",
+  },
+  {
     id: "noaa-ndbc",
     name: "NOAA National Data Buoy Center (ocean buoys / marine stations)",
     url: "https://www.ndbc.noaa.gov/",
