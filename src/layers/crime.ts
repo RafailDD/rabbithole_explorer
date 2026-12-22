@@ -154,7 +154,7 @@ export class CrimeLayer extends DataLayer {
       this.selected = String(p.id ?? "");
       this.redrawSelection();
       const cats = (p.cats ?? {}) as Record<string, number>;
-      const rows: [string, string][] = [
+      const rows: [string, string | HTMLElement][] = [
         ["Area", `~${(CELL_DEG * 111).toFixed(1)} km cell (${String(p.id).split(",").join(", ")})`],
         ["Month", this.month || "—"],
         ["Total reported", String(p.total)],
@@ -165,10 +165,8 @@ export class CrimeLayer extends DataLayer {
       a.target = "_blank";
       a.rel = "noopener";
       a.textContent = "data.police.uk";
-      rows.push(["Source", ""]);
-      const card = buildCard("Crime in this area (aggregated)", rows);
-      card.lastElementChild?.append(a);
-      showDetails(this, card);
+      rows.push(["Source", a]);
+      showDetails(this, buildCard("Crime in this area (aggregated)", rows));
     });
     map.on("click", (e) => {
       if (!this.selected || !this.isEnabled) return;
