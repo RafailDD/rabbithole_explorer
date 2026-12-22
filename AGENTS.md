@@ -223,6 +223,7 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 15 | UK crime layer (data.police.uk, area-level only) + a11y/docs polish | **Done in sandbox** (build + smoke test), PR open |
 | 16 | Crime card source link as a proper row (no DOM hack) | **Done**, PR #19 (stacked on #18) |
 | 17 | Relay /status shows FIRMS_KEY/OPENAQ_KEY presence (length only) | **Done in sandbox** (worker type-check + wrangler dev), PR open |
+| 18 | `npm run check` = build + worker tsc; `npm run smoke` / `check:live` run the Playwright smoke suite (skips with a clear message if playwright is not installed) | **Done in sandbox**, PR open |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 
