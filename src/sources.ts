@@ -154,6 +154,13 @@ export const SOURCES: DataSource[] = [
     terms: "US government work (public domain); courtesy credit. Active water-level station list from NOAA's ArcGIS mirror (cached in your browser 24 h); current level and today's high/low predictions fetched per clicked station from the datagetter API. Both endpoints send CORS headers; no key needed.",
   },
   {
+    id: "openaq",
+    name: "OpenAQ (air quality stations)",
+    url: "https://openaq.org/",
+    credit: "Air quality: OpenAQ",
+    terms: "OpenAQ API v3 via our relay (no CORS there, key kept server-side as the OPENAQ_KEY secret): stations in the current view with their latest PM2.5/PM10/O₃/NO₂/SO₂/CO. 30-min cache on the relay. CC BY 4.0 data, courtesy credit.",
+  },
+  {
     id: "noaa-ndbc",
     name: "NOAA National Data Buoy Center (ocean buoys / marine stations)",
     url: "https://www.ndbc.noaa.gov/",

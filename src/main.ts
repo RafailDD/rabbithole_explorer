@@ -10,6 +10,7 @@ import "./style.css";
 import { AircraftLayer } from "./layers/aircraft";
 import { AntennaLayer } from "./layers/antenna";
 import { AuroraLayer } from "./layers/aurora";
+import { AirQualityLayer } from "./layers/airq";
 import { BuoysLayer } from "./layers/buoys";
 import { DayNightLayer } from "./layers/daynight";
 import { FiresLayer } from "./layers/fires";
@@ -51,6 +52,7 @@ map.on("load", () => {
   registry.register(new AuroraLayer());
   registry.register(new FiresLayer());
   registry.register(new VolcanoesLayer());
+  registry.register(new AirQualityLayer());
   registry.register(new BuoysLayer());
   registry.register(new TidesLayer());
   registry.register(new QuakesLayer());

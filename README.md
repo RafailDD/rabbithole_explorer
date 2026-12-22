@@ -24,6 +24,7 @@ graphics, with no accounts, no tracking and no ads.
 | Volcanoes | [Smithsonian GVP](https://volcano.si.edu/) + [USGS](https://volcanoes.usgs.gov/) | All 1,400+ Holocene volcanoes; those with an elevated alert are coloured by alert level. Click for the GVP profile. |
 | Ocean buoys | [NOAA NDBC](https://www.ndbc.noaa.gov/) | Marine stations with their latest wind, waves and water temperature; coloured by wave height. Via the relay (NDBC has no CORS). |
 | Tides | [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/) | Tide stations; click one for the current water level and today's high/low tides. |
+| Air quality | [OpenAQ](https://openaq.org/) | Monitoring stations in view, dots coloured by latest PM2.5; click for all pollutants. Via the relay (OpenAQ needs a key, kept server-side as `OPENAQ_KEY`). |
 | Satellites | [CelesTrak](https://celestrak.org) | Stations, GPS, weather and bright satellites, computed in your browser once a second. Click for the orbit track. |
 | LoRa gateways | [Packet Broker](https://mapper.packetbroker.net) | Daily snapshot; green = online. |
 | Webcams | [Windy](https://www.windy.com/webcams) | Latest picture and a 24 h timelapse for public webcams. |
@@ -93,7 +94,7 @@ Keys (free, optional; each one only enables its own layer):
 | Windy Webcams | Webcams | <https://api.windy.com> (Webcams API, free plan) |
 | MapTiler | Sharp satellite map | <https://cloud.maptiler.com/account/keys/>, pasted in the panel |
 
-Aircraft, earthquakes, weather radar, aurora, volcanoes, tides, satellites, LoRa, live video and day/night need no key. Wildfires, ships, webcams and ocean buoys go through the relay. `npm run setup`
+Aircraft, earthquakes, weather radar, aurora, volcanoes, tides, satellites, LoRa, live video and day/night need no key. Wildfires, ships, webcams, ocean buoys and air quality go through the relay (air quality only once the relay has an `OPENAQ_KEY` secret). `npm run setup`
 writes the relay keys to `worker/.dev.vars`, which never leaves your computer and is ignored
 by git.
 

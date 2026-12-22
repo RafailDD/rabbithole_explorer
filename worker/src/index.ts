@@ -18,6 +18,8 @@ export interface Env {
   WINDY_KEY: string;
   /** NASA FIRMS MAP_KEY (free registration); relayed so browsers never see it (no CORS there). */
   FIRMS_KEY?: string;
+  /** OpenAQ API key (free registration); relayed so browsers never see it (no CORS there). */
+  OPENAQ_KEY?: string;
   /** Biggest view (degrees) the ships relay accepts; bigger views get "zoom in". */
   SHIPS_MAX_SPAN_DEG?: string;
   /** How long a webcam tile is kept, in seconds. */
@@ -69,6 +71,11 @@ export default {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
       return buoyObs(env, origin!);
     }
+    const airq = url.pathname.match(/^\/airq\/obs\/(-?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+)$/);
+    if (airq) {
+      if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
+      return airObs(airq[1], env, origin!);
+    }
     if (url.pathname === "/visit" || url.pathname === "/visitors") {
       // Visitor counter: page loads per country (from Cloudflare's CF-IPCountry header).
       // No IPs, cookies or IDs are stored — only per-country load counts.
@@ -89,7 +96,7 @@ export default {
       if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") return new Response("expected a WebSocket", { status: 426 });
       return env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch(req);
     }
-    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /fires/area/csv/<source>/<w,s,e,n>/<days>, /buoys/obs, /visit, /visitors, /health, /status", { status: 404 });
+    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /fires/area/csv/<source>/<w,s,e,n>/<days>, /buoys/obs, /airq/obs/<w,s,e,n>, /visit, /visitors, /health, /status", { status: 404 });
   },
 };
 
@@ -276,6 +283,61 @@ async function buoyObs(env: Env, origin: string): Promise<Response> {
     return new Response(`upstream error: ${err instanceof Error ? err.message : String(err)}`, { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
   }
 }
+// ---- Air quality (OpenAQ, needs a free API key) ----
+//
+// OpenAQ sends no CORS header and requires an X-API-Key, so the page cannot call it directly:
+// the browser asks for one bounding box, we inject the key, simplify to GeoJSON and cache 30 min.
+// Locations in the bbox (limit 50), then the latest values per location (limit 20, parallel).
+
+const OPENAQ = "https://api.openaq.org/v3";
+const AIR_PARAMS = ["pm25", "pm10", "o3", "no2", "so2", "co"]; // OpenAQ parameter names
+const AIR_CACHE_S = 1800;
+const airqCache = new Map<string, { at: number; body: string }>();
+
+async function airObs(bbox: string, env: Env, origin: string): Promise<Response> {
+  const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay", vary: "origin", "cache-control": "no-store" };
+  if (!env.OPENAQ_KEY?.trim()) {
+    return new Response(JSON.stringify({ error: "relay has no OpenAQ key (wrangler secret put OPENAQ_KEY)" }), { status: 503, headers: { ...headers, "x-rhe-relay": "error" } });
+  }
+  const key = bbox;
+  const hit = airqCache.get(key);
+  if (hit && Date.now() - hit.at < AIR_CACHE_S * 1000) {
+    return new Response(hit.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
+  }
+  const api = { "x-api-key": env.OPENAQ_KEY.trim(), accept: "application/json", "user-agent": USER_AGENT };
+  try {
+    const locRes = await upstream(`${OPENAQ}/locations?bbox=${bbox}&limit=50`, env, { headers: api, signal: AbortSignal.timeout(20000) });
+    if (!locRes.ok) return new Response(JSON.stringify({ error: `OpenAQ locations HTTP ${locRes.status}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
+    const locs = (await locRes.json()) as { results?: { id: number; name?: string; locality?: string; country?: { code?: string }; coordinates?: { latitude: number; longitude: number } }[] };
+    const picked = (locs.results ?? []).filter((l) => l.coordinates && Number.isFinite(l.coordinates.latitude)).slice(0, 20);
+    const latest = await Promise.all(picked.map(async (l) => {
+      try {
+        const r = await upstream(`${OPENAQ}/locations/${l.id}/latest?limit=100`, env, { headers: api, signal: AbortSignal.timeout(15000) });
+        if (!r.ok) return null;
+        const j = (await r.json()) as { results?: { parameter?: { name?: string }; value?: number; date?: { utc?: string }; units?: string }[] };
+        const vals: Record<string, { v: number; t: string; u: string }> = {};
+        for (const m of j.results ?? []) {
+          const p = m.parameter?.name;
+          if (p && AIR_PARAMS.includes(p) && typeof m.value === "number") vals[p] = { v: m.value, t: m.date?.utc ?? "", u: m.units ?? "" };
+        }
+        return { l, vals };
+      } catch { return null; }
+    }));
+    const features = latest.filter((x): x is { l: NonNullable<typeof x>["l"]; vals: Record<string, { v: number; t: string; u: string }> } => x !== null)
+      .map(({ l, vals }) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [l.coordinates!.longitude, l.coordinates!.latitude] },
+        properties: { name: l.name ?? "", locality: l.locality ?? "", country: l.country?.code ?? "", ...vals },
+      }));
+    const body = JSON.stringify({ type: "FeatureCollection", features });
+    if (airqCache.size > 200) airqCache.clear(); // bounded memory
+    airqCache.set(key, { at: Date.now(), body });
+    return new Response(body, { headers: { ...headers, "x-rhe-relay": "feed" } });
+  } catch (err) {
+    return new Response(JSON.stringify({ error: `upstream error: ${err instanceof Error ? err.message : String(err)}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
+  }
+}
+
 /** [west, south, east, north] in degrees. */
 type Box = [number, number, number, number];
 
