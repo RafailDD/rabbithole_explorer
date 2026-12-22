@@ -25,6 +25,7 @@ graphics, with no accounts, no tracking and no ads.
 | Ocean buoys | [NOAA NDBC](https://www.ndbc.noaa.gov/) | Marine stations with their latest wind, waves and water temperature; coloured by wave height. Via the relay (NDBC has no CORS). |
 | Tides | [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/) | Tide stations; click one for the current water level and today's high/low tides. |
 | Air quality | [OpenAQ](https://openaq.org/) | Monitoring stations in view, dots coloured by latest PM2.5; click for all pollutants. Via the relay (OpenAQ needs a key, kept server-side as `OPENAQ_KEY`). |
+| Crime (UK) | [data.police.uk](https://data.police.uk/) | Latest month, aggregated to ~1 km areas; areas with fewer than 5 reported crimes are never shown. UK only, zoom to ≤ 2°. |
 | Satellites | [CelesTrak](https://celestrak.org) | Stations, GPS, weather and bright satellites, computed in your browser once a second. Click for the orbit track. |
 | LoRa gateways | [Packet Broker](https://mapper.packetbroker.net) | Daily snapshot; green = online. |
 | Webcams | [Windy](https://www.windy.com/webcams) | Latest picture and a 24 h timelapse for public webcams. |
