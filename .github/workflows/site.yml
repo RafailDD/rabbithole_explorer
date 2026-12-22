@@ -47,6 +47,8 @@ jobs:
         run: npm run build
         env:
           VITE_RELAY_URL: ${{ vars.RELAY_URL }}
+      - name: Unit-test the geo maths
+        run: npm test
       - name: Type-check the relay
         working-directory: worker
         run: |

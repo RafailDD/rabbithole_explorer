@@ -19,6 +19,7 @@
     "setup": "node tools/setup.mjs",
     "selfhost": "node tools/selfhost.mjs",
     "smoke": "NO_LIVE=1 node tools/smoke-test.cjs",
+    "test": "node --experimental-strip-types tools/test-geo.ts",
     "check": "npm run build && (cd worker && npx tsc --noEmit)",
     "check:live": "node tools/smoke-test.cjs"
   },

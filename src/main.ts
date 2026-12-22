@@ -34,6 +34,7 @@ import { buildRelayPicker } from "./ui/relay-picker";
 import { buildSearch } from "./ui/search";
 import { buildVisitors } from "./ui/visitors";
 import { buildAbout, buildPanel, updateCredits } from "./ui/panel";
+import { buildNearby } from "./ui/nearby";
 
 // Background map: from the URL / localStorage; "none" (plain) for the offline tests. If the
 // chosen one can't be built (e.g. MapTiler without a key), fall back to Colour.
@@ -77,6 +78,7 @@ map.on("load", () => {
   const panelView = buildPanel(panel, registry, openAbout);
   const tools = panel.querySelector("#layer-tools")!;
   tools.before(buildSearch(map));
+  tools.before(buildNearby(map, registry));
   if (BASEMAP_ENABLED) tools.before(buildBasemapPicker(map, basemapId, () => updateCredits(credits, registry, openAbout)));
   // Which relay serves aircraft, ships, webcams, fires and buoys (hosted, this computer, or custom).
   if (FEED_MODE === "live") {

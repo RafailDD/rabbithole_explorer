@@ -72,6 +72,7 @@ stays **draft** until tested with real hardware.
 | Antenna overlay | Settings field for decoder URL (dump1090-fa / readsb / tar1090 `aircraft.json`), 1 s poll, ICAO match, all client-side. Chrome 142+ shows a one-time Local Network Access prompt; decoder must send `Access-Control-Allow-Origin` (dump1090-fa SkyAware does on `/skyaware/data/*.json`; tar1090 needs a lighttpd rule). Until hardware: **fake decoder** script replaying a recorded `aircraft.json` on localhost with CORS. |
 | Legal / ethics | Non-commercial, non-surveillance. **No military layer/filter, no owner names, no stored history, no search/watchlists/alerts by registration, tail or MMSI.** Short trails in memory only. Always-visible attribution line + "About the data" panel crediting every source (see `src/sources.ts`). |
 | Look (7 Nov, "more fun") | Mix of three reference sites: neo-brutalist base (cream grid paper `#fff8e5`, 3 px ink borders, hard offset shadows with no blur, Archivo Black / Space Grotesk / JetBrains Mono), friendlier rounded corners + chunky yellow buttons, Windows-3.1 navy title bars with a pixel font (Press Start 2P) on the panel and About. One neon colour per layer (`li[data-accent=<layer id>]` → `--accent`: swatch checkbox + tinted row when on). Shadows turn lime on dark/imagery maps (`<html data-map="dark">`, set in `main.ts` + basemap picker). Fonts self-hosted via `@fontsource/*` (OFL, `public/fonts-LICENSE.txt`), no font CDN. Map tiles unchanged. All in `src/style.css` tokens on `:root`. |
+| What's around here? (21) | Button + map click, right-click or long-press picks a point; "Use my location" asks the browser only when pressed. The point is never stored or put in the URL. One card lists what is near, sorted by distance with a compass direction: quakes ≤ 300 km, volcanoes ≤ 500 km, tide stations ≤ 200 km, LoRa gateways ≤ 30 km, satellites above the horizon (one tick in a short-lived reuse of the sat worker chunk), aurora chance overhead, aircraft ≤ 100 km and ships ≤ 50 km via the relay when it works. Rows fly to the item and turn on its layer; a failing source shows one short line and never blocks the others. All lookups are one-time (the ethics rule's button-press exception); fixtures mode reads the saved samples. Geo maths in `src/geo.ts`, unit-tested by `tools/test-geo.ts` (`npm test`). |
 | Licence | MIT + `THIRD_PARTY_NOTICES.md`. |
 
 ### Feed CORS status (step 0 probe, Chrome 155, 13 Oct 2026)
@@ -184,13 +185,17 @@ parts: `npm run dev` / `npm run selfhost` and the smoke test work as written.
   (≤ 600 px) the panel is a bottom sheet and the map's scale/attribution move below the navigation buttons.
 - `src/ui/search.ts` — place search: coordinates (decimal or DMS) parsed locally; anything else → OSM Nominatim
   on Enter only (max 1/s, no type-ahead); red pin in `search-src`. Places only, never aircraft/registrations.
+- `src/ui/nearby.ts` — "What's around here?" (see Decisions): pick button (`#nearby-btn`), right-click, long-press,
+  `#nearby-geolocate`; pin in `nearby-src`; card in the shared details panel, rows are buttons that fly + enable
+  the layer. `src/geo.ts` — haversine distance, bearing, compass16, ECEF look angles (no imports, so Node can
+  unit-test it directly). `tools/test-geo.ts` — `npm test` (Node type-stripping, no framework).
 - `src/ui/visitors.ts` — visitor counter readout under the Relay picker (step 10): one `/visit` ping per page
   load, `/visitors` polled every 60 s, pauses when the tab is hidden (see Decisions/backlog).
 - `public/fixtures/` — hand-written sample data. `tools/` — feed probe, smoke test.
 
 Versions pinned: maplibre-gl 6.11.2 (ESM-only; worker wired via `?worker&url` + `setWorkerUrl`),
 vite 8.3.1, typescript 5.9.3. Commands: `npm run selfhost` (relay + app), `npm run setup` (keys), `npm run dev` (app only), `npm run build` (tsc + vite),
-`npm run preview`. Sandbox test: run `npx vite` in background, then
+`npm run preview`, `npm test` (geo unit tests), `npm run smoke` / `npm run check:live` (browser suite). Sandbox test: run `npx vite` in background, then
 `NODE_PATH=$(npm root -g) node tools/smoke-test.cjs` (`NO_LIVE=1` skips the live-feed checks; `MAPTILER_KEY=…` adds the HD check; start
 `NODE_USE_ENV_PROXY=1 node tools/fake-decoder.mjs` first for the live antenna check).
 

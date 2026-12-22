@@ -1142,6 +1142,66 @@ async function expand(page, id) {
     await l.ctx.close();
   }
 
+  // 11. "What's around here?" (step 21): pick a point (button + click, right-click), one card
+  // sorted by distance with directions, rows fly and turn on their layer, a failing source
+  // shows one short line and never blocks the others, and the point is never stored or put
+  // in the URL. Runs in fixtures mode, so it works offline.
+  {
+    const nw = await openPage(browser, "&feeds=fixtures&layers=", ROTTERDAM);
+    await sleep(1500);
+    const urlBefore = nw.page.url();
+    await nw.page.click("#nearby-btn");
+    await nw.page.mouse.click(640, 420); // map centre area, clear of the panel and the card
+    await nw.page.waitForFunction(() => /What's around here/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 });
+    await sleep(5000); // let every fixture source answer
+    const card = await nw.page.textContent("#details");
+    check(/Point\s*5\d\.\d{3}, 4\.\d{3}/.test(card), `nearby: card names the picked point (${(card.match(/5\d\.\d{3}, 4\.\d{3}/) || [])[0]})`);
+    const rows = await nw.page.$$eval("#details .nearby-row", (bs) => bs.map((b) => ({ km: Number(b.dataset.km), layer: b.dataset.layer, text: b.textContent || "" })));
+    check(rows.length >= 3, `nearby: ${rows.length} rows listed`);
+    const kms = rows.map((r) => r.km);
+    check(kms.every((k, i) => i === 0 || k >= kms[i - 1]), `nearby: rows sorted by distance (${kms.join(", ")})`);
+    check(rows.every((r) => /\b(N|NNE|NE|ENE|E|ESE|SE|SSE|S|SSW|SW|WSW|W|WNW|NW|NNW)\b/.test(r.text)), "nearby: every row has a direction");
+    check(/Aurora chance overhead: \d+%/.test(card), "nearby: aurora chance note shown");
+    check(nw.page.url() === urlBefore, "nearby: the picked point is not put in the URL");
+    const stored = await nw.page.evaluate(() => Object.keys(localStorage).filter((k) => /nearby/i.test(k)));
+    check(stored.length === 0, `nearby: the point is not stored (${stored.join(",") || "nothing"})`);
+    // A row flies to the item and turns on its layer.
+    const first = rows[0];
+    if (first) {
+      const target = await nw.page.$eval(`#details .nearby-row[data-layer="${first.layer}"]`, (b) => ({ lon: Number(b.dataset.lon), lat: Number(b.dataset.lat) }));
+      await nw.page.click(`#details .nearby-row[data-layer="${first.layer}"]`);
+      await sleep(3000); // flyTo is animated
+      check(await nw.page.isChecked(`input[data-layer="${first.layer}"]`), `nearby: row click turns on the ${first.layer} layer`);
+      const c = await nw.page.evaluate(() => window.__rhe.map.getCenter());
+      check(Math.abs(c.lat - target.lat) < 0.1 && Math.abs(c.lng - target.lon) < 0.1, `nearby: row click flies to the item (${c.lat.toFixed(3)}, ${c.lng.toFixed(3)})`);
+    }
+    // Right-click picks a point too.
+    await nw.page.keyboard.press("Escape");
+    await sleep(300);
+    await nw.page.mouse.click(700, 300, { button: "right" });
+    await nw.page.waitForFunction(() => /What's around here/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 });
+    check(true, "nearby: right-click picks a point");
+    await sleep(4500);
+    // A failing source shows one short line and never blocks the others.
+    await nw.page.route("**/fixtures/ships-sample.json", (route) => route.abort());
+    await nw.page.keyboard.press("Escape");
+    await sleep(300);
+    await nw.page.mouse.click(640, 420, { button: "right" });
+    await nw.page.waitForFunction(() => /What's around here/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 });
+    await sleep(5000);
+    const card2 = await nw.page.textContent("#details");
+    const rows2 = await nw.page.$$eval("#details .nearby-row", (bs) => bs.length);
+    check(/Ships:/.test(card2) && rows2 >= 3, `nearby: a failing source shows one line, the others still list (${rows2} rows)`);
+    // "Use my location" refused by the browser: a short line, no crash.
+    await nw.page.keyboard.press("Escape");
+    await nw.page.click("#nearby-geolocate");
+    await sleep(2000);
+    const st = await nw.page.textContent("#nearby-status");
+    check(/Location unavailable/.test(st), `nearby: geolocation refused gracefully ("${st}")`);
+    check(nw.errors.length === 0, `nearby: no console errors (${nw.errors.join(" | ")})`);
+    await nw.ctx.close();
+  }
+
   await browser.close();
   console.log(failures ? `\n${failures} check(s) failed` : "\nall checks passed");
   process.exit(failures ? 1 : 0);
