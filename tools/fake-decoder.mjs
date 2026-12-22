@@ -12,9 +12,9 @@
 //     along their track between fetches, like a real 1 Hz decoder.
 //   --replay <file>: serve a recorded aircraft.json (e.g. from a real decoder) as-is.
 //
-// Usage: node tools/fake-decoder.mjs [--port 8090] [--lat 43.66] [--lon 7.215]
+// Usage: node tools/fake-decoder.mjs [--port 8090] [--lat 51.95] [--lon 4.10]
 //                                     [--range-km 150] [--replay file.json]
-// Defaults to Nice airport (a made-up station). No dependencies; Node 22+.
+// Defaults to Rotterdam (a made-up station). No dependencies; Node 22+.
 
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
@@ -23,7 +23,7 @@ const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
 );
 const PORT = Number(args.port ?? 8090);
-const ST = { lat: Number(args.lat ?? 43.66), lon: Number(args.lon ?? 7.215) };
+const ST = { lat: Number(args.lat ?? 51.95), lon: Number(args.lon ?? 4.10) };
 const RANGE_KM = Number(args["range-km"] ?? 150);
 const REPLAY = args.replay;
 const UA = "rabbithole_explorer-fake-decoder/0.1 (+https://github.com/RafailDD/rabbithole_explorer)";

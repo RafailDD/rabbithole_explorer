@@ -43,21 +43,21 @@ Data sources are credited in the app (attribution line and "About the data" pane
 not here. The only third-party data stored in this repo are small test fixtures under
 `public/fixtures/`:
 
-- `aircraft-adsblol.json`: one adsb.lol API response (French Riviera, 150 nm, 13 Oct 2026),
-  reduced to the fields the app uses (registrations and other details removed).
-  Data © adsb.lol contributors, licensed under the Open Database Licence (ODbL) 1.0:
-  https://opendatacommons.org/licenses/odbl/1-0/
-- `decoder-aircraft.json`, `decoder-receiver.json`: synthetic "my decoder" data for the
-  antenna overlay, derived from `aircraft-adsblol.json` (so also ODbL, © adsb.lol
-  contributors) plus two made-up aircraft (`fffff0`, `fffff1`). Not a real recording.
 - `quakes-usgs-2.5_week.geojson`: one USGS summary feed (US public domain), trimmed.
 - `sats-*.json`: CelesTrak GP element sets (OMM JSON) for the stations, gps-ops, weather and
   visual groups, downloaded once on 14 Oct 2026. Orbital data courtesy of CelesTrak
   (https://celestrak.org/), based on public US Space Force data.
-- `ships-sample.json`: AIS positions received through AISStream (https://aisstream.io) over
-  7 minutes on 15 Oct 2026, Marseille–Genoa coast; pleasure craft removed, names and
-  destinations blanked for vessels without a declared type. AIS data via aisstream.io.
 
+The following fixtures contain no third-party data: they are entirely made up, around
+Rotterdam (fixtures and examples use the Rotterdam area only):
+
+- `aircraft-adsblol.json`: synthetic adsb.lol-style response (made-up aircraft, callsigns
+  and positions; not a real capture, so no ODbL data).
+- `decoder-aircraft.json`, `decoder-receiver.json`: synthetic "my decoder" data for the
+  antenna overlay (made-up aircraft plus two invented "only mine" aircraft `fffff0`,
+  `fffff1`). Not a real recording.
+- `ships-sample.json`: synthetic AIS positions (made-up vessels with unassigned MMSIs).
+- `airq-sample.json`: made-up air-quality stations.
 - `webcams-sample.json`: made-up webcams (no Windy data is stored in this repo).
 
 `public/data/live-streams.json` lists public YouTube live streams by video ID, with titles
