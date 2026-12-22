@@ -429,6 +429,8 @@ export class ShipsRelay {
       viewersWithBox: [...this.viewers.values()].filter((v) => v.box).length,
       upstream: this.upstream ? "open" : this.connecting ? "connecting" : "closed",
       key: this.env.AISSTREAM_KEY ? `set (${this.env.AISSTREAM_KEY.trim().length} characters)` : "MISSING",
+      firmsKey: this.env.FIRMS_KEY?.trim() ? `set (${this.env.FIRMS_KEY.trim().length} characters)` : "MISSING (wildfires off)",
+      openaqKey: this.env.OPENAQ_KEY?.trim() ? `set (${this.env.OPENAQ_KEY.trim().length} characters)` : "MISSING (air quality off)",
       connects: st.connects,
       lastConnect: st.lastConnect,
       framesReceived: st.raw,
