@@ -34,12 +34,16 @@ export class HistoryLayer extends DataLayer {
   private yearsAgo = 0;
   private slider: HTMLInputElement | null = null;
   private readout: HTMLElement | null = null;
+  private playing = false;
+  private playTimer: number | undefined;
+  private playBtn: HTMLButtonElement | null = null;
 
   sourceIds(): string[] {
     return ["cshapes", "paleomap"];
   }
 
   disable(): void {
+    this.stopPlay();
     if (this.paleoEl) this.paleoEl.style.display = "none";
     super.disable();
   }
@@ -180,8 +184,36 @@ export class HistoryLayer extends DataLayer {
       this.applyTimeline();
       changed();
     });
-    wrap.append(this.slider, this.readout);
+    this.playBtn = document.createElement("button");
+    this.playBtn.id = "history-play";
+    this.playBtn.textContent = "▶ play";
+    this.playBtn.title = "Animate the timeline from today back to 540 Ma (loops)";
+    this.playBtn.addEventListener("click", () => {
+      this.playing ? this.stopPlay() : this.startPlay();
+      changed();
+    });
+    wrap.append(this.playBtn, this.slider, this.readout);
     return wrap;
+  }
+
+  private startPlay(): void {
+    if (this.playing || !this.slider) return;
+    this.playing = true;
+    if (this.playBtn) this.playBtn.textContent = "⏸ pause";
+    let v = Number(this.slider.value);
+    this.playTimer = window.setInterval(() => {
+      v = v >= 1000 ? 0 : v + 4; // ~4 s per full sweep at 60 fps ticks of 250 ms
+      this.slider!.value = String(v);
+      this.yearsAgo = this.sliderToYearsAgo(v);
+      this.applyTimeline();
+    }, 100);
+  }
+
+  private stopPlay(): void {
+    this.playing = false;
+    if (this.playTimer !== undefined) window.clearInterval(this.playTimer);
+    this.playTimer = undefined;
+    if (this.playBtn) this.playBtn.textContent = "▶ play";
   }
 
   protected addStyleLayers(map: MlMap): void {

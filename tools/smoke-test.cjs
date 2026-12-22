@@ -487,6 +487,17 @@ async function expand(page, id) {
     paleoSrc: document.querySelector(".paleo-overlay").currentSrc.slice(-20),
   }));
   check(/540 Ma/.test(st1) && vis1.paleo === "block" && vis1.borders === "none" && /540ma\.jpg/.test(vis1.paleoSrc), `history: slider max shows 540 Ma continents (${st1}, ${JSON.stringify(vis1)})`);
+  // play button animates the slider
+  await hi.page.click("#history-play");
+  await sleep(1200);
+  const v1 = await hi.page.evaluate(() => Number(document.querySelector("#history-slider").value));
+  const label1 = await hi.page.textContent("#history-slider + div");
+  await hi.page.click("#history-play"); // pause
+  await sleep(300);
+  const v2 = await hi.page.evaluate(() => Number(document.querySelector("#history-slider").value));
+  await sleep(500);
+  const v3 = await hi.page.evaluate(() => Number(document.querySelector("#history-slider").value));
+  check(v1 > 0 && v2 === v3 && /Ma|borders/.test(label1), `history: play advances the slider and pause stops it (${v1} -> ${v2} -> ${v3}, "${label1}")`);
   check(hi.errors.length === 0, `history: no console errors (${hi.errors.join(" | ")})`);
   await hi.ctx.close();
 
