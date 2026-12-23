@@ -1,0 +1,105 @@
+{
+  "capturedOn": "2026-12-23",
+  "fixtures": {
+    "adsblol.json": {
+      "source": "https://api.adsb.lol/v2/lat/51.95/lon/4.10/dist/25",
+      "capture": "live-redacted",
+      "note": "Exact live answer except unused aircraft registration fields were removed for the project's ethics rule."
+    },
+    "adsbfi.json": {
+      "source": "https://opendata.adsb.fi/api/v3/lat/51.95/lon/4.10/dist/25",
+      "capture": "live-redacted",
+      "note": "Exact live answer except unused aircraft registration fields were removed for the project's ethics rule."
+    },
+    "adsblol-trace.json": {
+      "source": "https://api.adsb.lol/docs",
+      "capture": "documentation-format",
+      "note": "Readsb trace format copied from the OpenAPI example; synthetic Rotterdam points. The live trace host blocked this sandbox, so this route is not live tested."
+    },
+    "windy.json": {
+      "source": "https://api.windy.com/webcams/version-transfer",
+      "capture": "documentation-format",
+      "note": "Webcams API v3 map/clusters schema; synthetic Rotterdam values and reserved invalid image hosts. No key was available."
+    },
+    "fires.csv": {
+      "source": "https://firms.modaps.eosdis.nasa.gov/api/area/",
+      "capture": "documentation-format",
+      "note": "FIRMS VIIRS area CSV columns; synthetic Rotterdam row. No key was available."
+    },
+    "buoys.kml": {
+      "source": "https://www.ndbc.noaa.gov/kml/marineobs_as_kml.php",
+      "capture": "live"
+    },
+    "openaq-locations.json": {
+      "source": "https://docs.openaq.org/resources/locations",
+      "capture": "documentation-format",
+      "note": "OpenAQ v3 location and sensors format; synthetic Rotterdam values. No key was available."
+    },
+    "openaq-latest.json": {
+      "source": "https://docs.openaq.org/resources/latest",
+      "capture": "documentation-format",
+      "note": "OpenAQ v3 latest format with datetime.utc, value, coordinates, sensorsId and locationsId; synthetic Rotterdam values. No key was available."
+    },
+    "safecast.json": {
+      "source": "https://api.safecast.org/measurements.json?latitude=51.95&longitude=4.10&distance=10000&limit=5",
+      "documentation": "https://api.safecast.org/",
+      "capture": "live",
+      "note": "The provider ignored limit; the relay uses per_page=300. Wide radii can return mostly old rows, so step 39 adds view-size limits."
+    },
+    "geocache.json": {
+      "source": "https://www.opencaching.de/okapi/services/caches/shortcuts/search_and_retrieve.html",
+      "fieldsSource": "https://opencaching.pl/okapi/services/caches/geocache.html",
+      "capture": "documentation-format",
+      "note": "OKAPI object keyed by cache code and lat|lon location format; synthetic Rotterdam values. No consumer key was available."
+    },
+    "usgs.geojson": {
+      "source": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson",
+      "capture": "live"
+    },
+    "usgs.txt": {
+      "source": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=text&starttime=2026-12-22&minmagnitude=5&orderby=magnitude&limit=2",
+      "capture": "live"
+    },
+    "emsc.json": {
+      "source": "https://www.seismicportal.eu/fdsnws/event/1/query?format=json&minlatitude=35&maxlatitude=71&minlongitude=-25&maxlongitude=45&minmagnitude=2.5&limit=1",
+      "capture": "live"
+    },
+    "volcanoes.json": {
+      "source": "https://services4.arcgis.com/QdHwhlbx61LR3TWb/arcgis/rest/services/GVP_Volcano_List_Holocene_URL/FeatureServer/0/query?where=1%3D1&outFields=Volcano_Number,Volcano_Name,Country,Primary_Volcano_Type,Elevation__m_,Last_Known_Eruption,Region,Subregion,URL&f=geojson&resultRecordCount=1",
+      "capture": "live"
+    },
+    "volcano-alerts.json": {
+      "source": "https://volcanoes.usgs.gov/hans-public/api/volcano/getCapElevated",
+      "capture": "live"
+    },
+    "tide-stations.json": {
+      "source": "https://mapservices.weather.noaa.gov/static/rest/services/NOS_Observations/CO_OPS_Stations/FeatureServer/0/query?where=1%3D1&outFields=id,name,state,latitude,longitude,data&f=geojson&resultRecordCount=1",
+      "capture": "live"
+    },
+    "tide-level.json": {
+      "source": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=8443970&datum=MLLW&units=english&format=json&time_zone=gmt&application=rabbithole_explorer&range=1&product=water_level",
+      "capture": "live"
+    },
+    "tide-predictions.json": {
+      "source": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=8443970&datum=MLLW&units=english&format=json&time_zone=gmt&application=rabbithole_explorer&begin_date=20261223&range=24&product=predictions&interval=hilo",
+      "capture": "live"
+    },
+    "aurora.json": {
+      "source": "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json",
+      "capture": "live"
+    },
+    "radar.json": {
+      "source": "https://api.rainviewer.com/public/weather-maps.json",
+      "capture": "live"
+    },
+    "satellites.json": {
+      "source": "https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=json",
+      "capture": "live"
+    },
+    "crime.json": {
+      "source": "https://data.police.uk/api/crimes-street/all-crime?date=2026-10&poly=51.5065,-0.1275:51.5115,-0.1275:51.5115,-0.1225:51.5065,-0.1225",
+      "documentation": "https://data.police.uk/docs/method/crime-street/",
+      "capture": "live"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "webcamId": 9001,
+    "status": "active",
+    "title": "Rotterdam (contract sample)",
+    "viewCount": 0,
+    "lastUpdatedOn": "2026-12-23T12:00:00.000Z",
+    "clusterSize": 1,
+    "categories": [{ "id": "city", "name": "City" }],
+    "images": {
+      "current": { "thumbnail": "https://images.example.invalid/rotterdam-thumbnail.jpg", "icon": "https://images.example.invalid/rotterdam-icon.jpg" },
+      "sizes": { "thumbnail": { "width": 640, "height": 360 }, "icon": { "width": 320, "height": 180 } }
+    },
+    "location": {
+      "city": "Rotterdam",
+      "region": "South Holland",
+      "region_code": "NL.ZH",
+      "country": "Netherlands",
+      "country_code": "NL",
+      "continent": "Europe",
+      "continent_code": "EU",
+      "latitude": 51.924,
+      "longitude": 4.093
+    },
+    "player": { "day": "https://www.windy.com/webcams/example.invalid" },
+    "urls": { "detail": "https://www.windy.com/webcams/example.invalid", "edit": "https://www.windy.com/webcams/edit/example.invalid" }
+  }
+]

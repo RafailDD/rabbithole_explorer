@@ -3,14 +3,12 @@ import { FEED_MODE, fixtureUrl } from "../config";
 import { onRelayChange, relayUrl } from "../relay";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
 import { DataLayer, fetchJson, type FeatureCollection } from "./base";
+import type { WebcamRow as Row } from "../../shared/providers";
 
 // Public webcams from the Windy Webcams API (free plan), through our relay (worker/), which
 // holds the key. The page asks for the map tiles covering the view; Windy groups nearby
 // cameras into clusters suited to the zoom level. Images and players come straight from
 // Windy's servers, unchanged (their terms), and are loaded only when a camera is clicked.
-
-/** As the relay sends it: [id, lon, lat, clusterSize, title, place, active, updated, preview, w, h, player, detail, provider]. */
-type Row = [number, number, number, number, string, string, number, string, string, number, number, string, string, string];
 
 const TILE_TTL_MS = 10 * 60 * 1000;
 const MAX_TILES = 20;

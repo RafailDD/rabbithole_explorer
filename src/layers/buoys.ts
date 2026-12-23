@@ -3,6 +3,7 @@ import { DataLayer, type FeatureCollection } from "./base";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { relayUrl } from "../relay";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
+import { parseBuoys } from "../../shared/providers";
 
 // Ocean buoys / weather stations at sea: NOAA NDBC "marine obs" KML — every station's latest
 // reading (wind, waves, temperatures) as one KML (~1.6 MB). NDBC sends no CORS header, so the
@@ -125,44 +126,4 @@ export class BuoysLayer extends DataLayer {
       this.tip?.remove();
     });
   }
-}
-
-/** Parse the NDBC marine-obs KML into points. Only text fields are read (never innerHTML). */
-function parseBuoys(kml: string, selected: string | undefined): FeatureCollection {
-  const doc = new DOMParser().parseFromString(kml, "application/xml");
-  const features: GeoJSON.Feature[] = [];
-  for (const pm of Array.from(doc.getElementsByTagName("Placemark"))) {
-    const id = pm.getElementsByTagName("name")[0]?.textContent?.trim() ?? "";
-    const snippet = pm.getElementsByTagName("Snippet")[0]?.textContent?.trim() ?? "";
-    // CDATA keeps the markup as literal text: normalise to plain lines before matching.
-    const desc = (pm.getElementsByTagName("description")[0]?.textContent ?? "")
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<[^>]+>/g, " ");
-    const coords = pm.getElementsByTagName("coordinates")[0]?.textContent?.trim().split(",") ?? [];
-    const lon = Number(coords[0]), lat = Number(coords[1]);
-    if (!id || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-    const field = (label: string) => {
-      const m = desc.match(new RegExp(label + ":\\s*([\\d.]+)"));
-      return m ? Number(m[1]) : null;
-    };
-    const windM = desc.match(/Winds:[^\d]*([\d.]+)\s*kts/);
-    const timeM = desc.match(/(\d{2}\/\d{2}\/\d{4} \d{4} UTC)/);
-    const org = desc.split("\n")[0]?.trim() ?? "";
-    const name = snippet.replace(/^Station [^-]+- /, "") || id;
-    features.push({
-      type: "Feature",
-      geometry: { type: "Point", coordinates: [lon, lat] },
-      properties: {
-        id,
-        name,
-        org,
-        obsTime: timeM ? timeM[1] : "",
-        waveFt: field("Significant Wave Height"),
-        waterF: field("Water Temperature"),
-        windKt: windM ? Number(windM[1]) : null,
-        sel: id === selected,
-      } as BuoyProps,
-    });
-  }
-  return { type: "FeatureCollection", features };
 }

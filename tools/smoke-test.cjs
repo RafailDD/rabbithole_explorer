@@ -476,9 +476,9 @@ async function expand(page, id) {
     return [Math.round(p.x), Math.round(p.y)];
   });
   await rad.page.mouse.click(radPt[0], radPt[1]);
-  await rad.page.waitForFunction(() => /Count rate/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 }).catch(() => {});
+  await rad.page.waitForFunction(() => /Measured \(UTC\)/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 }).catch(() => {});
   const radCard = await rad.page.textContent("#details");
-  check(/Count rate/.test(radCard) && /Safecast/.test(radCard), `radiation fixture: click card shows count rate (${(radCard || "").slice(0, 80)}…)`);
+  check(/Value/.test(radCard) && /Measured \(UTC\)/.test(radCard) && /Safecast/.test(radCard) && !/background/i.test(radCard), `radiation fixture: click card shows value and measurement date without a background label (${(radCard || "").slice(0, 80)}…)`);
   check(rad.errors.length === 0, `radiation fixture: no console errors (${rad.errors.join(" | ")})`);
   await rad.ctx.close();
   const radl = await openPage(browser, "&feeds=live&layers=radiation", "#9/51.95/4.1");
@@ -563,7 +563,9 @@ async function expand(page, id) {
       for (const ring of polys[0]) {
         const lngs = ring.map((c) => c[0]), lats = ring.map((c) => c[1]);
         const p = m.project([(Math.min(...lngs) + Math.max(...lngs)) / 2, (Math.min(...lats) + Math.max(...lats)) / 2]);
-        if (p.x > 430 && p.x < 1200 && p.y > 100 && p.y < 700) return [Math.round(p.x), Math.round(p.y)];
+        const x = Math.round(p.x), y = Math.round(p.y);
+        const hit = m.queryRenderedFeatures([x, y], { layers: ["history-borders-fill"] }).some((feature) => feature.properties?.name);
+        if (x > 430 && x < 1200 && y > 100 && y < 700 && hit) return [x, y];
       }
     }
     return null;

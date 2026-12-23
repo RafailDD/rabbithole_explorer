@@ -1,0 +1,9 @@
+{
+  "icao": "fff001",
+  "timestamp": 1798027200,
+  "trace": [
+    [0, 51.9200, 4.0800, "ground", 0, 90, 0, 0, null, "adsb_icao", 0, 0, null, null],
+    [30, 51.9210, 4.0810, 1200, 140, 90, 0, 512, null, "adsb_icao", 1200, 140, null, null],
+    [60, 51.9230, 4.0830, 3500, 180, 85, 0, 512, null, "adsb_icao", 3500, 180, null, null]
+  ]
+}

@@ -3,6 +3,7 @@ import { DataLayer, fetchJson, type FeatureCollection } from "./base";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { loadString, saveString } from "../storage";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
+import { parseTideLevel, parseTidePredictions, parseTideStations } from "../../shared/providers";
 
 // Tide stations (NOAA CO-OPS): the active water-level station list comes from NOAA's ArcGIS
 // mirror of the CO-OPS stations (mapservices.weather.noaa.gov, CORS echo) — 302 stations,
@@ -16,15 +17,6 @@ const STATIONS_URL =
 const DATAGETTER = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter";
 const CACHE_KEY = "rhe.tides.cache";
 const CACHE_MS = 24 * 3600 * 1000;
-
-interface TideStation {
-  id: string;
-  name: string;
-  state: string;
-  latitude: number;
-  longitude: number;
-  data: string;
-}
 
 export class TidesLayer extends DataLayer {
   readonly id = "tides";
@@ -43,21 +35,14 @@ export class TidesLayer extends DataLayer {
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
     let fc: FeatureCollection;
     if (FEED_MODE === "fixtures") {
-      fc = await fetchJson<FeatureCollection>(fixtureUrl("tide-stations-sample.json"), signal);
+      fc = parseTideStations(await fetchJson<unknown>(fixtureUrl("tide-stations-sample.json"), signal));
     } else {
       fc = await this.stations(signal);
     }
-    const features: GeoJSON.Feature[] = [];
-    const list = (fc as unknown as { features: { properties: TideStation }[] }).features;
-    for (const f of list) {
-      const p = f.properties;
-      if (!p || !Number.isFinite(p.latitude) || !Number.isFinite(p.longitude)) continue;
-      features.push({
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [p.longitude, p.latitude] },
-        properties: { id: p.id, name: p.name, state: p.state ?? "", data: p.data ?? "", sel: p.id === this.selected },
-      });
-    }
+    const features: GeoJSON.Feature[] = fc.features.map((f) => ({
+      ...f,
+      properties: { ...f.properties, sel: String(f.properties?.id ?? "") === this.selected },
+    }));
     this.last = { type: "FeatureCollection", features };
     if (this.selected && !features.some((f) => f.properties?.id === this.selected)) closeDetails(this);
     return this.last;
@@ -72,7 +57,7 @@ export class TidesLayer extends DataLayer {
         if (Date.now() - c.at < CACHE_MS) return c.fc;
       } catch { /* corrupted cache: refetch */ }
     }
-    const fc = await fetchJson<FeatureCollection>(STATIONS_URL, signal);
+    const fc = parseTideStations(await fetchJson<unknown>(STATIONS_URL, signal));
     saveString(CACHE_KEY, JSON.stringify({ at: Date.now(), fc }));
     return fc;
   }
@@ -98,18 +83,19 @@ export class TidesLayer extends DataLayer {
     const q = `station=${encodeURIComponent(id)}&datum=MLLW&units=english&format=json&time_zone=gmt&application=rabbithole_explorer`;
     const today = new Date().toISOString().slice(0, 10).replace(/-/g, "");
     if (FEED_MODE === "fixtures") {
-      const level = await fetchJson<{ data?: { t: string; v: string }[] }>(fixtureUrl("tide-level-sample.json"), signal);
-      const pred = await fetchJson<{ predictions?: { t: string; v: string; type: string }[] }>(fixtureUrl("tide-predictions-sample.json"), signal);
-      const last = level.data?.[level.data.length - 1];
-      return { level: last?.v ?? "—", when: last?.t ?? "", hilo: pred.predictions ?? [] };
+      const level = parseTideLevel(await fetchJson<unknown>(fixtureUrl("tide-level-sample.json"), signal));
+      const hilo = parseTidePredictions(await fetchJson<unknown>(fixtureUrl("tide-predictions-sample.json"), signal));
+      return { level: level.level, when: level.when, hilo };
     }
-    const [level, pred] = await Promise.all([
-      fetchJson<{ data?: { t: string; v: string }[]; error?: { message: string } }>(`${DATAGETTER}?${q}&range=1&product=water_level`, signal),
-      fetchJson<{ predictions?: { t: string; v: string; type: string }[]; error?: { message: string } }>(`${DATAGETTER}?${q}&begin_date=${today}&range=24&product=predictions&interval=hilo`, signal),
+    const [levelRaw, predRaw] = await Promise.all([
+      fetchJson<unknown>(`${DATAGETTER}?${q}&range=1&product=water_level`, signal),
+      fetchJson<unknown>(`${DATAGETTER}?${q}&begin_date=${today}&range=24&product=predictions&interval=hilo`, signal),
     ]);
-    const errMsg = level.error?.message ?? pred.error?.message;
-    const last = level.data?.[level.data.length - 1];
-    return { level: errMsg ? `n/a (${errMsg})` : last?.v ?? "—", when: last?.t ?? "", hilo: pred.predictions ?? [] };
+    const level = parseTideLevel(levelRaw);
+    const hilo = parseTidePredictions(predRaw);
+    const predError = (predRaw as { error?: { message?: string } }).error?.message ?? "";
+    const errMsg = level.error || predError;
+    return { level: errMsg ? `n/a (${errMsg})` : level.level, when: level.when, hilo };
   }
 
   protected addStyleLayers(map: MlMap): void {

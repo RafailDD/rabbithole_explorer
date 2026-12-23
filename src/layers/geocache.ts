@@ -16,14 +16,17 @@ interface Geocache {
   difficulty: number | null;
   terrain: number | null;
   size: string;
-  owner: string;
   founds: number;
+  url: string;
 }
 
 const TYPE_LABEL: Record<string, string> = {
   Traditional: "Traditional",
   Multi: "Multi",
   Mystery: "Mystery",
+  Quiz: "Mystery",
+  Moving: "Moving",
+  Other: "Other",
   Event: "Event",
   Virtual: "Virtual",
   Webcam: "Webcam",
@@ -134,15 +137,21 @@ export class GeocacheLayer extends DataLayer {
         ["Type", TYPE_LABEL[p.type] ?? p.type],
         ["Difficulty / terrain", `${p.difficulty ?? "?"} / ${p.terrain ?? "?"}`],
         ["Size", p.size || "—"],
-        ["Owner", p.owner || "—"],
         ["Founds", String(p.founds)],
       ];
-      const a = document.createElement("a");
-      a.href = `https://www.opencaching.de/viewcache.php?cacheid=${encodeURIComponent(p.id)}`;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.textContent = "OpenCaching.de";
-      rows.push(["Source", a]);
+      try {
+        const url = new URL(p.url);
+        if (url.protocol === "https:" || url.protocol === "http:") {
+          const a = document.createElement("a");
+          a.href = url.href;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = "OpenCaching.de cache page";
+          rows.push(["Source", a]);
+        }
+      } catch {
+        rows.push(["Source", "OpenCaching.de (link unavailable)"]);
+      }
       showDetails(this, buildCard("Geocache", rows));
     });
     map.on("click", (e) => {

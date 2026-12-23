@@ -1,0 +1,25 @@
+{
+  "meta": { "name": "openaq-api", "website": "/", "page": 1, "limit": 50, "found": 1 },
+  "results": [
+    {
+      "id": 9001,
+      "name": "Rotterdam Centrum (contract sample)",
+      "locality": "Rotterdam",
+      "timezone": "Europe/Amsterdam",
+      "country": { "id": 150, "code": "NL", "name": "Netherlands" },
+      "isMobile": false,
+      "isMonitor": true,
+      "sensors": [
+        { "id": 3920, "name": "pm25 µg/m³", "parameter": { "id": 2, "name": "pm25", "units": "µg/m³", "displayName": "PM2.5" } },
+        { "id": 3919, "name": "pm10 µg/m³", "parameter": { "id": 1, "name": "pm10", "units": "µg/m³", "displayName": "PM10" } },
+        { "id": 3917, "name": "o3 µg/m³", "parameter": { "id": 10, "name": "o3", "units": "µg/m³", "displayName": "O₃" } },
+        { "id": 3916, "name": "no2 µg/m³", "parameter": { "id": 7, "name": "no2", "units": "µg/m³", "displayName": "NO₂" } },
+        { "id": 3918, "name": "so2 µg/m³", "parameter": { "id": 9, "name": "so2", "units": "µg/m³", "displayName": "SO₂" } },
+        { "id": 25227, "name": "co ppm", "parameter": { "id": 8, "name": "co", "units": "ppm", "displayName": "CO" } }
+      ],
+      "coordinates": { "latitude": 51.924, "longitude": 4.093 },
+      "datetimeFirst": { "utc": "2020-01-01T00:00:00Z", "local": "2020-01-01T01:00:00+01:00" },
+      "datetimeLast": { "utc": "2026-12-23T12:00:00Z", "local": "2026-12-23T13:00:00+01:00" }
+    }
+  ]
+}
