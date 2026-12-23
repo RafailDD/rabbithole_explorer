@@ -203,9 +203,14 @@ async function expand(page, id) {
   check(a.hits.n > hiddenStart, "visible again: polling resumes");
 
   // 6. About dialog opens and lists sources.
+  const aboutRequestCount = a.requests.length;
   await a.page.click("#panel button.link");
   const aboutText = await a.page.textContent("#about");
   check(/adsb\.lol/.test(aboutText) && /OpenFreeMap/.test(aboutText), "About panel lists sources");
+  check(/Data status/.test(aboutText) && /checked \d{4}-\d{2}-\d{2}/.test(aboutText) && /Last successful update/.test(aboutText) && /Last error in this browser session/.test(aboutText), "About panel shows feed-check date and session data status");
+  const mineDataStatus = await a.page.textContent('[data-status-layer="mine"]');
+  check(!/not yet this session/.test(mineDataStatus) && /none this session/.test(mineDataStatus), `About panel records this layer's successful update and lack of errors (${mineDataStatus})`);
+  check(a.requests.length === aboutRequestCount, `About data status makes no extra requests (${a.requests.length - aboutRequestCount})`);
   await a.page.click("#about button:not(.link)");
   await a.page.screenshot({ path: process.env.SHOT || require("path").join(require("os").tmpdir(), "rhe-smoke.png") });
   check(a.errors.length === 0, `no console errors (${a.errors.join(" | ")})`);

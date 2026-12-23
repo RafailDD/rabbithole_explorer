@@ -1,0 +1,278 @@
+{
+  "generated": "2026-12-23T13:31:26.202Z",
+  "results": [
+    {
+      "id": "nominatim",
+      "kind": "direct",
+      "url": "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=Rotterdam",
+      "checkedAt": "2026-12-23T13:31:14.818Z",
+      "verdict": "OK",
+      "message": "Rotterdam, Zuid-Holland, Nederland",
+      "status": 200,
+      "durationMs": 197
+    },
+    {
+      "id": "openfreemap",
+      "kind": "direct",
+      "url": "https://tiles.openfreemap.org/styles/liberty",
+      "checkedAt": "2026-12-23T13:31:15.018Z",
+      "verdict": "OK",
+      "message": "Liberty style",
+      "status": 200,
+      "durationMs": 42
+    },
+    {
+      "id": "eox",
+      "kind": "direct",
+      "url": "https://tiles.maps.eox.at/wmts/1.0.0/WMTSCapabilities.xml",
+      "checkedAt": "2026-12-23T13:31:15.062Z",
+      "verdict": "OK",
+      "message": "Sentinel-2 WMTS",
+      "status": 200,
+      "durationMs": 103
+    },
+    {
+      "id": "nasagibs",
+      "kind": "direct",
+      "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/wmts.cgi?SERVICE=WMTS&REQUEST=GetCapabilities",
+      "checkedAt": "2026-12-23T13:31:15.166Z",
+      "verdict": "OK",
+      "message": "GIBS WMTS",
+      "status": 200,
+      "durationMs": 275
+    },
+    {
+      "id": "maptiler",
+      "kind": "direct",
+      "url": "https://api.maptiler.com/maps/satellite-v2/style.json",
+      "checkedAt": "2026-12-23T13:31:15.872Z",
+      "verdict": "SKIPPED",
+      "message": "needs a key; use the relay check",
+      "status": null,
+      "durationMs": 0
+    },
+    {
+      "id": "adsblol",
+      "kind": "direct",
+      "url": "https://api.adsb.lol/v2/lat/51.95/lon/4.10/dist/25",
+      "checkedAt": "2026-12-23T13:31:15.872Z",
+      "verdict": "OK",
+      "message": "7 aircraft",
+      "status": 200,
+      "durationMs": 105,
+      "ageSeconds": 0
+    },
+    {
+      "id": "adsbfi",
+      "kind": "direct",
+      "url": "https://opendata.adsb.fi/api/v3/lat/51.95/lon/4.10/dist/25",
+      "checkedAt": "2026-12-23T13:31:15.977Z",
+      "verdict": "OK",
+      "message": "7 aircraft",
+      "status": 200,
+      "durationMs": 130,
+      "ageSeconds": 0
+    },
+    {
+      "id": "vrsroutes",
+      "kind": "direct",
+      "url": "https://vrs-standing-data.adsb.lol/routes/XX/BAW97ED.json",
+      "checkedAt": "2026-12-23T13:31:16.110Z",
+      "verdict": "OK",
+      "message": "no record for the test identifier (valid response)",
+      "status": 404,
+      "durationMs": 234
+    },
+    {
+      "id": "usgs",
+      "kind": "direct",
+      "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson",
+      "checkedAt": "2026-12-23T13:31:16.345Z",
+      "verdict": "OK",
+      "message": "34 earthquakes",
+      "status": 200,
+      "durationMs": 56,
+      "ageSeconds": 11
+    },
+    {
+      "id": "emsc",
+      "kind": "direct",
+      "url": "https://www.seismicportal.eu/fdsnws/event/1/query?format=json&minlatitude=35&maxlatitude=71&minlongitude=-25&maxlongitude=45&minmagnitude=2.5&limit=1",
+      "checkedAt": "2026-12-23T13:31:16.402Z",
+      "verdict": "OK",
+      "message": "20261223_0000190",
+      "status": 200,
+      "durationMs": 188,
+      "ageSeconds": 2812
+    },
+    {
+      "id": "celestrak",
+      "kind": "direct",
+      "url": "https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=json",
+      "checkedAt": "2026-12-23T13:31:16.590Z",
+      "verdict": "OK",
+      "message": "17 stations",
+      "status": 200,
+      "durationMs": 709,
+      "ageSeconds": 26856
+    },
+    {
+      "id": "packetbroker",
+      "kind": "direct",
+      "url": "https://mapper.packetbroker.net/api/v2/gateways?distanceWithin%5Blatitude%5D=51.95&distanceWithin%5Blongitude%5D=4.10&distanceWithin%5Bdistance%5D=10000",
+      "checkedAt": "2026-12-23T13:31:17.300Z",
+      "verdict": "OK",
+      "message": "26 nearby gateways",
+      "status": 200,
+      "durationMs": 98,
+      "ageSeconds": 137
+    },
+    {
+      "id": "aisstream",
+      "kind": "direct",
+      "url": "https://stream.aisstream.io/v0/stream",
+      "checkedAt": "2026-12-23T13:31:17.399Z",
+      "verdict": "SKIPPED",
+      "message": "needs a key; use the relay check",
+      "status": null,
+      "durationMs": 0
+    },
+    {
+      "id": "windy",
+      "kind": "direct",
+      "url": "https://api.windy.com/webcams/api/v3/map/clusters?northLat=52&eastLon=4.2&southLat=51.8&westLon=4&zoom=9",
+      "checkedAt": "2026-12-23T13:31:17.399Z",
+      "verdict": "SKIPPED",
+      "message": "needs a key; use the relay check",
+      "status": null,
+      "durationMs": 0
+    },
+    {
+      "id": "nasafirms",
+      "kind": "direct",
+      "url": "https://firms.modaps.eosdis.nasa.gov/api/area/csv/VIIRS_NOAA20_NRT/4.0,51.8,4.2,52.0/1",
+      "checkedAt": "2026-12-23T13:31:17.399Z",
+      "verdict": "SKIPPED",
+      "message": "needs a key; use the relay check",
+      "status": null,
+      "durationMs": 0
+    },
+    {
+      "id": "noaa-ndbc",
+      "kind": "direct",
+      "url": "https://www.ndbc.noaa.gov/kml/marineobs_as_kml.php",
+      "checkedAt": "2026-12-23T13:31:17.399Z",
+      "verdict": "OK",
+      "message": "1894 stations",
+      "status": 200,
+      "durationMs": 5530,
+      "ageSeconds": 1883
+    },
+    {
+      "id": "openaq",
+      "kind": "direct",
+      "url": "https://api.openaq.org/v3/locations?bbox=4.0,51.8,4.2,52.0&limit=1",
+      "checkedAt": "2026-12-23T13:31:23.226Z",
+      "verdict": "SKIPPED",
+      "message": "needs a key; use the relay check",
+      "status": null,
+      "durationMs": 0
+    },
+    {
+      "id": "safecast",
+      "kind": "direct",
+      "url": "https://api.safecast.org/measurements.json?latitude=51.95&longitude=4.10&distance=10000&per_page=5",
+      "checkedAt": "2026-12-23T13:31:23.226Z",
+      "verdict": "OK",
+      "message": "5 measurements",
+      "status": 200,
+      "durationMs": 567,
+      "ageSeconds": 11078037
+    },
+    {
+      "id": "geocaching",
+      "kind": "direct",
+      "url": "https://www.opencaching.de/okapi/services/caches/shortcuts/search_and_retrieve",
+      "checkedAt": "2026-12-23T13:31:23.794Z",
+      "verdict": "SKIPPED",
+      "message": "needs a key; use the relay check",
+      "status": null,
+      "durationMs": 0
+    },
+    {
+      "id": "policeuk",
+      "kind": "direct",
+      "url": "https://data.police.uk/api/crimes-street-dates",
+      "checkedAt": "2026-12-23T13:31:23.794Z",
+      "verdict": "OK",
+      "message": "latest month 2026-10",
+      "status": 200,
+      "durationMs": 99,
+      "ageSeconds": 7219884
+    },
+    {
+      "id": "smithsonian-gvp",
+      "kind": "direct",
+      "url": "https://services4.arcgis.com/QdHwhlbx61LR3TWb/arcgis/rest/services/GVP_Volcano_List_Holocene_URL/FeatureServer/0/query?where=1%3D1&outFields=Volcano_Number,Volcano_Name,Country,Primary_Volcano_Type,Elevation__m_,Last_Known_Eruption,Region,Subregion,URL&f=geojson&resultRecordCount=1",
+      "checkedAt": "2026-12-23T13:31:23.894Z",
+      "verdict": "OK",
+      "message": "West Eifel Volcanic Field",
+      "status": 200,
+      "durationMs": 482
+    },
+    {
+      "id": "usgs-vhp",
+      "kind": "direct",
+      "url": "https://volcanoes.usgs.gov/hans-public/api/volcano/getCapElevated",
+      "checkedAt": "2026-12-23T13:31:24.377Z",
+      "verdict": "OK",
+      "message": "2 elevated alerts",
+      "status": 200,
+      "durationMs": 495,
+      "ageSeconds": 62539
+    },
+    {
+      "id": "noaa-coops-stations",
+      "kind": "direct",
+      "url": "https://mapservices.weather.noaa.gov/static/rest/services/NOS_Observations/CO_OPS_Stations/FeatureServer/0/query?where=1%3D1&outFields=id,name,state,latitude,longitude,data&f=geojson&resultRecordCount=1",
+      "checkedAt": "2026-12-23T13:31:24.873Z",
+      "verdict": "OK",
+      "message": "Nawiliwili",
+      "status": 200,
+      "durationMs": 599
+    },
+    {
+      "id": "noaa-coops-level",
+      "kind": "direct",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=8443970&datum=MLLW&units=english&format=json&time_zone=gmt&application=rabbithole_explorer&range=1&product=water_level",
+      "checkedAt": "2026-12-23T13:31:25.474Z",
+      "verdict": "OK",
+      "message": "level 10.911",
+      "status": 200,
+      "durationMs": 487,
+      "ageSeconds": 446
+    },
+    {
+      "id": "noaa-ovation",
+      "kind": "direct",
+      "url": "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json",
+      "checkedAt": "2026-12-23T13:31:25.961Z",
+      "verdict": "OK",
+      "message": "65160 grid cells",
+      "status": 200,
+      "durationMs": 160,
+      "ageSeconds": 266
+    },
+    {
+      "id": "rainviewer",
+      "kind": "direct",
+      "url": "https://api.rainviewer.com/public/weather-maps.json",
+      "checkedAt": "2026-12-23T13:31:26.142Z",
+      "verdict": "OK",
+      "message": "13 past frames",
+      "status": 200,
+      "durationMs": 60,
+      "ageSeconds": 59
+    }
+  ]
+}

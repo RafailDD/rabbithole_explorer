@@ -663,6 +663,35 @@ h1 .badge {
   font-size: 13px;
 }
 
+.data-status {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 3px solid var(--ink);
+}
+
+.data-status h3 {
+  margin: 0 0 8px;
+  font: 700 14px/1.4 var(--f-body);
+}
+
+.data-status-table {
+  overflow-x: auto;
+}
+
+.data-status table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 11px/1.45 var(--f-mono);
+}
+
+.data-status th,
+.data-status td {
+  padding: 5px;
+  border: 1px solid var(--ink);
+  text-align: left;
+  vertical-align: top;
+}
+
 #about > button {
   margin-top: 16px;
 }

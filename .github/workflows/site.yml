@@ -3,8 +3,8 @@
 # - Every push / PR: type-check + build the app and type-check the relay (worker/).
 # - Every pull request: the offline smoke test (tools/smoke-test.cjs with NO_LIVE=1) against
 #   a local dev server — fixtures only, no live feeds, no relay needed.
-# - Daily (and on pushes to main): refresh the LoRa gateway snapshot from Packet Broker at
-#   build time, so the published map is at most a day old without committing the file daily.
+# - On pushes to main: refresh the LoRa gateway snapshot from Packet Broker at build time.
+#   The daily Feed health workflow also refreshes it before its Pages build.
 # - Publishing runs only when the repository is public (GitHub Pages on free accounts needs a
 #   public repo) and Pages is set to "GitHub Actions" in Settings → Pages.
 #
@@ -18,8 +18,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: "17 4 * * *" # daily, 04:17 UTC (off the hour, when GitHub is busy)
   workflow_dispatch:
 
 permissions:

@@ -3,6 +3,9 @@ import { BASEMAP_ENABLED, FEED_MODE } from "../config";
 import type { LayerRegistry } from "../layers/registry";
 import { SOURCES } from "../sources";
 import { loadString, saveString } from "../storage";
+import feedStatusRaw from "../../public/data/feed-status.json?raw";
+
+const publishedFeedStatus = JSON.parse(feedStatusRaw) as { generated: string | null; results: { verdict: string }[] };
 
 /** Small helper: create an element with optional class and text. */
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -272,6 +275,38 @@ export function buildAbout(dialog: HTMLDialogElement, registry: LayerRegistry): 
       dl.append(dt, el("dd", undefined, `${s.credit}. ${s.terms}`));
     }
     dialog.append(dl);
+    const dataStatus = el("section", "data-status");
+    dataStatus.append(el("h3", undefined, "Data status"));
+    const generated = publishedFeedStatus.generated;
+    const ok = publishedFeedStatus.results.filter((result) => result.verdict === "OK").length;
+    const skipped = publishedFeedStatus.results.filter((result) => result.verdict === "SKIPPED").length;
+    const attention = publishedFeedStatus.results.length - ok - skipped;
+    dataStatus.append(el("p", undefined, generated ? `Feed health file: checked ${generated.slice(0, 10)} · ${ok} OK · ${attention} need attention · ${skipped} skipped` : "Feed health file: not checked yet"));
+    const tableWrap = el("div", "data-status-table");
+    const table = el("table");
+    const head = el("thead");
+    const headRow = el("tr");
+    for (const label of ["Layer", "Last successful update", "Last error in this browser session"]) {
+      const th = el("th", undefined, label);
+      th.scope = "col";
+      headRow.append(th);
+    }
+    head.append(headRow);
+    const body = el("tbody");
+    for (const layer of registry.layers) {
+      const row = el("tr");
+      row.dataset.statusLayer = layer.id;
+      const layerHead = el("th", undefined, layer.label);
+      layerHead.scope = "row";
+      row.append(layerHead);
+      row.append(el("td", undefined, layer.lastSuccessfulUpdate ? new Date(layer.lastSuccessfulUpdate).toLocaleString() : "not yet this session"));
+      row.append(el("td", undefined, layer.lastError ? `${layer.lastError.message} (${new Date(layer.lastError.at).toLocaleString()})` : "none this session"));
+      body.append(row);
+    }
+    table.append(head, body);
+    tableWrap.append(table);
+    dataStatus.append(tableWrap);
+    dialog.append(dataStatus);
     const close = el("button", undefined, "Close");
     close.addEventListener("click", () => dialog.close());
     dialog.append(close);
