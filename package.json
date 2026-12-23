@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "gateways": "node tools/fetch-gateways.mjs",
     "streams": "node tools/check-streams.mjs",
+    "drives": "node tools/check-drives.mjs",
     "setup": "node tools/setup.mjs",
     "selfhost": "node tools/selfhost.mjs",
     "smoke": "NO_LIVE=1 node tools/smoke-test.cjs",
