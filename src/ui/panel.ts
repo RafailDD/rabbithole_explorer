@@ -20,7 +20,7 @@ const GROUPS: [string, string[]][] = [
   ["Moving now", ["air", "ships", "sats"]],
   ["Earth", ["quakes", "volcanoes", "fires", "geocache"]],
   ["Weather and sea", ["radar", "aurora", "buoys", "tides", "airq", "radiation", "night"]],
-  ["Look", ["webcams", "streams"]],
+  ["Look", ["webcams", "streams", "drives"]],
   ["Radio and other", ["lora", "mine", "crime"]],
   ["History", ["history", "oldmaps"]],
 ];
@@ -30,7 +30,7 @@ const PRESETS: [string, string, string[]][] = [
   ["moving", "Moving now", ["air", "ships", "sats"]],
   ["earth", "Earth", ["quakes", "volcanoes", "fires", "geocache"]],
   ["weather", "Weather & sea", ["radar", "aurora", "buoys", "tides", "airq", "radiation", "night"]],
-  ["look", "Look & radio", ["webcams", "streams", "lora"]],
+  ["look", "Look & radio", ["webcams", "streams", "drives", "lora"]],
 ];
 
 /**
