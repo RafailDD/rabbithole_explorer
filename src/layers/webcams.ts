@@ -2,7 +2,7 @@ import { Popup, type Map as MlMap, type MapLayerMouseEvent } from "maplibre-gl";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { onRelayChange, relayUrl } from "../relay";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
-import { DataLayer, fetchJson, type FeatureCollection } from "./base";
+import { DataLayer, fetchJson, responseHttpError, type FeatureCollection } from "./base";
 import type { WebcamRow as Row } from "../../shared/providers";
 
 // Public webcams from the Windy Webcams API (free plan), through our relay (worker/), which
@@ -117,8 +117,10 @@ export class WebcamsLayer extends DataLayer {
           if (hit && now - hit.at < TILE_TTL_MS) return;
           try {
             const res = await fetch(`${relay}/webcams/tile/${key}`, { signal });
-            const body = (await res.json()) as { cams?: Row[]; error?: string };
-            if (!res.ok || !body.cams) throw new Error(body.error ?? `relay answered HTTP ${res.status}`);
+            this.markDataAge(res);
+            if (!res.ok) throw await responseHttpError(res, true);
+            const body = (await res.json()) as { cams?: Row[] };
+            if (!body.cams) throw new Error("relay answered without webcam data");
             this.tiles.set(key, { at: now, rows: body.cams });
           } catch (err) {
             if (signal.aborted) throw err;

@@ -13,7 +13,6 @@
 // 30 minutes at most (no history), and no viewer data is logged.
 
 import {
-  clampBox,
   geocacheSearchUrl,
   openAQLatest,
   openAQLocations,
@@ -22,6 +21,28 @@ import {
   parseWindyCams,
   safecastMeasurementsUrl,
 } from "../../shared/providers";
+import {
+  formatCoord,
+  MAX_VIEW_BOX_DEG,
+  normalizeAircraftPath,
+  normalizeBox,
+  normalizeCenter,
+  validateFireDays,
+  validateGeocacheRadius,
+  zoomForBox,
+} from "../../shared/relay-query";
+import {
+  BUDGET_PROVIDERS,
+  ByteCache,
+  DailyBudget,
+  DEFAULT_BUDGET_LIMITS,
+  MemoryRateLimiter,
+  visitorHash,
+  type BudgetDecision,
+  type BudgetLimits,
+  type BudgetProvider,
+  type BudgetStore,
+} from "./protection";
 
 export interface Env {
   SHIPS: DurableObjectNamespace;
@@ -35,8 +56,16 @@ export interface Env {
   GEOCACHING_KEY?: string;
   /** Biggest view (degrees) the ships relay accepts; bigger views get "zoom in". */
   SHIPS_MAX_SPAN_DEG?: string;
-  /** How long a webcam tile is kept, in seconds. */
+  /** Cache lifetimes in seconds; short values are useful for integration tests. */
   WEBCAM_CACHE_S?: string;
+  FIRE_CACHE_S?: string;
+  AIR_CACHE_S?: string;
+  GEO_CACHE_S?: string;
+  /** Self-imposed daily upstream-call budgets, counted in the Durable Object. */
+  DAILY_WINDY_BUDGET?: string;
+  DAILY_FIRMS_BUDGET?: string;
+  DAILY_OPENAQ_BUDGET?: string;
+  DAILY_GEOCACHING_BUDGET?: string;
   /** Tests only: send every HTTPS upstream request through this forwarder as <proxy>/<host>/<path>. */
   UPSTREAM_PROXY?: string;
   ALLOWED_ORIGINS: string;
@@ -58,6 +87,76 @@ function allowed(origin: string | null, env: Env): boolean {
   return env.ALLOWED_ORIGINS.split(",").map((s) => s.trim()).includes(origin);
 }
 
+let visitorSalt: string | undefined;
+const visitorLimiter = new MemoryRateLimiter(120, 60000);
+
+async function rateLimited(req: Request, origin: string): Promise<Response | null> {
+  visitorSalt ??= crypto.randomUUID();
+  const key = await visitorHash(req.headers.get("cf-connecting-ip") ?? "", visitorSalt);
+  const decision = visitorLimiter.check(key);
+  if (decision.allowed) return null;
+  return new Response(JSON.stringify({ error: `busy, trying again in ${decision.retryAfter} s` }), {
+    status: 429,
+    headers: {
+      "content-type": "application/json",
+      "access-control-allow-origin": origin,
+      "access-control-expose-headers": "x-rhe-relay, retry-after",
+      "x-rhe-relay": "error",
+      "retry-after": String(decision.retryAfter),
+      "cache-control": "no-store",
+    },
+  });
+}
+
+function requestZoom(url: URL, bbox?: string): number {
+  const raw = url.searchParams.get("z");
+  if (raw === null) return bbox ? zoomForBox(bbox) : 9;
+  const zoom = Number(raw);
+  if (!Number.isInteger(zoom) || zoom < 0 || zoom > 24) throw new Error("invalid zoom");
+  return zoom;
+}
+
+function budgetLimits(env: Env): BudgetLimits {
+  return {
+    windy: Number(env.DAILY_WINDY_BUDGET) || DEFAULT_BUDGET_LIMITS.windy,
+    firms: Number(env.DAILY_FIRMS_BUDGET) || DEFAULT_BUDGET_LIMITS.firms,
+    openaq: Number(env.DAILY_OPENAQ_BUDGET) || DEFAULT_BUDGET_LIMITS.openaq,
+    geocaching: Number(env.DAILY_GEOCACHING_BUDGET) || DEFAULT_BUDGET_LIMITS.geocaching,
+  };
+}
+
+class BudgetExhausted extends Error {
+  constructor(readonly decision: BudgetDecision) {
+    super(`${decision.provider} daily budget used up`);
+  }
+}
+
+async function consumeProviderBudget(provider: BudgetProvider, cost: number, env: Env): Promise<void> {
+  const res = await env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch("https://relay.internal/budget/consume", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ provider, cost }),
+  });
+  if (!res.ok) throw new Error(`budget counter HTTP ${res.status}`);
+  const decision = await res.json() as BudgetDecision;
+  if (!decision.allowed) throw new BudgetExhausted(decision);
+}
+
+function budgetFallback<T extends { at: number; body: string; status?: number }>(cache: ByteCache<T>, key: string, headers: Record<string, string>, error: BudgetExhausted): Response {
+  const hit = cache.get(key);
+  const retry = String(error.decision.retryAfter);
+  if (hit) {
+    return new Response(hit.body, {
+      status: hit.status ?? 200,
+      headers: { ...headers, "x-rhe-relay": "cache", "x-rhe-data-age": "old data", "retry-after": retry },
+    });
+  }
+  return new Response(JSON.stringify({ error: `${error.decision.provider} daily budget used up; no cached answer` }), {
+    status: 503,
+    headers: { ...headers, "content-type": "application/json", "x-rhe-relay": "error", "retry-after": retry },
+  });
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
@@ -65,39 +164,51 @@ export default {
     if (url.pathname === "/health") {
       return new Response("ok", { headers: allowed(origin, env) ? { "access-control-allow-origin": origin! } : {} });
     }
+    if (url.pathname !== "/status") {
+      if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
+      const limited = await rateLimited(req, origin!);
+      if (limited) return limited;
+    }
+    let zoom: number;
+    try {
+      const box = url.pathname.match(/(-?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+)/)?.[1];
+      zoom = requestZoom(url, box);
+    } catch {
+      return new Response("invalid zoom", { status: 400 });
+    }
     const air = url.pathname.match(/^\/air\/([a-z]+)(\/.*)$/);
     if (air) {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
-      return airProxy(air[1], air[2], env, origin!);
+      return airProxy(air[1], air[2], env, origin!, zoom);
     }
     const tile = url.pathname.match(/^\/webcams\/tile\/(\d+)\/(\d+)\/(\d+)$/);
     if (tile) {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
       return webcamTile(Number(tile[1]), Number(tile[2]), Number(tile[3]), env, origin!);
     }
-    const fire = url.pathname.match(/^\/fires\/area\/csv\/([A-Z0-9_]+)\/(-?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+)\/(\d{1,2})$/);
+    const fire = url.pathname.match(/^\/fires\/area\/csv\/([A-Z0-9_]+)\/([^/]+)\/([^/]+)$/);
     if (fire) {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
-      return fireArea(fire[1], fire[2], Number(fire[3]), env, origin!);
+      return fireArea(fire[1], fire[2], Number(fire[3]), env, origin!, zoom);
     }
     if (url.pathname === "/buoys/obs") {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
       return buoyObs(env, origin!);
     }
-    const airq = url.pathname.match(/^\/airq\/obs\/(-?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+)$/);
+    const airq = url.pathname.match(/^\/airq\/obs\/([^/]+)$/);
     if (airq) {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
-      return airObs(airq[1], env, origin!);
+      return airObs(airq[1], env, origin!, zoom);
     }
-    const safecast = url.pathname.match(/^\/safecast\/obs\/(-?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+)$/);
+    const safecast = url.pathname.match(/^\/safecast\/obs\/([^/]+)$/);
     if (safecast) {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
-      return safecastObs(safecast[1], env, origin!);
+      return safecastObs(safecast[1], env, origin!, zoom);
     }
-    const geo = url.pathname.match(/^\/geocache\/near\/(-?[\d.]+),(-?[\d.]+),(\d+)$/);
+    const geo = url.pathname.match(/^\/geocache\/near\/([^/]+),([^/]+),([^/]+)$/);
     if (geo) {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
-      return geocacheNear(Number(geo[1]), Number(geo[2]), Number(geo[3]), env, origin!);
+      return geocacheNear(Number(geo[1]), Number(geo[2]), Number(geo[3]), env, origin!, zoom);
     }
     if (url.pathname === "/visit" || url.pathname === "/visitors") {
       // Visitor counter: page loads per country (from Cloudflare's CF-IPCountry header).
@@ -147,25 +258,33 @@ const AIR_FEEDS: Record<string, { base: string; path: RegExp; ttlMs: number }> =
 };
 // adsb.lol rejects generic User-Agents and asks for contact info.
 const USER_AGENT = "rabbithole_explorer/0.1 (+https://github.com/RafailDD/rabbithole_explorer; non-commercial hobby map)";
-const airCache = new Map<string, { at: number; status: number; type: string; body: ArrayBuffer }>();
+interface AirCacheEntry {
+  at: number;
+  status: number;
+  type: string;
+  body: ArrayBuffer;
+}
+const airCache = new ByteCache<AirCacheEntry>(32 * 1024 * 1024, (entry) => entry.body.byteLength);
 
-async function airProxy(feedId: string, path: string, env: Env, origin: string): Promise<Response> {
+async function airProxy(feedId: string, path: string, env: Env, origin: string, zoom: number): Promise<Response> {
   const cors = { "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay", vary: "origin", "cache-control": "no-store" };
   const feed = AIR_FEEDS[feedId];
-  if (!feed || !feed.path.test(path)) return new Response("unknown feed or path", { status: 404, headers: { ...cors, "x-rhe-relay": "error" } });
-  const key = feedId + path;
+  if (!feed) return new Response("unknown feed or path", { status: 404, headers: { ...cors, "x-rhe-relay": "error" } });
+  const normalized = normalizeAircraftPath(path, zoom);
+  if (!normalized) return new Response("invalid aircraft query", { status: 400, headers: { ...cors, "x-rhe-relay": "error" } });
+  if (!feed.path.test(normalized)) return new Response("unknown feed or path", { status: 404, headers: { ...cors, "x-rhe-relay": "error" } });
+  const key = feedId + normalized;
   const hit = airCache.get(key);
   if (hit && Date.now() - hit.at < feed.ttlMs) {
     return new Response(hit.body, { status: hit.status, headers: { ...cors, "x-rhe-relay": "feed", "content-type": hit.type } });
   }
   try {
-    const res = await upstream(feed.base + path, env, {
+    const res = await upstream(feed.base + normalized, env, {
       headers: { "user-agent": USER_AGENT, accept: "application/json" },
       signal: AbortSignal.timeout(15000),
     });
     const body = await res.arrayBuffer();
     const type = res.headers.get("content-type") ?? "application/json";
-    if (airCache.size > 2000) airCache.clear(); // bounded memory
     if (res.ok || res.status === 404) airCache.set(key, { at: Date.now(), status: res.status, type, body });
     return new Response(body, { status: res.status, headers: { ...cors, "x-rhe-relay": "feed", "content-type": type } });
   } catch (err) {
@@ -181,7 +300,13 @@ async function airProxy(feedId: string, path: string, env: Env, origin: string):
 // Windy's terms: key kept secret, only our own pages served (origin check above), image and
 // player URLs passed on unchanged, no bulk scanning (tiles only for what someone looks at).
 
-const tileCache = new Map<string, { at: number; body: string }>();
+interface TextCacheEntry {
+  at: number;
+  body: string;
+  status?: number;
+}
+const textBytes = (value: string): number => new TextEncoder().encode(value).length;
+const tileCache = new ByteCache<TextCacheEntry>(8 * 1024 * 1024, (entry) => textBytes(entry.body));
 
 function tileBounds(z: number, x: number, y: number): { n: number; s: number; e: number; w: number } {
   const n2 = 2 ** z;
@@ -190,13 +315,13 @@ function tileBounds(z: number, x: number, y: number): { n: number; s: number; e:
 }
 
 async function webcamTile(z: number, x: number, y: number, env: Env, origin: string): Promise<Response> {
-  const headers = { "content-type": "application/json", "access-control-allow-origin": origin, vary: "origin", "cache-control": "max-age=300" };
-  if (z < 1 || z > 16 || x >= 2 ** z || y >= 2 ** z) return new Response('{"error":"bad tile"}', { status: 400, headers });
+  const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay, x-rhe-data-age, retry-after", vary: "origin", "cache-control": "max-age=300" };
+  if (!Number.isInteger(z) || !Number.isInteger(x) || !Number.isInteger(y) || z < 1 || z > 16 || x < 0 || y < 0 || x >= 2 ** z || y >= 2 ** z) return new Response('{"error":"bad tile"}', { status: 400, headers });
   if (!env.WINDY_KEY?.trim()) return new Response('{"error":"relay has no Windy key (wrangler secret put WINDY_KEY)"}', { status: 503, headers });
   const key = `${z}/${x}/${y}`;
   const hit = tileCache.get(key);
   const ttlMs = (Number(env.WEBCAM_CACHE_S) || 600) * 1000;
-  if (hit && Date.now() - hit.at < ttlMs) return new Response(hit.body, { headers });
+  if (hit && Date.now() - hit.at < ttlMs) return new Response(hit.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   const b = tileBounds(z, x, y);
   const q = new URLSearchParams({
     northLat: b.n.toFixed(5),
@@ -206,18 +331,23 @@ async function webcamTile(z: number, x: number, y: number, env: Env, origin: str
     zoom: String(z),
     include: "location,images,player,urls",
   });
-  const res = await upstream(`https://api.windy.com/webcams/api/v3/map/clusters?${q}`, env, {
-    headers: { "x-windy-api-key": env.WINDY_KEY.trim() },
-  });
-  if (!res.ok) {
-    const msg = res.status === 429 ? "Windy rate limit reached: try again in a minute" : `Windy answered HTTP ${res.status}`;
-    return new Response(JSON.stringify({ error: msg }), { status: 502, headers });
+  try {
+    await consumeProviderBudget("windy", 1, env);
+    const res = await upstream(`https://api.windy.com/webcams/api/v3/map/clusters?${q}`, env, {
+      headers: { "x-windy-api-key": env.WINDY_KEY.trim() },
+    });
+    if (!res.ok) {
+      const msg = res.status === 429 ? "Windy rate limit reached: try again in a minute" : `Windy answered HTTP ${res.status}`;
+      return new Response(JSON.stringify({ error: msg }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
+    }
+    const cams = parseWindyCams(await res.json());
+    const body = JSON.stringify({ cams });
+    tileCache.set(key, { at: Date.now(), body });
+    return new Response(body, { headers: { ...headers, "x-rhe-relay": "feed" } });
+  } catch (err) {
+    if (err instanceof BudgetExhausted) return budgetFallback(tileCache, key, headers, err);
+    return new Response(JSON.stringify({ error: `upstream error: ${err instanceof Error ? err.message : String(err)}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
   }
-  const cams = parseWindyCams(await res.json());
-  const body = JSON.stringify({ cams });
-  if (tileCache.size > 5000) tileCache.clear(); // bounded memory
-  tileCache.set(key, { at: Date.now(), body });
-  return new Response(body, { headers });
 }
 
 // ---- Wildfires (NASA FIRMS, needs a free MAP_KEY) ----
@@ -228,30 +358,38 @@ async function webcamTile(z: number, x: number, y: number, env: Env, origin: str
 // Only the area/csv path with an allowlisted dataset and a bbox is relayed (not an open proxy).
 
 const FIRE_SOURCES = new Set(["VIIRS_NOAA20_NRT", "VIIRS_NOAA21_NRT", "VIIRS_SNPP_NRT", "MODIS_NRT"]);
-const fireCache = new Map<string, { at: number; status: number; body: string }>();
-const FIRE_CACHE_S = 600;
+const fireCache = new ByteCache<TextCacheEntry>(4 * 1024 * 1024, (entry) => textBytes(entry.body));
+const DEFAULT_FIRE_CACHE_S = 600;
 
-async function fireArea(source: string, bbox: string, days: number, env: Env, origin: string): Promise<Response> {
-  const headers = { "content-type": "text/csv", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay", vary: "origin", "cache-control": "no-store" };
+async function fireArea(source: string, bbox: string, days: number, env: Env, origin: string, zoom: number): Promise<Response> {
+  const headers = { "content-type": "text/csv", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay, x-rhe-data-age, retry-after", vary: "origin", "cache-control": "no-store" };
   if (!FIRE_SOURCES.has(source)) return new Response("unknown fire source", { status: 404, headers: { ...headers, "x-rhe-relay": "error" } });
+  let box: string;
+  try {
+    box = normalizeBox(bbox, zoom, MAX_VIEW_BOX_DEG);
+    validateFireDays(days);
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "invalid fire query" }), { status: 400, headers: { ...headers, "content-type": "application/json", "x-rhe-relay": "error" } });
+  }
   if (!env.FIRMS_KEY?.trim()) {
     return new Response(JSON.stringify({ error: "relay has no FIRMS key (wrangler secret put FIRMS_KEY)" }), { status: 503, headers: { ...headers, "content-type": "application/json", "x-rhe-relay": "error" } });
   }
-  const key = `${source}/${bbox}/${days}`;
+  const key = `${source}/${box}/${days}`;
   const hit = fireCache.get(key);
-  if (hit && Date.now() - hit.at < FIRE_CACHE_S * 1000) {
-    return new Response(hit.body, { status: hit.status, headers: { ...headers, "x-rhe-relay": "feed" } });
+  if (hit && Date.now() - hit.at < (Number(env.FIRE_CACHE_S) || DEFAULT_FIRE_CACHE_S) * 1000) {
+    return new Response(hit.body, { status: hit.status ?? 200, headers: { ...headers, "x-rhe-relay": "feed" } });
   }
   try {
-    const res = await upstream(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${env.FIRMS_KEY.trim()}/${source}/${bbox}/${days}`, env, {
+    await consumeProviderBudget("firms", 1, env);
+    const res = await upstream(`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${env.FIRMS_KEY.trim()}/${source}/${box}/${days}`, env, {
       headers: { "user-agent": USER_AGENT, accept: "text/csv" },
       signal: AbortSignal.timeout(20000),
     });
     const body = await res.text();
-    if (fireCache.size > 500) fireCache.clear(); // bounded memory
-    if (res.ok || res.status === 404) fireCache.set(key, { at: Date.now(), status: res.status, body });
+    if (res.ok) fireCache.set(key, { at: Date.now(), status: res.status, body });
     return new Response(body, { status: res.status, headers: { ...headers, "x-rhe-relay": "feed" } });
   } catch (err) {
+    if (err instanceof BudgetExhausted) return budgetFallback(fireCache, key, headers, err);
     return new Response(`upstream error: ${err instanceof Error ? err.message : String(err)}`, { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
   }
 }
@@ -263,12 +401,13 @@ async function fireArea(source: string, bbox: string, days: number, env: Env, or
 // public domain. No key needed.
 
 const BUOY_CACHE_S = 1800;
-let buoyCache: { at: number; body: string } | null = null;
+const buoyCache = new ByteCache<TextCacheEntry>(4 * 1024 * 1024, (entry) => textBytes(entry.body));
 
 async function buoyObs(env: Env, origin: string): Promise<Response> {
   const headers = { "content-type": "application/vnd.google-earth.kml+xml", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay", vary: "origin", "cache-control": "no-store" };
-  if (buoyCache && Date.now() - buoyCache.at < BUOY_CACHE_S * 1000) {
-    return new Response(buoyCache.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
+  const hit = buoyCache.get("ndbc");
+  if (hit && Date.now() - hit.at < BUOY_CACHE_S * 1000) {
+    return new Response(hit.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   }
   try {
     const res = await upstream("https://www.ndbc.noaa.gov/kml/marineobs_as_kml.php", env, {
@@ -276,7 +415,7 @@ async function buoyObs(env: Env, origin: string): Promise<Response> {
       signal: AbortSignal.timeout(30000),
     });
     const body = await res.text();
-    if (res.ok) buoyCache = { at: Date.now(), body };
+    if (res.ok) buoyCache.set("ndbc", { at: Date.now(), body });
     return new Response(body, { status: res.status, headers: { ...headers, "x-rhe-relay": "feed" } });
   } catch (err) {
     return new Response(`upstream error: ${err instanceof Error ? err.message : String(err)}`, { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
@@ -289,42 +428,45 @@ async function buoyObs(env: Env, origin: string): Promise<Response> {
 // Locations in the bbox (limit 50), then the latest values per location (limit 20, parallel).
 
 const OPENAQ = "https://api.openaq.org/v3";
-const AIR_CACHE_S = 1800;
-const airqCache = new Map<string, { at: number; body: string }>();
+const DEFAULT_AIR_CACHE_S = 1800;
+const airqCache = new ByteCache<TextCacheEntry>(4 * 1024 * 1024, (entry) => textBytes(entry.body));
 
-async function airObs(bbox: string, env: Env, origin: string): Promise<Response> {
-  const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay", vary: "origin", "cache-control": "no-store" };
+async function airObs(bbox: string, env: Env, origin: string, zoom: number): Promise<Response> {
+  const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay, x-rhe-data-age, retry-after", vary: "origin", "cache-control": "no-store" };
+  let box: string;
+  try {
+    box = normalizeBox(bbox, zoom, MAX_VIEW_BOX_DEG);
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "invalid bounding box" }), { status: 400, headers: { ...headers, "x-rhe-relay": "error" } });
+  }
   if (!env.OPENAQ_KEY?.trim()) {
     return new Response(JSON.stringify({ error: "relay has no OpenAQ key (wrangler secret put OPENAQ_KEY)" }), { status: 503, headers: { ...headers, "x-rhe-relay": "error" } });
   }
-  let box: string;
-  try {
-    box = clampBox(bbox);
-  } catch {
-    return new Response(JSON.stringify({ error: "invalid bounding box" }), { status: 400, headers: { ...headers, "x-rhe-relay": "error" } });
-  }
   const hit = airqCache.get(box);
-  if (hit && Date.now() - hit.at < AIR_CACHE_S * 1000) {
+  if (hit && Date.now() - hit.at < (Number(env.AIR_CACHE_S) || DEFAULT_AIR_CACHE_S) * 1000) {
     return new Response(hit.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   }
   const api = { "x-api-key": env.OPENAQ_KEY.trim(), accept: "application/json", "user-agent": USER_AGENT };
   try {
+    await consumeProviderBudget("openaq", 1, env);
     const locRes = await upstream(`${OPENAQ}/locations?bbox=${box}&limit=50`, env, { headers: api, signal: AbortSignal.timeout(20000) });
     if (!locRes.ok) return new Response(JSON.stringify({ error: `OpenAQ locations HTTP ${locRes.status}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
     const locations = openAQLocations(await locRes.json()).slice(0, 20);
     const features = (await Promise.all(locations.map(async (location) => {
       try {
+        await consumeProviderBudget("openaq", 1, env);
         const res = await upstream(`${OPENAQ}/locations/${location.id}/latest?limit=100`, env, { headers: api, signal: AbortSignal.timeout(15000) });
         return res.ok ? openAQLatest(await res.json(), location, Date.now()) : null;
-      } catch {
+      } catch (err) {
+        if (err instanceof BudgetExhausted) throw err;
         return null;
       }
     }))).filter((feature) => feature !== null);
     const body = JSON.stringify({ type: "FeatureCollection", features });
-    if (airqCache.size > 200) airqCache.clear(); // bounded memory
     airqCache.set(box, { at: Date.now(), body });
     return new Response(body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   } catch (err) {
+    if (err instanceof BudgetExhausted) return budgetFallback(airqCache, box, headers, err);
     return new Response(JSON.stringify({ error: `upstream error: ${err instanceof Error ? err.message : String(err)}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
   }
 }
@@ -336,21 +478,26 @@ async function airObs(bbox: string, env: Env, origin: string): Promise<Response>
 // center+radius query on /measurements.json; per device we keep only the newest measurement.
 
 const SAFECAST_CACHE_S = 1800;
-const safecastCache = new Map<string, { at: number; body: string }>();
+const safecastCache = new ByteCache<TextCacheEntry>(4 * 1024 * 1024, (entry) => textBytes(entry.body));
 
-async function safecastObs(bbox: string, env: Env, origin: string): Promise<Response> {
+async function safecastObs(bbox: string, env: Env, origin: string, zoom: number): Promise<Response> {
   const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay", vary: "origin", "cache-control": "no-store" };
-  const hit = safecastCache.get(bbox);
+  let box: string;
+  try {
+    box = normalizeBox(bbox, zoom, MAX_VIEW_BOX_DEG);
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "invalid bounding box" }), { status: 400, headers: { ...headers, "x-rhe-relay": "error" } });
+  }
+  const hit = safecastCache.get(box);
   if (hit && Date.now() - hit.at < SAFECAST_CACHE_S * 1000) {
     return new Response(hit.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   }
   try {
     const api = { accept: "application/json", "user-agent": USER_AGENT };
-    const res = await upstream(safecastMeasurementsUrl(bbox), env, { headers: api, signal: AbortSignal.timeout(20000) });
+    const res = await upstream(safecastMeasurementsUrl(box), env, { headers: api, signal: AbortSignal.timeout(20000) });
     if (!res.ok) return new Response(JSON.stringify({ error: `Safecast HTTP ${res.status}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
-    const body = JSON.stringify(parseSafecast(await res.json(), bbox));
-    if (safecastCache.size > 200) safecastCache.clear(); // bounded memory
-    safecastCache.set(bbox, { at: Date.now(), body });
+    const body = JSON.stringify(parseSafecast(await res.json(), box));
+    safecastCache.set(box, { at: Date.now(), body });
     return new Response(body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   } catch (err) {
     return new Response(JSON.stringify({ error: `upstream error: ${err instanceof Error ? err.message : String(err)}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
@@ -387,6 +534,24 @@ const inBox = (s: Ship, b: Box) => s.lon >= b[0] && s.lon <= b[2] && s.lat >= b[
 const clean = (s: unknown) => String(s ?? "").replace(/@+$/, "").trim();
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
+class SqlBudgetStore implements BudgetStore {
+  constructor(private readonly state: DurableObjectState) {}
+
+  get(provider: BudgetProvider, day: string): number {
+    const row = this.state.storage.sql.exec("SELECT used FROM provider_budgets WHERE provider = ? AND day = ?", provider, day).toArray()[0] as { used: number } | undefined;
+    return Number(row?.used ?? 0);
+  }
+
+  set(provider: BudgetProvider, day: string, used: number): void {
+    this.state.storage.sql.exec("INSERT INTO provider_budgets (provider, day, used) VALUES (?, ?, ?) ON CONFLICT(provider, day) DO UPDATE SET used = excluded.used", provider, day, used);
+  }
+
+  deleteBefore(day: string): void {
+    this.state.storage.sql.exec("CREATE TABLE IF NOT EXISTS provider_budgets (provider TEXT NOT NULL, day TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(provider, day))");
+    this.state.storage.sql.exec("DELETE FROM provider_budgets WHERE day < ?", day);
+  }
+}
+
 export class ShipsRelay {
   private viewers = new Map<WebSocket, Viewer>();
   private ships = new Map<number, Ship>();
@@ -402,8 +567,26 @@ export class ShipsRelay {
     private readonly env: Env,
   ) {}
 
+  private budgets(): DailyBudget {
+    return new DailyBudget(new SqlBudgetStore(this.state), budgetLimits(this.env));
+  }
+
+  private async consumeBudget(req: Request): Promise<Response> {
+    if (req.method !== "POST") return new Response("method not allowed", { status: 405, headers: { allow: "POST" } });
+    try {
+      const body = await req.json() as { provider?: unknown; cost?: unknown };
+      const provider = String(body.provider ?? "") as BudgetProvider;
+      if (!(BUDGET_PROVIDERS as readonly string[]).includes(provider)) return new Response("unknown provider", { status: 400 });
+      const decision = this.budgets().consume(provider, Number(body.cost ?? 1));
+      return new Response(JSON.stringify(decision), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    } catch (err) {
+      return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "invalid budget request" }), { status: 400, headers: { "content-type": "application/json" } });
+    }
+  }
+
   async fetch(req: Request): Promise<Response> {
     const path = new URL(req.url).pathname;
+    if (path === "/budget/consume") return this.consumeBudget(req);
     if (path === "/status") return this.statusPage();
     if (path === "/visit") return this.recordVisit(req);
     if (path === "/visitors") return this.visitors();
@@ -447,9 +630,11 @@ export class ShipsRelay {
       viewers: this.viewers.size,
       viewersWithBox: [...this.viewers.values()].filter((v) => v.box).length,
       upstream: this.upstream ? "open" : this.connecting ? "connecting" : "closed",
-      key: this.env.AISSTREAM_KEY ? `set (${this.env.AISSTREAM_KEY.trim().length} characters)` : "MISSING",
-      firmsKey: this.env.FIRMS_KEY?.trim() ? `set (${this.env.FIRMS_KEY.trim().length} characters)` : "MISSING (wildfires off)",
-      openaqKey: this.env.OPENAQ_KEY?.trim() ? `set (${this.env.OPENAQ_KEY.trim().length} characters)` : "MISSING (air quality off)",
+      key: this.env.AISSTREAM_KEY?.trim() ? "set" : "missing",
+      windyKey: this.env.WINDY_KEY?.trim() ? "set" : "missing",
+      firmsKey: this.env.FIRMS_KEY?.trim() ? "set" : "missing",
+      openaqKey: this.env.OPENAQ_KEY?.trim() ? "set" : "missing",
+      geocachingKey: this.env.GEOCACHING_KEY?.trim() ? "set" : "missing",
       connects: st.connects,
       lastConnect: st.lastConnect,
       framesReceived: st.raw,
@@ -474,7 +659,7 @@ export class ShipsRelay {
   }
 
   private onViewerMessage(ws: WebSocket, data: unknown): void {
-    let msg: { box?: unknown };
+    let msg: { box?: unknown; zoom?: unknown };
     try {
       msg = JSON.parse(String(data));
     } catch {
@@ -482,16 +667,16 @@ export class ShipsRelay {
     }
     const b = msg.box;
     if (!Array.isArray(b) || b.length !== 4 || !b.every((x) => typeof x === "number" && Number.isFinite(x))) return;
-    const box = b as Box;
     const v = this.viewers.get(ws);
     if (!v) return;
     const maxSpan = Number(this.env.SHIPS_MAX_SPAN_DEG) || DEFAULT_MAX_SPAN_DEG;
-    if (box[2] - box[0] > maxSpan || box[3] - box[1] > maxSpan) {
-      v.box = null;
-      this.send(ws, { t: "status", msg: "zoom in to see ships" });
-    } else {
-      v.box = box;
+    try {
+      const normalized = normalizeBox(b as Box, Number(msg.zoom ?? 9), maxSpan);
+      v.box = normalized.split(",").map(Number) as Box;
       v.needsFull = true;
+    } catch (err) {
+      v.box = null;
+      this.send(ws, { t: "status", msg: err instanceof Error ? err.message : "invalid view box" });
     }
     this.syncUpstream();
   }
@@ -714,27 +899,37 @@ export class ShipsRelay {
 // Level 1 auth (a consumer key), which must not ship in the page: relay with the key as a secret.
 // `/geocache/near/<lat>,<lon>,<radiusKm>` -> up to 50 caches around the point.
 
-const GEO_CACHE_S = 1800;
-const geoCache = new Map<string, { at: number; body: string }>();
+const DEFAULT_GEO_CACHE_S = 1800;
+const geoCache = new ByteCache<TextCacheEntry>(2 * 1024 * 1024, (entry) => textBytes(entry.body));
 
-async function geocacheNear(lat: number, lon: number, radiusKm: number, env: Env, origin: string): Promise<Response> {
-  const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay", vary: "origin", "cache-control": "no-store" };
+async function geocacheNear(lat: number, lon: number, radiusKm: number, env: Env, origin: string, zoom: number): Promise<Response> {
+  const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay, x-rhe-data-age, retry-after", vary: "origin", "cache-control": "no-store" };
+  let center: { lat: number; lon: number };
+  let radius: number;
+  let key: string;
+  try {
+    center = normalizeCenter(lat, lon, zoom);
+    radius = validateGeocacheRadius(radiusKm);
+    key = `${formatCoord(center.lat, zoom)},${formatCoord(center.lon, zoom)},${radius}`;
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "invalid geocache query" }), { status: 400, headers: { ...headers, "x-rhe-relay": "error" } });
+  }
   if (!env.GEOCACHING_KEY?.trim()) {
     return new Response(JSON.stringify({ error: "relay has no OpenCaching consumer key (wrangler secret put GEOCACHING_KEY)" }), { status: 503, headers: { ...headers, "x-rhe-relay": "error" } });
   }
-  const key = `${lat.toFixed(3)},${lon.toFixed(3)},${radiusKm}`;
   const hit = geoCache.get(key);
-  if (hit && Date.now() - hit.at < GEO_CACHE_S * 1000) {
+  if (hit && Date.now() - hit.at < (Number(env.GEO_CACHE_S) || DEFAULT_GEO_CACHE_S) * 1000) {
     return new Response(hit.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   }
   try {
-    const res = await upstream(geocacheSearchUrl(lat, lon, radiusKm, env.GEOCACHING_KEY.trim()), env, { headers: { accept: "application/json", "user-agent": USER_AGENT }, signal: AbortSignal.timeout(20000) });
+    await consumeProviderBudget("geocaching", 1, env);
+    const res = await upstream(geocacheSearchUrl(center.lat, center.lon, radius, env.GEOCACHING_KEY.trim()), env, { headers: { accept: "application/json", "user-agent": USER_AGENT }, signal: AbortSignal.timeout(20000) });
     if (!res.ok) return new Response(JSON.stringify({ error: `OpenCaching HTTP ${res.status}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
     const body = JSON.stringify(parseGeocaches(await res.json()));
-    if (geoCache.size > 200) geoCache.clear(); // bounded memory
     geoCache.set(key, { at: Date.now(), body });
     return new Response(body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   } catch (err) {
+    if (err instanceof BudgetExhausted) return budgetFallback(geoCache, key, headers, err);
     return new Response(JSON.stringify({ error: `upstream error: ${err instanceof Error ? err.message : String(err)}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
   }
 }

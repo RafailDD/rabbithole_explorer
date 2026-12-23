@@ -79,6 +79,7 @@ export abstract class DataLayer {
   private timer: number | undefined;
   private ctrl: AbortController | undefined;
   private lastLoad = 0;
+  private oldData = false;
   lastSuccessfulUpdate = 0;
   lastError: { at: number; message: string } | undefined;
   private frameTimer: number | undefined;
@@ -153,6 +154,10 @@ export abstract class DataLayer {
     this.onStatus({ text, error });
   }
 
+  protected markDataAge(res: Response): void {
+    if (res.headers.get("x-rhe-data-age") === "old data") this.oldData = true;
+  }
+
   /** Style layers drawing any of this layer's sources (all named `<id>-…`). */
   private styleLayerIds(): string[] {
     const prefix = `${this.id}-`;
@@ -194,13 +199,14 @@ export abstract class DataLayer {
     this.ctrl?.abort();
     const ctrl = new AbortController();
     this.ctrl = ctrl;
+    this.oldData = false;
     try {
       const fc = await this.load(ctrl.signal);
       if (ctrl.signal.aborted) return;
       this.setData(fc);
       this.lastLoad = Date.now();
       this.lastSuccessfulUpdate = this.lastLoad;
-      this.status(`${this.describe(fc)} · ${new Date().toLocaleTimeString()}`);
+      this.status(`${this.describe(fc)}${this.oldData ? " · old data" : ""} · ${new Date().toLocaleTimeString()}`);
       this.onPanelRefresh?.();
     } catch (err) {
       if (ctrl.signal.aborted) return; // cancelled by disable()/pause(): not an error
@@ -224,18 +230,30 @@ export class HttpError extends Error {
      * "relay" = the relay itself failed, "feed" = relayed from the feed, "" = no relay involved.
      */
     readonly via: "relay" | "feed" | "",
+    readonly retryAfter?: number,
+    message?: string,
   ) {
-    super(`HTTP ${status}${body ? `: ${body}` : ""}`);
+    super(message ?? `HTTP ${status}${body ? `: ${body}` : ""}`);
   }
+}
+
+export async function responseHttpError(res: Response, relayStyle = false): Promise<HttpError> {
+  const body = (await res.text().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 500);
+  const via = res.headers.get("x-rhe-relay") === "error" ? "relay" : res.headers.has("x-rhe-relay") ? "feed" : "";
+  const retry = Number(res.headers.get("retry-after"));
+  const retryAfter = Number.isFinite(retry) && retry > 0 ? Math.ceil(retry) : undefined;
+  let message = relayStyle ? `relay answered HTTP ${res.status}` : `HTTP ${res.status}${body ? `: ${body}` : ""}`;
+  try {
+    const parsed = JSON.parse(body) as { error?: string };
+    if (parsed.error) message = parsed.error;
+  } catch {}
+  if (res.status === 429 && retryAfter) message = `busy, trying again in ${retryAfter} s`;
+  return new HttpError(res.status, body, via, retryAfter, message);
 }
 
 /** fetch() + JSON parse, throwing HttpError on HTTP errors. */
 export async function fetchJson<T>(url: string, signal: AbortSignal): Promise<T> {
   const res = await fetch(url, { signal, cache: "no-store" });
-  if (!res.ok) {
-    const body = (await res.text().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 120);
-    const via = res.headers.get("x-rhe-relay") === "error" ? "relay" : res.headers.has("x-rhe-relay") ? "feed" : "";
-    throw new HttpError(res.status, body, via);
-  }
+  if (!res.ok) throw await responseHttpError(res);
   return (await res.json()) as T;
 }

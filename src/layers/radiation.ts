@@ -1,9 +1,9 @@
 import { Popup, type Map as MlMap, type MapLayerMouseEvent } from "maplibre-gl";
-import { DataLayer, fetchJson, HttpError, type FeatureCollection } from "./base";
+import { DataLayer, fetchJson, responseHttpError, type FeatureCollection } from "./base";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { relayUrl } from "../relay";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
-import { clampBox } from "../../shared/providers";
+import { MAX_VIEW_BOX_DEG, normalizeBox } from "../../shared/relay-query";
 
 // Radiation (step 28): Safecast devices with their newest measurement, via the relay
 // `/safecast/obs/<w,s,e,n>` (api.safecast.org sends no usable CORS header for our origin;
@@ -34,7 +34,7 @@ export class RadiationLayer extends DataLayer {
 
   private viewBox(): string {
     const b = this.map.getBounds();
-    return clampBox([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => v.toFixed(3)).join(","));
+    return normalizeBox([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], this.map.getZoom(), MAX_VIEW_BOX_DEG, true);
   }
 
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
@@ -42,16 +42,8 @@ export class RadiationLayer extends DataLayer {
     if (FEED_MODE === "fixtures") {
       fc = await fetchJson<FeatureCollection>(fixtureUrl("safecast-sample.json"), signal);
     } else {
-      const res = await fetch(`${relayUrl()}/safecast/obs/${this.viewBox()}`, { signal });
-      if (!res.ok) {
-        let msg = `relay answered HTTP ${res.status}`;
-        if (res.headers.get("x-rhe-relay") === "error" || res.status === 503) {
-          try {
-            msg = (await res.json() as { error?: string }).error ?? msg;
-          } catch { /* not JSON */ }
-        }
-        throw new HttpError(res.status, msg, res.headers.get("x-rhe-relay") === "error" ? "relay" : "feed");
-      }
+      const res = await fetch(`${relayUrl()}/safecast/obs/${this.viewBox()}?z=${Math.round(this.map.getZoom())}`, { signal });
+      if (!res.ok) throw await responseHttpError(res, true);
       fc = await res.json() as FeatureCollection;
     }
     const bounds = this.map.getBounds();

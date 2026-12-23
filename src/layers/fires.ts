@@ -1,10 +1,11 @@
 import { Popup, type Map as MlMap, type MapLayerMouseEvent } from "maplibre-gl";
-import { DataLayer, HttpError, type FeatureCollection } from "./base";
+import { DataLayer, responseHttpError, type FeatureCollection } from "./base";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { relayUrl } from "../relay";
 import { loadString, saveString } from "../storage";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
 import { parseFirmsCsv } from "../../shared/providers";
+import { MAX_VIEW_BOX_DEG, normalizeBox } from "../../shared/relay-query";
 
 // Active wildfire hotspots from NASA FIRMS (LANCE), near real time (NRT, within ~1 h of the
 // satellite overpass). FIRMS sends no CORS header and needs a free MAP_KEY, so the request
@@ -64,7 +65,7 @@ export class FiresLayer extends DataLayer {
     const w = b.getWest(), s = b.getSouth(), e = b.getEast(), n = b.getNorth();
     const cw = Math.max(1, e - w), ch = Math.max(1, n - s);
     const padW = (cw - (e - w)) / 2, padS = (ch - (n - s)) / 2;
-    return [w - padW, s - padS, e + padW, n + padS].map((v) => v.toFixed(3)).join(",");
+    return normalizeBox([w - padW, s - padS, e + padW, n + padS], this.map.getZoom(), MAX_VIEW_BOX_DEG, true, 1);
   }
 
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
@@ -73,16 +74,9 @@ export class FiresLayer extends DataLayer {
       rows = parseFirmsCsv(await (await fetch(fixtureUrl("fires-sample.csv"), { signal })).text());
     } else {
       const relay = relayUrl();
-      const res = await fetch(`${relay}/fires/area/csv/${this.source}/${this.viewBox()}/1`, { signal });
-      if (!res.ok) {
-        let msg = `relay answered HTTP ${res.status}`;
-        if (res.headers.get("x-rhe-relay") === "error" || res.status === 503) {
-          try {
-            msg = (await res.json() as { error?: string }).error ?? msg;
-          } catch { /* not JSON */ }
-        }
-        throw new HttpError(res.status, msg, res.headers.get("x-rhe-relay") === "error" ? "relay" : "feed");
-      }
+      const res = await fetch(`${relay}/fires/area/csv/${this.source}/${this.viewBox()}/1?z=${Math.round(this.map.getZoom())}`, { signal });
+      this.markDataAge(res);
+      if (!res.ok) throw await responseHttpError(res, true);
       rows = parseFirmsCsv(await res.text());
     }
     const features: GeoJSON.Feature[] = rows.map((r, i) => ({

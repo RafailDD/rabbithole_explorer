@@ -1,5 +1,5 @@
 import { Popup, type Map as MlMap, type MapLayerMouseEvent } from "maplibre-gl";
-import { DataLayer, type FeatureCollection } from "./base";
+import { DataLayer, responseHttpError, type FeatureCollection } from "./base";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { relayUrl } from "../relay";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
@@ -42,11 +42,9 @@ export class BuoysLayer extends DataLayer {
     const url = FEED_MODE === "fixtures" ? fixtureUrl("buoys-sample.kml") : `${relayUrl()}/buoys/obs`;
     const res = await fetch(url, { signal });
     if (!res.ok) {
-      let msg = `HTTP ${res.status}`;
-      if (res.headers.get("x-rhe-relay") === "error" || res.status === 503) {
-        try { msg = (await res.json() as { error?: string }).error ?? msg; } catch { /* not JSON */ }
-      }
-      throw new Error(res.headers.get("x-rhe-relay") === "error" ? `relay: ${msg}` : msg);
+      const error = await responseHttpError(res, FEED_MODE !== "fixtures");
+      if (error.via === "relay") throw new Error(`relay: ${error.message}`);
+      throw error;
     }
     const kml = await res.text();
     const fc = parseBuoys(kml, this.selected);

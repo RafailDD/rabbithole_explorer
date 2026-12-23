@@ -14,6 +14,13 @@ compatibility_date = "2026-09-01"
 ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:4173,https://rafaildd.github.io"
 SHIPS_MAX_SPAN_DEG = "20"
 WEBCAM_CACHE_S = "600"
+FIRE_CACHE_S = "600"
+AIR_CACHE_S = "1800"
+GEO_CACHE_S = "1800"
+DAILY_WINDY_BUDGET = "1000"
+DAILY_FIRMS_BUDGET = "1000"
+DAILY_OPENAQ_BUDGET = "5000"
+DAILY_GEOCACHING_BUDGET = "1000"
 
 [[durable_objects.bindings]]
 name = "SHIPS"
