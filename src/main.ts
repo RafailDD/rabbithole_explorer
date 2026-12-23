@@ -11,6 +11,7 @@ import { AircraftLayer } from "./layers/aircraft";
 import { AntennaLayer } from "./layers/antenna";
 import { AuroraLayer } from "./layers/aurora";
 import { AirQualityLayer } from "./layers/airq";
+import { RadiationLayer } from "./layers/radiation";
 import { BuoysLayer } from "./layers/buoys";
 import { CrimeLayer } from "./layers/crime";
 import { HistoryLayer } from "./layers/history";
@@ -57,6 +58,7 @@ map.on("load", () => {
   registry.register(new FiresLayer());
   registry.register(new VolcanoesLayer());
   registry.register(new AirQualityLayer());
+  registry.register(new RadiationLayer());
   registry.register(new CrimeLayer());
   registry.register(new HistoryLayer());
   registry.register(new OldMapsLayer());
