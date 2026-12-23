@@ -3,6 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'none';" />
+    <meta name="rhe-relay" content="%VITE_RELAY_URL%" />
+    <script src="./csp-bootstrap.js"></script>
     <meta name="theme-color" content="#00285c" />
     <title>rabbithole explorer</title>
     <meta name="description" content="Free, open-source 2D map of live public data: aircraft, ships, earthquakes, satellites, LoRa gateways and webcams. No accounts, no tracking." />

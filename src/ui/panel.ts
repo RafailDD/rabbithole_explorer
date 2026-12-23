@@ -1,5 +1,6 @@
 import { currentBasemapSources } from "../basemaps";
 import { BASEMAP_ENABLED, FEED_MODE } from "../config";
+import type { DataLayer } from "../layers/base";
 import type { LayerRegistry } from "../layers/registry";
 import { SOURCES } from "../sources";
 import { loadString, saveString } from "../storage";
@@ -79,15 +80,15 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
   off.id = "layers-off";
   off.title = "Switch every layer off";
   off.addEventListener("click", () => {
-    for (const id of registry.enabledIds()) registry.setEnabled(id, false);
+    for (const id of registry.enabledIds()) void registry.setEnabled(id, false);
   });
   const presets = el("div", "presets");
   for (const [id, label, ids] of PRESETS) {
     const b = el("button", "preset", label);
     b.dataset.preset = id;
-    b.title = `Switch on: ${ids.map((i) => registry.get(i)?.label ?? i).join(", ")}`;
+    b.title = `Switch on: ${ids.map((i) => registry.label(i)).join(", ")}`;
     b.addEventListener("click", () => {
-      for (const layerId of ids) registry.setEnabled(layerId, true);
+      for (const layerId of ids) void registry.setEnabled(layerId, true);
     });
     presets.append(b);
   }
@@ -119,7 +120,7 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
   }
   // Any registered layer missing from GROUPS still gets a row, under "Other".
   const mapped = new Set(GROUPS.flatMap(([, ids]) => ids));
-  const rest = registry.layers.map((l) => l.id).filter((id) => !mapped.has(id));
+  const rest = registry.definitions.map((layer) => layer.id).filter((id) => !mapped.has(id));
   if (rest.length) {
     const section = el("section", "layer-group");
     section.dataset.group = "Other";
@@ -131,50 +132,62 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
   }
   body.append(groups);
 
-  for (const layer of registry.layers) {
+  const statusNodes = new Map<string, HTMLElement>();
+  for (const definition of registry.definitions) {
+    const id = definition.id;
     const li = el("li");
-    li.dataset.accent = layer.id; // per-layer colour (style.css)
+    li.dataset.accent = id;
     const row = el("div", "layer-row");
     const label = el("label");
     const box = el("input");
     box.type = "checkbox";
-    box.dataset.layer = layer.id;
-    box.checked = layer.isEnabled;
-    box.addEventListener("change", () => registry.setEnabled(layer.id, box.checked));
-    label.append(box, ` ${layer.label}`);
+    box.dataset.layer = id;
+    box.checked = registry.isEnabled(id);
+    box.addEventListener("change", () => void registry.setEnabled(id, box.checked));
+    label.append(box, ` ${definition.label}`);
     row.append(label);
-    const status = el("div", "status", layer.isEnabled ? "loading…" : "off");
-    status.dataset.status = layer.id;
-    layer.onStatus = (s) => {
-      status.textContent = s.text;
-      status.classList.toggle("error", s.error);
-    };
-    li.append(row);
-    const settings = layer.renderSettings(() => registry.onChange());
-    if (settings) {
-      const toggle = el("button", "expand");
-      toggle.dataset.expand = layer.id;
-      const show = (on: boolean) => {
-        settings.hidden = !on;
-        toggle.textContent = on ? "▾" : "▸";
-        toggle.title = on ? "Hide options" : "Show options";
-        toggle.setAttribute("aria-expanded", String(on));
-      };
-      toggle.addEventListener("click", () => {
-        const on = settings.hidden;
-        if (on) open.add(layer.id);
-        else open.delete(layer.id);
-        saveOpen();
-        show(on);
-      });
-      show(open.has(layer.id));
-      row.append(toggle);
-      li.append(settings);
-    }
-    li.append(status);
-    layer.onPanelRefresh = () => refresh();
-    rows.set(layer.id, li);
+    const status = el("div", "status", registry.isEnabled(id) ? "loading…" : "off");
+    status.dataset.status = id;
+    statusNodes.set(id, status);
+    li.append(row, status);
+    rows.set(id, li);
   }
+
+  const setStatus = (id: string, text: string, error = false) => {
+    const status = statusNodes.get(id);
+    if (!status) return;
+    status.textContent = text;
+    status.classList.toggle("error", error);
+  };
+
+  const bindLayer = (layer: DataLayer) => {
+    const li = rows.get(layer.id);
+    if (!li || li.dataset.bound === "true") return;
+    li.dataset.bound = "true";
+    layer.onStatus = (status) => setStatus(layer.id, status.text, status.error);
+    layer.onPanelRefresh = () => refresh();
+    const settings = layer.renderSettings(() => registry.onChange());
+    if (!settings) return;
+    const toggle = el("button", "expand");
+    toggle.dataset.expand = layer.id;
+    toggle.setAttribute("aria-label", `Options for ${layer.label}`);
+    const show = (on: boolean) => {
+      settings.hidden = !on;
+      toggle.textContent = on ? "▾" : "▸";
+      toggle.title = on ? "Hide options" : "Show options";
+      toggle.setAttribute("aria-expanded", String(on));
+    };
+    toggle.addEventListener("click", () => {
+      const on = settings.hidden;
+      if (on) open.add(layer.id);
+      else open.delete(layer.id);
+      saveOpen();
+      show(on);
+    });
+    show(open.has(layer.id));
+    li.querySelector(".layer-row")?.append(toggle);
+    li.insertBefore(settings, statusNodes.get(layer.id) ?? null);
+  };
 
   const noMatch = el("p", "no-match", "No layers match the filter.");
   noMatch.hidden = true;
@@ -182,15 +195,22 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
 
   /** Move each row to the pinned list (on) or its group (off), sync the checkbox, apply the filter. */
   const refresh = () => {
-    for (const layer of registry.layers) {
-      const li = rows.get(layer.id)!;
-      const on = layer.isEnabled;
+    for (const definition of registry.definitions) {
+      const id = definition.id;
+      const li = rows.get(id)!;
+      const layer = registry.get(id);
+      if (layer) bindLayer(layer);
+      const on = registry.isEnabled(id);
       const box = li.querySelector("input");
-      if (box) box.checked = on; // programmatic changes (presets, turn-all-off) reach the row too
+      if (box) box.checked = on;
       li.classList.toggle("compact", !on);
-      const target = on ? pinnedList : groupList.get(layer.id);
+      const target = on ? pinnedList : groupList.get(id);
       if (target && li.parentElement !== target) target.append(li);
-      li.classList.toggle("panel-hidden", !layer.isPanelVisible());
+      li.classList.toggle("panel-hidden", !registry.isPanelVisible(id));
+      if (!layer) {
+        const error = registry.loadError(id);
+        setStatus(id, error ? `error: ${error}` : on ? "loading…" : "off", Boolean(error));
+      }
     }
     applyFilter();
   };
@@ -198,8 +218,7 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
   const applyFilter = () => {
     const q = filter.value.trim().toLowerCase();
     for (const [id, li] of rows) {
-      const layer = registry.get(id);
-      li.hidden = !layer?.isPanelVisible() || (q !== "" && !(layer?.label ?? "").toLowerCase().includes(q));
+      li.hidden = !registry.isPanelVisible(id) || (q !== "" && !registry.label(id).toLowerCase().includes(q));
     }
     const visible = (ul: HTMLElement) => [...ul.children].some((li) => !(li as HTMLElement).hidden);
     pinnedSection.hidden = pinnedList.children.length === 0 || !visible(pinnedList);
@@ -241,7 +260,7 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
 
 /** Always-visible credit line for the data layers that are on (basemap credit is MapLibre's). */
 export function updateCredits(root: HTMLElement, registry: LayerRegistry, openAbout: () => void): void {
-  const on = registry.layers.filter((l) => l.isEnabled);
+  const on = registry.layers.filter((layer) => layer.isEnabled);
   const link = el("button", "link", "About the data");
   link.addEventListener("click", openAbout);
   const parts: (string | Node)[] = on.length ? ["Data: "] : [];
@@ -293,14 +312,18 @@ export function buildAbout(dialog: HTMLDialogElement, registry: LayerRegistry): 
     }
     head.append(headRow);
     const body = el("tbody");
-    for (const layer of registry.layers) {
+    for (const definition of registry.definitions) {
+      const layer = registry.get(definition.id);
+      const loadError = registry.loadError(definition.id);
       const row = el("tr");
-      row.dataset.statusLayer = layer.id;
-      const layerHead = el("th", undefined, layer.label);
+      row.dataset.statusLayer = definition.id;
+      const layerHead = el("th", undefined, definition.label);
       layerHead.scope = "row";
       row.append(layerHead);
-      row.append(el("td", undefined, layer.lastSuccessfulUpdate ? new Date(layer.lastSuccessfulUpdate).toLocaleString() : "not yet this session"));
-      row.append(el("td", undefined, layer.lastError ? `${layer.lastError.message} (${new Date(layer.lastError.at).toLocaleString()})` : "none this session"));
+      row.append(el("td", undefined, layer?.lastSuccessfulUpdate ? new Date(layer.lastSuccessfulUpdate).toLocaleString() : "not yet this session"));
+      const error = loadError ?? layer?.lastError?.message;
+      const at = layer?.lastError?.at;
+      row.append(el("td", undefined, error ? `${error}${at ? ` (${new Date(at).toLocaleString()})` : ""}` : "none this session"));
       body.append(row);
     }
     table.append(head, body);

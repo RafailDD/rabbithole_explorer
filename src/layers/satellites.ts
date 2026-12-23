@@ -1,6 +1,7 @@
 import { Popup, type GeoJSONSource, type Map as MlMap, type MapLayerMouseEvent } from "maplibre-gl";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { loadString, saveString } from "../storage";
+import { SAT_DEFAULT_GROUPS, SAT_GROUPS, SAT_GROUPS_KEY } from "../layer-options";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
 import { DataLayer, EMPTY, fetchJson, type FeatureCollection } from "./base";
 import SatWorker from "./sat.worker?worker";
@@ -21,14 +22,9 @@ interface Omm {
   [k: string]: unknown;
 }
 
-const GROUPS: Record<string, { label: string; color: string }> = {
-  stations: { label: "Space stations", color: "#7048e8" },
-  "gps-ops": { label: "GPS", color: "#0c8599" },
-  weather: { label: "Weather", color: "#e67700" },
-  visual: { label: "Brightest", color: "#495057" },
-};
-const DEFAULT_GROUPS = ["stations", "gps-ops", "weather"];
-const GROUPS_KEY = "rhe.sats.groups";
+const GROUPS = SAT_GROUPS;
+const DEFAULT_GROUPS = SAT_DEFAULT_GROUPS;
+const GROUPS_KEY = SAT_GROUPS_KEY;
 const CACHE_MS = 2 * 3600 * 1000;
 const CELESTRAK = "https://celestrak.org/NORAD/elements/gp.php";
 

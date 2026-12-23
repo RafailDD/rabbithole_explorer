@@ -5,6 +5,7 @@ import { buildCard, closeDetails, showDetails } from "../ui/details";
 import type { AircraftLayer } from "./aircraft";
 import { DataLayer, EMPTY, fetchJson, type FeatureCollection } from "./base";
 import { distanceKm } from "./routes";
+import { cspAllowsUrl } from "../csp";
 
 // DRAFT until tested with a real RTL-SDR (see AGENTS.md).
 //
@@ -114,6 +115,11 @@ export class AntennaLayer extends DataLayer {
     const apply = () => {
       const v = input.value.trim();
       if (!/^https?:\/\//.test(v) || v === this.url) return;
+      if (!cspAllowsUrl(v)) {
+        saveString(URL_KEY, v);
+        window.location.reload();
+        return;
+      }
       this.url = v;
       saveString(URL_KEY, v);
       this.station = undefined;

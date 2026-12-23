@@ -1,6 +1,7 @@
 import { Popup, type Map as MlMap, type MapLayerMouseEvent } from "maplibre-gl";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { loadString, saveString } from "../storage";
+import { QUAKE_MAG_KEY, QUAKE_MAGS, QUAKE_PERIOD_KEY, QUAKE_PERIODS } from "../layer-options";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
 import { DataLayer, fetchJson, type FeatureCollection } from "./base";
 import { parseEmscGeoJson, parseUsgsGeoJson, parseUsgsText } from "../../shared/providers";
@@ -18,33 +19,14 @@ const EMSC = "https://www.seismicportal.eu/fdsnws/event/1";
 const EMSC_BBOX = { minlatitude: 35, maxlatitude: 71, minlongitude: -25, maxlongitude: 45 };
 const MAX_EVENTS = 20000;
 
-const MAGS: [string, string, number][] = [
-  // [id, label, minimum magnitude]
-  ["all", "all magnitudes", -9],
-  ["1.0", "M1+", 1],
-  ["2.5", "M2.5+", 2.5],
-  ["4.0", "M4+", 4],
-  ["4.5", "M4.5+", 4.5],
-  ["5.0", "M5+", 5],
-  ["6.0", "M6+", 6],
-  ["7.0", "M7+", 7],
-];
-const PERIODS: [string, string, number][] = [
-  // [id, label, hours]
-  ["hour", "past hour", 1],
-  ["day", "past day", 24],
-  ["week", "past week", 24 * 7],
-  ["month", "past month", 24 * 30],
-  ["year", "past year", 24 * 365],
-  ["5y", "past 5 years", 24 * 365 * 5],
-  ["20y", "past 20 years", 24 * 365 * 20],
-];
+const MAGS = QUAKE_MAGS;
+const PERIODS = QUAKE_PERIODS;
 // USGS summary feeds exist for these magnitudes × hour/day/week/month.
 const SUMMARY_MAGS = new Set(["all", "1.0", "2.5", "4.5"]);
 const SUMMARY_PERIODS = new Set(["hour", "day", "week", "month"]);
 
-const MAG_KEY = "rhe.quakes.mag";
-const PERIOD_KEY = "rhe.quakes.period";
+const MAG_KEY = QUAKE_MAG_KEY;
+const PERIOD_KEY = QUAKE_PERIOD_KEY;
 const FEED_KEY = "rhe.quakes.feed";
 const FEEDS: [string, string][] = [
   ["usgs", "USGS (worldwide)"],

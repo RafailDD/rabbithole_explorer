@@ -127,6 +127,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   for (const id of layers) {
     await page.waitForSelector(`input[data-layer="${id}"]`, { state: "visible", timeout: 15000 });
     await page.click(`input[data-layer="${id}"]`);
+    await page.waitForFunction((layerId) => window.__rhe.registry.get(layerId)?.isEnabled === true, id, { timeout: 15000 });
   }
   return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, safecast, geo, crime, hist, oldmaps, requests });
 }
@@ -138,6 +139,28 @@ async function expand(page, id) {
   if (t && (await t.getAttribute("aria-expanded")) !== "true") await t.click();
 }
 
+async function customRelay(page, url) {
+  await page.selectOption("#relay-select", "custom");
+  await page.fill("#relay-url", url);
+  const reload = await page.evaluate((value) => {
+    const policy = document.querySelector("meta[data-csp-full]")?.content || "";
+    const originAllowed = (origin) => policy.split(";").some((part) => {
+      const words = part.trim().split(/\s+/);
+      return words[0] === "connect-src" && words.includes(origin);
+    });
+    const parsed = new URL(value);
+    const webSocket = `${parsed.protocol === "https:" ? "wss" : "ws"}://${parsed.host}`;
+    return !originAllowed(parsed.origin) || !originAllowed(webSocket);
+  }, url);
+  if (reload) {
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+      page.press("#relay-url", "Enter"),
+    ]);
+  } else await page.press("#relay-url", "Enter");
+  await page.waitForFunction(() => window.__rhe !== undefined);
+}
+
 (async () => {
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
@@ -146,14 +169,14 @@ async function expand(page, id) {
   await sleep(6000);
   check(!(await isChecked(a.page)), "all off: antenna layer off");
   check(a.hits.n === 0, `all off: 0 requests while off (got ${a.hits.n})`);
-  // Every registered layer must have a panel row; rows are hidden only when the layer says so
-  // (oldmaps hides itself while its manifest is empty).
+  // Every descriptor must have a panel row without loading its implementation.
   const rowInfo = await a.page.evaluate(() =>
-    window.__rhe.registry.layers.map((l) => {
-      const li = document.querySelector(`input[data-layer="${l.id}"]`)?.closest("li");
-      return { id: l.id, hasRow: !!li, visible: !!li && !li.hidden && getComputedStyle(li).display !== "none", panelVisible: l.isPanelVisible() };
+    window.__rhe.registry.definitions.map((definition) => {
+      const li = document.querySelector(`input[data-layer="${definition.id}"]`)?.closest("li");
+      return { id: definition.id, hasRow: !!li, visible: !!li && !li.hidden && getComputedStyle(li).display !== "none", panelVisible: window.__rhe.registry.isPanelVisible(definition.id) };
     })
   );
+  check(await a.page.evaluate(() => window.__rhe.registry.layers.length === 0), "all off: no layer implementation is loaded");
   const missing = rowInfo.filter((r) => !r.hasRow);
   const wrongVis = rowInfo.filter((r) => r.hasRow && r.visible !== r.panelVisible);
   check(missing.length === 0, `panel: every registered layer has a row (missing: ${missing.map((r) => r.id).join(",") || "none"})`);
@@ -161,6 +184,7 @@ async function expand(page, id) {
   check(a.proxy.n === 0 && a.usgs.n === 0 && a.dec.n === 0 && a.sat.n === 0 && a.lora.snap === 0 && a.vis.ping === 0, `all off: no aircraft, quake, decoder, satellite or visit-ping requests (got ${a.proxy.n}/${a.usgs.n}/${a.dec.n}/${a.sat.n}/${a.vis.ping})`);
   // Clicking a checkbox enables the layer (panel is interactive while history is on below).
   await a.page.click('input[data-layer="quakes"]');
+  await a.page.waitForFunction(() => window.__rhe.registry.get("quakes")?.isEnabled === true);
   check(await a.page.evaluate(() => window.__rhe.registry.get("quakes").isEnabled), "panel: clicking a checkbox enables the layer");
   await a.page.click('input[data-layer="quakes"]');
 
@@ -297,10 +321,13 @@ async function expand(page, id) {
   // 7b. Panel: demo layer gone, sections folded by default and remembered, panel folds.
   const pn = await openPage(browser, "&feeds=fixtures", ROTTERDAM);
   check(!(await pn.page.$('input[data-layer="demo"]')), "panel: no demo layer");
+  await pn.page.click('input[data-layer="sats"]');
+  await pn.page.waitForFunction(() => window.__rhe.registry.get("sats")?.isEnabled === true);
   check(await pn.page.$eval('li:has([data-layer="sats"]) .setting', (e) => e.hidden), "panel: layer options folded by default");
   await expand(pn.page, "sats");
   await pn.page.reload();
   await pn.page.waitForFunction(() => window.__rhe !== undefined);
+  await pn.page.waitForSelector('li:has([data-layer="sats"]) .setting', { state: "attached" });
   check(!(await pn.page.$eval('li:has([data-layer="sats"]) .setting', (e) => e.hidden)), "panel: an opened section stays open after reload");
   await pn.page.click("#panel-fold");
   check(await pn.page.$eval("#panel-body", (e) => e.hidden), "panel: fold button hides the panel body");
@@ -608,6 +635,7 @@ async function expand(page, id) {
   check(v1 > 0 && v2 === v3 && /Ma|borders/.test(label1), `history: play advances the slider and pause stops it (${v1} -> ${v2} -> ${v3}, "${label1}")`);
   // panel stays clickable while the history overlay is shown
   await hi.page.click('input[data-layer="quakes"]');
+  await hi.page.waitForFunction(() => window.__rhe.registry.get("quakes")?.isEnabled === true);
   check(await hi.page.evaluate(() => window.__rhe.registry.get("quakes").isEnabled), "panel clickable while history overlay is on");
   await hi.page.click('input[data-layer="quakes"]');
   check(hi.errors.length === 0, `history: no console errors (${hi.errors.join(" | ")})`);
@@ -1022,36 +1050,36 @@ async function expand(page, id) {
   check(/24 hand-picked live webcams/.test(await wf.page.textContent('[data-status="streams"]')), `streams: ${await wf.page.textContent('[data-status="streams"]')}`);
   // Nothing from YouTube or Windy's image servers before a click.
   check(wf.requests.filter((u) => /youtube|ytimg|imgproxy\.windy/.test(u)).length === 0, "webcams/streams: no YouTube or Windy image request before a click");
-  // Wait until a feature matching `pred` (JS expression over its properties `p`) is drawn, then click it.
-  const clickFeature = async (pg, layer, pred) => {
+  // Wait until a feature with the expected properties is drawn, then click it.
+  const clickFeature = async (pg, layer, expected) => {
     const pt = await pg
       .waitForFunction(
-        ([layer, pred]) => {
+        ([layer, expected]) => {
           const m = window.__rhe.map;
           // Only features whose spot is really the map (not under the panel or the details card).
           const canvas = m.getCanvas();
           const f = m.queryRenderedFeatures({ layers: [layer] }).find((x) => {
-            if (!new Function("p", `return ${pred}`)(x.properties)) return false;
+            if (!Object.entries(expected).every(([key, value]) => x.properties?.[key] === value)) return false;
             const pt = m.project(x.geometry.coordinates);
             return document.elementFromPoint(pt.x, pt.y) === canvas;
           });
           return f ? m.project(f.geometry.coordinates) : false;
         },
-        [layer, pred],
+        [layer, expected],
         { timeout: 15000 },
       )
       .then((h) => h.jsonValue(), () => null);
     if (pt) await pg.mouse.click(pt.x, pt.y);
     return pt;
   };
-  await clickFeature(wf.page, "webcams-dots", "p.n === 1 && p.active");
+  await clickFeature(wf.page, "webcams-dots", { n: 1, active: true });
   await sleep(500);
   const wcard = await wf.page.textContent("#details").catch(() => "");
   check(/Sample: harbour view/.test(wcard) && /updated/.test(wcard), `webcams fixture: click opens the camera card`);
   await wf.page.keyboard.press("Escape");
   await wf.page.evaluate(() => window.__rhe.map.jumpTo({ center: [-155.28, 19.41], zoom: 6 }));
   await sleep(1500);
-  await clickFeature(wf.page, "streams-icons", "p.video === 'ygQ1iv8iZr8'");
+  await clickFeature(wf.page, "streams-icons", { video: "ygQ1iv8iZr8" });
   await sleep(1000);
   const sframe = await wf.page.$eval("#details iframe", (f) => f.src).catch(() => "");
   check(/^https:\/\/www\.youtube-nocookie\.com\/embed\/ygQ1iv8iZr8\?autoplay=1&mute=1/.test(sframe), `streams: click plays the stream muted from youtube-nocookie (${sframe.slice(0, 70)})`);
@@ -1059,7 +1087,7 @@ async function expand(page, id) {
   check((await wf.page.$("#details iframe")) === null, "streams: closing the card removes the player");
   await wf.page.evaluate(() => window.__rhe.map.jumpTo({ center: [8.742, 41.922], zoom: 7 }));
   await sleep(800);
-  await clickFeature(wf.page, "streams-icons", "p.video === 'u89M4sHi0jA'");
+  await clickFeature(wf.page, "streams-icons", { video: "u89M4sHi0jA" });
   await sleep(500);
   check(
     (await wf.page.$("#details iframe")) === null && /Watch on YouTube/.test(await wf.page.textContent("#details")),
@@ -1074,7 +1102,7 @@ async function expand(page, id) {
   await dr.page.waitForFunction(() => /curated drives/.test(document.querySelector('[data-status="drives"]').textContent), null, { timeout: 10000 }).catch(() => {});
   check(/3 curated drives/.test(await dr.page.textContent('[data-status="drives"]')), `drives fixture: ${await dr.page.textContent('[data-status="drives"]')}`);
   check(dr.requests.filter((u) => /youtube|ytimg/.test(u)).length === 0, "drives fixture: no YouTube request before a click");
-  await clickFeature(dr.page, "drives-icons", "p.id === 'rotterdam-sample'");
+  await clickFeature(dr.page, "drives-icons", { id: "rotterdam-sample" });
   await sleep(800);
   const dframe = await dr.page.$eval("#details iframe", (f) => f.src).catch(() => "");
   check(/^https:\/\/www\.youtube-nocookie\.com\/embed\/aqz-KE-bpKQ\?autoplay=1&mute=1/.test(dframe), `drives fixture: click plays muted from youtube-nocookie (${dframe.slice(0, 70)})`);
@@ -1090,7 +1118,7 @@ async function expand(page, id) {
       .waitForFunction(() => /^[1-9][\d,]* webcams in view/.test(document.querySelector('[data-status="webcams"]').textContent), null, { timeout: 20000 })
       .then(() => true, () => false);
     check(wlOk, `webcams live (relay): ${await wl.page.textContent('[data-status="webcams"]')}`);
-    await clickFeature(wl.page, "webcams-dots", "p.n === 1 && p.active");
+    await clickFeature(wl.page, "webcams-dots", { n: 1, active: true });
     await wl.page.waitForFunction(() => document.querySelector("#details img.media")?.complete, null, { timeout: 15000 }).catch(() => {});
     const img = await wl.page.$eval("#details img.media", (i) => ({ src: i.src, w: i.naturalWidth, shown: i.getBoundingClientRect().width })).catch(() => null);
     check(!!img && /^https:\/\/imgproxy\.windy\.com\//.test(img.src) && img.w > 0, `webcams live: card shows Windy's picture (${img && `${img.w}px wide`})`);
@@ -1121,9 +1149,7 @@ async function expand(page, id) {
     const up = await fetch("http://localhost:8787/health").then((r) => r.ok, () => false);
     check((await rp.page.$eval("#relay-select", (s) => s.value)) === "local", "relay picker: defaults to this computer in a local build");
     check(new RegExp(up ? "relay answering" : "npm run selfhost").test(await rp.page.textContent(".relay .setting")), `relay picker: ${await rp.page.textContent(".relay .setting")}`);
-    await rp.page.selectOption("#relay-select", "custom");
-    await rp.page.fill("#relay-url", "http://localhost:9");
-    await rp.page.press("#relay-url", "Enter");
+    await customRelay(rp.page, "http://localhost:9");
     await rp.page.waitForFunction(() => /not reachable/.test(document.querySelector(".relay .setting").textContent), null, { timeout: 8000 }).catch(() => {});
     check(/not reachable at http:\/\/localhost:9/.test(await rp.page.textContent(".relay .setting")), "relay picker: wrong address explained");
     await rp.page.waitForFunction(() => /relay not reachable/.test(document.querySelector('[data-status="air"]').textContent), null, { timeout: 10000 }).catch(() => {});
@@ -1147,17 +1173,13 @@ async function expand(page, id) {
       const body = answer === 403 ? "<!DOCTYPE html><html><head><title>Attention Required! | Cloudflare</title></head></html>" : "<html><head><title>429 Too Many Requests</title></head></html>";
       return route.fulfill({ status: answer, body, headers: { ...cors, "x-rhe-relay": "feed", "content-type": "text/html" } });
     });
-    await fake.page.selectOption("#relay-select", "custom");
-    await fake.page.fill("#relay-url", "http://relay.test");
-    await fake.page.press("#relay-url", "Enter");
+    await customRelay(fake.page, "http://relay.test");
     await fake.page.waitForFunction(() => /blocks requests/.test(document.querySelector('[data-status="air"]').textContent), null, { timeout: 10000 }).catch(() => {});
     const t403 = await fake.page.textContent('[data-status="air"]');
     check(/blocks requests from this relay's servers \(403\)/.test(t403) && /npm run selfhost/.test(t403) && !/<|DOCTYPE/.test(t403), `blocked relay explained (${t403.slice(0, 90)}…)`);
     answer = 429;
     await fake.page.selectOption("#relay-select", "local"); // relay change clears the pause
-    await fake.page.selectOption("#relay-select", "custom");
-    await fake.page.fill("#relay-url", "http://relay.test");
-    await fake.page.press("#relay-url", "Enter");
+    await customRelay(fake.page, "http://relay.test");
     await fake.page.waitForFunction(() => /rate-limiting this relay/.test(document.querySelector('[data-status="air"]').textContent), null, { timeout: 10000 }).catch(() => {});
     const t429 = await fake.page.textContent('[data-status="air"]');
     check(/rate-limiting this relay \(429\)/.test(t429) && /npm run selfhost/.test(t429), `rate-limited relay explained (${t429.slice(0, 90)}…)`);
@@ -1178,9 +1200,7 @@ async function expand(page, id) {
       const csv = "latitude,longitude,acq_date,acq_time,confidence,frp,satellite\n51.95,4.10,2026-12-23,1200,high,5,VIIRS\n";
       return route.fulfill({ status: 200, body: csv, headers: { ...cors, "content-type": "text/csv", "x-rhe-relay": "cache", "x-rhe-data-age": "old data" } });
     });
-    await protectedPage.page.selectOption("#relay-select", "custom");
-    await protectedPage.page.fill("#relay-url", "http://relay.test");
-    await protectedPage.page.press("#relay-url", "Enter");
+    await customRelay(protectedPage.page, "http://relay.test");
     for (const id of ["airq", "fires"]) {
       const toggle = `input[data-layer="${id}"]`;
       if (await protectedPage.page.isChecked(toggle)) await protectedPage.page.click(toggle);
