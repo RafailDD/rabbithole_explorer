@@ -26,6 +26,8 @@ graphics, with no accounts, no tracking and no ads.
 | Tides | [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/) | Tide stations; click one for the current water level and today's high/low tides. |
 | Air quality | [OpenAQ](https://openaq.org/) | Monitoring stations in view, dots coloured by latest PM2.5; click for all pollutants. Via the relay (OpenAQ needs a key, kept server-side as `OPENAQ_KEY`). |
 | Crime (UK) | [data.police.uk](https://data.police.uk/) | Latest month, aggregated to ~1 km areas; areas with fewer than 5 reported crimes are never shown. UK only, zoom to ≤ 2°. |
+| Radiation | [Safecast](https://safecast.org/) | Devices with their newest count rate, coloured by CPM; click for details. Via the relay (Safecast's CORS doesn't cover this site). |
+| Geocaches | [OpenCaching.de](https://www.opencaching.de/) (OKAPI) | Caches near the map center, coloured by difficulty; click for type, D/T, size, owner, founds. Via the relay (OKAPI needs a consumer key, kept server-side as `GEOCACHING_KEY`). |
 | Old maps | Manifest-driven (Rumsey / LOC / Old Maps Online) | Georeferenced historical map scans draped over the live map, per-map toggle + opacity. |
 | History timeline | [cshapes](https://www.cshapes.org/) + [PALEOMAP PaleoAtlas](https://www.earthbyte.org/) | A slider from today to 540 Ma: state borders 1946→today, continent maps further back, overlaid on the current basemap (which you can switch off). |
 | Satellites | [CelesTrak](https://celestrak.org) | Stations, GPS, weather and bright satellites, computed in your browser once a second. Click for the orbit track. |
@@ -97,7 +99,7 @@ Keys (free, optional; each one only enables its own layer):
 | Windy Webcams | Webcams | <https://api.windy.com> (Webcams API, free plan) |
 | MapTiler | Sharp satellite map | <https://cloud.maptiler.com/account/keys/>, pasted in the panel |
 
-Aircraft, earthquakes, weather radar, aurora, volcanoes, tides, satellites, LoRa, live video and day/night need no key. Wildfires, ships, webcams, ocean buoys and air quality go through the relay (air quality only once the relay has an `OPENAQ_KEY` secret). `npm run setup`
+Aircraft, earthquakes, weather radar, aurora, volcanoes, tides, satellites, LoRa, live video and day/night need no key. Wildfires, ships, webcams, ocean buoys, air quality, radiation and geocaches go through the relay (air quality and geocaches only once the relay has an `OPENAQ_KEY` / `GEOCACHING_KEY` secret). `npm run setup`
 writes the relay keys to `worker/.dev.vars`, which never leaves your computer and is ignored
 by git.
 
