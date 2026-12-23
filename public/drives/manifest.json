@@ -533,6 +533,16 @@
    "channel": "ANOLIPA"
   },
   {
+   "id": "dagestan",
+   "city": "Dagestan",
+   "country": "Russia",
+   "lat": 42.97638,
+   "lng": 47.50236,
+   "youtubeId": "U1KaL54NnYo",
+   "title": "Car Trip Across Dagestan Part 1 | Mountain Roads | \u041d\u0430 \u043c\u0430\u0448\u0438\u043d\u0435 \u043f\u043e \u0414\u0430\u0433\u0435\u0441\u0442\u0430\u043d\u0443 | GoPro 7 POV Car Travel",
+   "channel": "Why Sit Home? / POV and 360\u00b0 Walks & Hikes"
+  },
+  {
    "id": "dakar",
    "city": "Dakar",
    "country": "Senegal",
@@ -753,6 +763,16 @@
    "channel": "Andrei Luca"
   },
   {
+   "id": "hawaii",
+   "city": "Hawaii",
+   "country": "USA",
+   "lat": 21.30694,
+   "lng": -157.85833,
+   "youtubeId": "UpVBdgXGi7Q",
+   "title": "Waikiki Driving | Hotels Location Guide | Driving Around Waikiki \ud83c\udf34 Hawaii 4K Driving",
+   "channel": "Hawaii John"
+  },
+  {
    "id": "herceg-novi",
    "city": "Herceg Novi",
    "country": "Montenegro",
@@ -840,6 +860,16 @@
    "lng": 28.6825162,
    "youtubeId": "czLnPvFcB08",
    "title": "Drive through European Istanbul-Part 2: Be\u015fikta\u015f to Rumeli Feneri",
+   "channel": "Gezeyenti"
+  },
+  {
+   "id": "izmir",
+   "city": "Izmir",
+   "country": "Turkey",
+   "lat": 38.4178287,
+   "lng": 26.914903,
+   "youtubeId": "DiWh2CmZRL4",
+   "title": "Izmir Driving Tour in 4k! 2019 Turkey Travel Guide",
    "channel": "Gezeyenti"
   },
   {
@@ -1051,6 +1081,16 @@
    "youtubeId": "-GrQl8D-fYk",
    "title": "Makati City Night Driving Tour | Rockwell Center | 4K | Philippines",
    "channel": "Tour From Home TV"
+  },
+  {
+   "id": "maldives",
+   "city": "Maldives",
+   "country": "Maldives",
+   "lat": 46.35356,
+   "lng": 10.91246,
+   "youtubeId": "VhiuRCgTwh8",
+   "title": "The Maldives: Speed Boat & Views From the Air | Mal\u00e9 | Long Road Home | Sunsets",
+   "channel": "Why Sit Home? / POV and 360\u00b0 Walks & Hikes"
   },
   {
    "id": "manila",
@@ -1363,6 +1403,16 @@
    "channel": "Anuj N"
   },
   {
+   "id": "qatar",
+   "city": "Qatar",
+   "country": "Qatar",
+   "lat": 25.28545,
+   "lng": 51.53096,
+   "youtubeId": "w1DX9wNtZrE",
+   "title": "Qatar 4K HDR - Sunset Drive - Driving Downtown",
+   "channel": "J Utah"
+  },
+  {
    "id": "querxe9taro",
    "city": "Querxe9taro",
    "country": "Mexico",
@@ -1523,6 +1573,16 @@
    "channel": "SinevaNet"
   },
   {
+   "id": "sri-lanka",
+   "city": "Sri Lanka",
+   "country": "Sri Lanka",
+   "lat": 6.93548,
+   "lng": 79.84868,
+   "youtubeId": "wc7yNiyUYLk",
+   "title": "On a tuktuk along the roads of Sri Lanka | \u041d\u0430 \u0442\u0443\u043a-\u0442\u0443\u043a\u0435 \u043f\u043e \u0434\u043e\u0440\u043e\u0433\u0430\u043c \u0428\u0440\u0438-\u041b\u0430\u043d\u043a\u0438",
+   "channel": "Why Sit Home? / POV and 360\u00b0 Walks & Hikes"
+  },
+  {
    "id": "st-petersburg",
    "city": "St. Petersburg",
    "country": "Russia",
@@ -1611,6 +1671,16 @@
    "youtubeId": "itE6jzH0caY",
    "title": "Weekend Driving in Tel Aviv Israel 2020 \u05e0\u05d4\u05d9\u05d2\u05d4 \u05d1\u05e1\u05d5\u05e3 \u05d4\u05e9\u05d1\u05d5\u05e2 \u05d1\u05ea\u05dc \u05d0\u05d1\u05d9\u05d1",
    "channel": "Discovering Israel"
+  },
+  {
+   "id": "thessaloniki",
+   "city": "Thessaloniki",
+   "country": "Greece",
+   "lat": 40.64361,
+   "lng": 22.93086,
+   "youtubeId": "sZkXNHyO018",
+   "title": "Thessalonikh Crossing",
+   "channel": "\u03a3\u039f\u03a5\u03a1\u03a9\u03a4\u0397 TV"
   },
   {
    "id": "tokyo",

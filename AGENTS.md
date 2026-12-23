@@ -256,6 +256,7 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 32 | Drives manifest bulk-expanded 54 → 146 cities (all Drive & Listen cities with a matching ≥50k-population entry in the cities db, each oEmbed-verified; `npm run drives` 146/146) | **Done**, merged in PR #37 |
 | 33 | Docs hygiene: step table no longer says "PR open" for merged work — every row now names its merged PR (#7–#37) | **Done in sandbox** (docs only), PR open |
 | 34 | Drives manifest alias pass: +23 more cities (Washington DC, São Paulo, Frankfurt, Bangalore→Bengaluru, etc. matched via name aliases), 169 total, `npm run drives` 169/169 | **Done in sandbox**, PR open |
+| 35 | Drives manifest final alias pass: +7 more (Honolulu, Doha, Malé, Colombo, Makhachkala, İzmir, Thessaloníki), **176 cities total**, `npm run drives` 176/176 — the rest of Drive & Listen's list is countries/regions, not cities | **Done in sandbox**, PR open |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 
