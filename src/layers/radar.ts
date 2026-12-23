@@ -2,6 +2,7 @@ import type { Map as MlMap, RasterTileSource, SourceSpecification } from "maplib
 import { DataLayer, EMPTY, fetchJson, type FeatureCollection } from "./base";
 import { FEED_MODE } from "../config";
 import { loadString, saveString } from "../storage";
+import { parseWeatherMaps } from "../../shared/providers";
 
 // RainViewer Weather Maps API: free for personal/educational use, attribution with a link
 // required (credit line below). One JSON lists the recent radar frames; each frame is a 256 px
@@ -16,11 +17,6 @@ const PLAY_KEY = "rhe.radar.play";
 interface Frame {
   time: number; // unix seconds
   path: string; // e.g. "/v2/radar/8087eae6eda0"
-}
-
-interface WeatherMaps {
-  host: string;
-  radar: { past: Frame[]; nowcast?: Frame[] };
 }
 
 export class RadarLayer extends DataLayer {
@@ -109,9 +105,9 @@ export class RadarLayer extends DataLayer {
       return EMPTY;
     }
     this.sampled = false;
-    const data = await fetchJson<WeatherMaps>(API, signal);
-    this.host = data.host;
-    this.frames = [...data.radar.past, ...(data.radar.nowcast ?? [])];
+    const parsed = parseWeatherMaps(await fetchJson<unknown>(API, signal));
+    this.host = parsed.host;
+    this.frames = parsed.frames;
     // First load shows the newest frame; later polls keep the current position (playback).
     if (!this.loaded || this.frameIndex >= this.frames.length) this.frameIndex = Math.max(0, this.frames.length - 1);
     this.loaded = true;

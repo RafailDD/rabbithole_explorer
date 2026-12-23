@@ -12,6 +12,17 @@
 // that every request is routed to. Nothing is stored on disk; ships are kept in memory for
 // 30 minutes at most (no history), and no viewer data is logged.
 
+import {
+  clampBox,
+  geocacheSearchUrl,
+  openAQLatest,
+  openAQLocations,
+  parseGeocaches,
+  parseSafecast,
+  parseWindyCams,
+  safecastMeasurementsUrl,
+} from "../../shared/providers";
+
 export interface Env {
   SHIPS: DurableObjectNamespace;
   AISSTREAM_KEY: string;
@@ -176,18 +187,6 @@ function tileBounds(z: number, x: number, y: number): { n: number; s: number; e:
   return { w: (x / n2) * 360 - 180, e: ((x + 1) / n2) * 360 - 180, n: lat(y), s: lat(y + 1) };
 }
 
-interface WindyCam {
-  webcamId: number;
-  title: string;
-  status: string;
-  lastUpdatedOn?: string;
-  clusterSize?: number;
-  location?: { city?: string; region?: string; country?: string; latitude: number; longitude: number };
-  images?: { current?: { thumbnail?: string; preview?: string }; sizes?: { preview?: { width: number; height: number } } };
-  player?: { day?: string };
-  urls?: { detail?: string; provider?: string };
-}
-
 async function webcamTile(z: number, x: number, y: number, env: Env, origin: string): Promise<Response> {
   const headers = { "content-type": "application/json", "access-control-allow-origin": origin, vary: "origin", "cache-control": "max-age=300" };
   if (z < 1 || z > 16 || x >= 2 ** z || y >= 2 ** z) return new Response('{"error":"bad tile"}', { status: 400, headers });
@@ -212,22 +211,8 @@ async function webcamTile(z: number, x: number, y: number, env: Env, origin: str
     const msg = res.status === 429 ? "Windy rate limit reached: try again in a minute" : `Windy answered HTTP ${res.status}`;
     return new Response(JSON.stringify({ error: msg }), { status: 502, headers });
   }
-  const cams = (await res.json()) as WindyCam[];
-  // Compact rows: [id, lon, lat, clusterSize, title, place, active, updated, preview, w, h, player, detail, provider]
-  const rows = cams
-    .filter((c) => c.location)
-    .map((c) => {
-      const l = c.location!;
-      const size = c.images?.sizes?.preview;
-      return [
-        c.webcamId, l.longitude, l.latitude, c.clusterSize ?? 1, c.title,
-        [l.city, l.region, l.country].filter(Boolean).join(", "),
-        c.status === "active" ? 1 : 0, c.lastUpdatedOn ?? "",
-        c.images?.current?.preview ?? "", size?.width ?? 0, size?.height ?? 0,
-        c.player?.day ?? "", c.urls?.detail ?? "", c.urls?.provider ?? "",
-      ];
-    });
-  const body = JSON.stringify({ cams: rows });
+  const cams = parseWindyCams(await res.json());
+  const body = JSON.stringify({ cams });
   if (tileCache.size > 5000) tileCache.clear(); // bounded memory
   tileCache.set(key, { at: Date.now(), body });
   return new Response(body, { headers });
@@ -302,7 +287,6 @@ async function buoyObs(env: Env, origin: string): Promise<Response> {
 // Locations in the bbox (limit 50), then the latest values per location (limit 20, parallel).
 
 const OPENAQ = "https://api.openaq.org/v3";
-const AIR_PARAMS = ["pm25", "pm10", "o3", "no2", "so2", "co"]; // OpenAQ parameter names
 const AIR_CACHE_S = 1800;
 const airqCache = new Map<string, { at: number; body: string }>();
 
@@ -311,39 +295,32 @@ async function airObs(bbox: string, env: Env, origin: string): Promise<Response>
   if (!env.OPENAQ_KEY?.trim()) {
     return new Response(JSON.stringify({ error: "relay has no OpenAQ key (wrangler secret put OPENAQ_KEY)" }), { status: 503, headers: { ...headers, "x-rhe-relay": "error" } });
   }
-  const key = bbox;
-  const hit = airqCache.get(key);
+  let box: string;
+  try {
+    box = clampBox(bbox);
+  } catch {
+    return new Response(JSON.stringify({ error: "invalid bounding box" }), { status: 400, headers: { ...headers, "x-rhe-relay": "error" } });
+  }
+  const hit = airqCache.get(box);
   if (hit && Date.now() - hit.at < AIR_CACHE_S * 1000) {
     return new Response(hit.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   }
   const api = { "x-api-key": env.OPENAQ_KEY.trim(), accept: "application/json", "user-agent": USER_AGENT };
   try {
-    const locRes = await upstream(`${OPENAQ}/locations?bbox=${bbox}&limit=50`, env, { headers: api, signal: AbortSignal.timeout(20000) });
+    const locRes = await upstream(`${OPENAQ}/locations?bbox=${box}&limit=50`, env, { headers: api, signal: AbortSignal.timeout(20000) });
     if (!locRes.ok) return new Response(JSON.stringify({ error: `OpenAQ locations HTTP ${locRes.status}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
-    const locs = (await locRes.json()) as { results?: { id: number; name?: string; locality?: string; country?: { code?: string }; coordinates?: { latitude: number; longitude: number } }[] };
-    const picked = (locs.results ?? []).filter((l) => l.coordinates && Number.isFinite(l.coordinates.latitude)).slice(0, 20);
-    const latest = await Promise.all(picked.map(async (l) => {
+    const locations = openAQLocations(await locRes.json()).slice(0, 20);
+    const features = (await Promise.all(locations.map(async (location) => {
       try {
-        const r = await upstream(`${OPENAQ}/locations/${l.id}/latest?limit=100`, env, { headers: api, signal: AbortSignal.timeout(15000) });
-        if (!r.ok) return null;
-        const j = (await r.json()) as { results?: { parameter?: { name?: string }; value?: number; date?: { utc?: string }; units?: string }[] };
-        const vals: Record<string, { v: number; t: string; u: string }> = {};
-        for (const m of j.results ?? []) {
-          const p = m.parameter?.name;
-          if (p && AIR_PARAMS.includes(p) && typeof m.value === "number") vals[p] = { v: m.value, t: m.date?.utc ?? "", u: m.units ?? "" };
-        }
-        return { l, vals };
-      } catch { return null; }
-    }));
-    const features = latest.filter((x): x is { l: NonNullable<typeof x>["l"]; vals: Record<string, { v: number; t: string; u: string }> } => x !== null)
-      .map(({ l, vals }) => ({
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [l.coordinates!.longitude, l.coordinates!.latitude] },
-        properties: { name: l.name ?? "", locality: l.locality ?? "", country: l.country?.code ?? "", ...vals },
-      }));
+        const res = await upstream(`${OPENAQ}/locations/${location.id}/latest?limit=100`, env, { headers: api, signal: AbortSignal.timeout(15000) });
+        return res.ok ? openAQLatest(await res.json(), location, Date.now()) : null;
+      } catch {
+        return null;
+      }
+    }))).filter((feature) => feature !== null);
     const body = JSON.stringify({ type: "FeatureCollection", features });
     if (airqCache.size > 200) airqCache.clear(); // bounded memory
-    airqCache.set(key, { at: Date.now(), body });
+    airqCache.set(box, { at: Date.now(), body });
     return new Response(body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   } catch (err) {
     return new Response(JSON.stringify({ error: `upstream error: ${err instanceof Error ? err.message : String(err)}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
@@ -356,7 +333,6 @@ async function airObs(bbox: string, env: Env, origin: string): Promise<Response>
 // origin may not read it: relay it. No key needed (public API). The view bbox becomes a
 // center+radius query on /measurements.json; per device we keep only the newest measurement.
 
-const SAFECAST = "https://api.safecast.org";
 const SAFECAST_CACHE_S = 1800;
 const safecastCache = new Map<string, { at: number; body: string }>();
 
@@ -367,26 +343,10 @@ async function safecastObs(bbox: string, env: Env, origin: string): Promise<Resp
     return new Response(hit.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   }
   try {
-    const [w, s, e, n] = bbox.split(",").map(Number);
-    const lat = (s + n) / 2, lon = (w + e) / 2;
-    const dLatKm = (n - s) * 111.2, dLonKm = (e - w) * 111.2 * Math.cos((lat * Math.PI) / 180);
-    const radiusKm = Math.max(10, Math.hypot(dLatKm, dLonKm) / 2 * 1.2);
     const api = { accept: "application/json", "user-agent": USER_AGENT };
-    const res = await upstream(`${SAFECAST}/measurements.json?ll=${lat.toFixed(4)},${lon.toFixed(4)}&distance=${radiusKm.toFixed(0)}&limit=300`, env, { headers: api, signal: AbortSignal.timeout(20000) });
+    const res = await upstream(safecastMeasurementsUrl(bbox), env, { headers: api, signal: AbortSignal.timeout(20000) });
     if (!res.ok) return new Response(JSON.stringify({ error: `Safecast HTTP ${res.status}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
-    const rows = (await res.json()) as { id: number; value?: number; unit?: string; captured_at?: string; latitude?: number; longitude?: number; device_id?: number }[];
-    const latest = new Map<number, typeof rows[number]>();
-    for (const m of rows) {
-      if (!m.device_id || !Number.isFinite(m.latitude) || !Number.isFinite(m.longitude) || typeof m.value !== "number") continue;
-      const prev = latest.get(m.device_id);
-      if (!prev || String(m.captured_at ?? "") > String(prev.captured_at ?? "")) latest.set(m.device_id, m);
-    }
-    const features = [...latest.values()].slice(0, 100).map((m) => ({
-      type: "Feature",
-      geometry: { type: "Point", coordinates: [m.longitude!, m.latitude!] },
-      properties: { device: m.device_id, cpm: m.value, unit: m.unit ?? "cpm", captured_at: m.captured_at ?? "" },
-    }));
-    const body = JSON.stringify({ type: "FeatureCollection", features });
+    const body = JSON.stringify(parseSafecast(await res.json(), bbox));
     if (safecastCache.size > 200) safecastCache.clear(); // bounded memory
     safecastCache.set(bbox, { at: Date.now(), body });
     return new Response(body, { headers: { ...headers, "x-rhe-relay": "feed" } });
@@ -752,7 +712,6 @@ export class ShipsRelay {
 // Level 1 auth (a consumer key), which must not ship in the page: relay with the key as a secret.
 // `/geocache/near/<lat>,<lon>,<radiusKm>` -> up to 50 caches around the point.
 
-const OC_DE = "https://www.opencaching.de/okapi/services/caches/search/all";
 const GEO_CACHE_S = 1800;
 const geoCache = new Map<string, { at: number; body: string }>();
 
@@ -767,18 +726,9 @@ async function geocacheNear(lat: number, lon: number, radiusKm: number, env: Env
     return new Response(hit.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   }
   try {
-    const q = `lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&radius=${radiusKm}&limit=50&consumer_key=${encodeURIComponent(env.GEOCACHING_KEY.trim())}`;
-    const res = await upstream(`${OC_DE}?${q}`, env, { headers: { accept: "application/json", "user-agent": USER_AGENT }, signal: AbortSignal.timeout(20000) });
+    const res = await upstream(geocacheSearchUrl(lat, lon, radiusKm, env.GEOCACHING_KEY.trim()), env, { headers: { accept: "application/json", "user-agent": USER_AGENT }, signal: AbortSignal.timeout(20000) });
     if (!res.ok) return new Response(JSON.stringify({ error: `OpenCaching HTTP ${res.status}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
-    const j = (await res.json()) as { results?: { cache_id?: string; name?: string; lon?: number; lat?: number; type?: string; status?: string; difficulty?: number; terrain?: number; size?: string; owner?: { name?: string }; founds?: number }[] };
-    const features = (j.results ?? [])
-      .filter((c) => c.cache_id && Number.isFinite(c.lon) && Number.isFinite(c.lat) && c.status === "Available")
-      .map((c) => ({
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [c.lon!, c.lat!] },
-        properties: { id: c.cache_id, name: c.name ?? "", type: c.type ?? "", difficulty: c.difficulty ?? null, terrain: c.terrain ?? null, size: c.size ?? "", owner: c.owner?.name ?? "", founds: c.founds ?? 0 },
-      }));
-    const body = JSON.stringify({ type: "FeatureCollection", features });
+    const body = JSON.stringify(parseGeocaches(await res.json()));
     if (geoCache.size > 200) geoCache.clear(); // bounded memory
     geoCache.set(key, { at: Date.now(), body });
     return new Response(body, { headers: { ...headers, "x-rhe-relay": "feed" } });

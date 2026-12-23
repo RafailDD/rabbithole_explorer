@@ -2,6 +2,7 @@ import { Popup, type Map as MlMap, type MapLayerMouseEvent } from "maplibre-gl";
 import { DataLayer, fetchJson, HttpError, type FeatureCollection } from "./base";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
+import { aggregateCrime as aggregateCrimeRecords, allCrimeMonthsMissing, crimeHttpError, crimeStreetUrl } from "../../shared/providers";
 
 // UK crime (step 15), built to the ethics constraints: data.police.uk street-level records are
 // aggregated in-page into ~1.3 km grid cells, and cells with fewer than MIN_CELLS incidents are
@@ -17,14 +18,6 @@ const UK_BBOX: [number, number, number, number] = [-8.5, 49.5, 2.0, 61.0]; // w,
 interface CrimeRec {
   category: string;
   location?: { latitude?: string; longitude?: string };
-}
-
-interface CrimeCell {
-  cell: string;
-  lat: number;
-  lon: number;
-  total: number;
-  cats: Record<string, number>;
 }
 
 export class CrimeLayer extends DataLayer {
@@ -72,44 +65,27 @@ export class CrimeLayer extends DataLayer {
     const months = await this.months(signal);
     if (!months.length) throw new Error("no months available");
     let recs: CrimeRec[] = [];
+    let notFound = 0;
     for (const m of months) {
-      const res = await fetch(`${API}/crimes-street/all-crimes?poly=${poly}&date=${m}`, { signal });
-      if (res.status === 404) continue; // month not published for this area yet
-      if (!res.ok) throw new HttpError(res.status, `police.uk answered HTTP ${res.status}`, "feed");
-      recs = (await res.json()) as CrimeRec[];
-      if (recs.length) {
-        this.month = m;
-        break;
+      const res = await fetch(crimeStreetUrl(API, poly, m), { signal });
+      if (res.status === 404) {
+        notFound++;
+        continue;
       }
-      this.month = m; // remember the newest tried even if empty
+      const httpError = crimeHttpError(res.status);
+      if (httpError) throw new HttpError(res.status, httpError, "feed");
+      recs = (await res.json()) as CrimeRec[];
+      this.month = m;
+      if (recs.length) break;
     }
+    if (allCrimeMonthsMissing(notFound, months.length)) throw new Error("police.uk returned 404 for every recent month; the feed may have changed");
     return this.aggregate(recs);
   }
 
   /** Aggregate street records into grid cells; drop cells below MIN_CELL. */
   private aggregate(recs: CrimeRec[]): FeatureCollection {
-    const cells = new Map<string, CrimeCell>();
-    for (const r of recs) {
-      const lat = Number(r.location?.latitude), lon = Number(r.location?.longitude);
-      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-      const key = `${Math.floor(lat / CELL_DEG)},${Math.floor(lon / CELL_DEG)}`;
-      let c = cells.get(key);
-      if (!c) {
-        c = { cell: key, lat: (Math.floor(lat / CELL_DEG) + 0.5) * CELL_DEG, lon: (Math.floor(lon / CELL_DEG) + 0.5) * CELL_DEG, total: 0, cats: {} };
-        cells.set(key, c);
-      }
-      c.total++;
-      c.cats[r.category] = (c.cats[r.category] ?? 0) + 1;
-    }
-    const features: GeoJSON.Feature[] = [...cells.values()]
-      .filter((c) => c.total >= MIN_CELL)
-      .map((c) => ({
-        type: "Feature" as const,
-        geometry: { type: "Point", coordinates: [c.lon, c.lat] },
-        properties: { id: c.cell, total: c.total, cats: c.cats, sel: c.cell === this.selected },
-      }));
-    this.last = { type: "FeatureCollection", features };
-    if (this.selected && !features.some((f) => f.properties?.id === this.selected)) closeDetails(this);
+    this.last = aggregateCrimeRecords(recs, CELL_DEG, MIN_CELL, this.selected);
+    if (this.selected && !this.last.features.some((f) => f.properties?.id === this.selected)) closeDetails(this);
     return this.last;
   }
 

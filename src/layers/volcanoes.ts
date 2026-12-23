@@ -3,6 +3,7 @@ import { DataLayer, fetchJson, type FeatureCollection } from "./base";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { loadString, saveString } from "../storage";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
+import { parseVolcanoAlerts, parseVolcanoes } from "../../shared/providers";
 
 // Volcanoes of the World (Holocene): Smithsonian GVP list, read from its ArcGIS Online mirror
 // (services4.arcgis.com, CORS *, f=geojson, ~0.6 MB, 1434 volcanoes) — volcano.si.edu itself is
@@ -45,14 +46,14 @@ export class VolcanoesLayer extends DataLayer {
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
     let fc: FeatureCollection;
     if (FEED_MODE === "fixtures") {
-      fc = await fetchJson<FeatureCollection>(fixtureUrl("volcanoes-sample.json"), signal);
+      fc = parseVolcanoes(await fetchJson<unknown>(fixtureUrl("volcanoes-sample.json"), signal));
     } else {
       fc = await this.gvp(signal);
     }
     // Current alert levels, matched by volcano number.
     let caps: CapEntry[] = [];
     try {
-      caps = await fetchJson<CapEntry[]>(FEED_MODE === "fixtures" ? fixtureUrl("volcano-alerts-sample.json") : CAP_URL, signal);
+      caps = parseVolcanoAlerts(await fetchJson<unknown>(FEED_MODE === "fixtures" ? fixtureUrl("volcano-alerts-sample.json") : CAP_URL, signal)) as CapEntry[];
     } catch { /* alerts are optional; the list alone still works */ }
     const byVnum = new Map(caps.map((c) => [String(c.vnum), c]));
     for (const f of fc.features) {
@@ -77,7 +78,7 @@ export class VolcanoesLayer extends DataLayer {
         if (Date.now() - c.at < CACHE_MS) return c.fc;
       } catch { /* corrupted cache: refetch */ }
     }
-    const fc = await fetchJson<FeatureCollection>(GVP_URL, signal);
+    const fc = parseVolcanoes(await fetchJson<unknown>(GVP_URL, signal));
     saveString(CACHE_KEY, JSON.stringify({ at: Date.now(), fc }));
     return fc;
   }

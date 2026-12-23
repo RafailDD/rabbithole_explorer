@@ -26,8 +26,8 @@ graphics, with no accounts, no tracking and no ads.
 | Tides | [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/) | Tide stations; click one for the current water level and today's high/low tides. |
 | Air quality | [OpenAQ](https://openaq.org/) | Monitoring stations in view, dots coloured by latest PM2.5; click for all pollutants. Via the relay (OpenAQ needs a key, kept server-side as `OPENAQ_KEY`). |
 | Crime (UK) | [data.police.uk](https://data.police.uk/) | Latest month, aggregated to ~1 km areas; areas with fewer than 5 reported crimes are never shown. UK only, zoom to ≤ 2°. |
-| Radiation | [Safecast](https://safecast.org/) | Devices with their newest count rate, coloured by CPM; click for details. Via the relay (Safecast's CORS doesn't cover this site). |
-| Geocaches | [OpenCaching.de](https://www.opencaching.de/) (OKAPI) | Caches near the map center, coloured by difficulty; click for type, D/T, size, owner, founds. Via the relay (OKAPI needs a consumer key, kept server-side as `GEOCACHING_KEY`). |
+| Radiation | [Safecast](https://safecast.org/) | Newest measurements in view, coloured only when the unit is CPM; every card shows the measurement date and age. Via the relay (Safecast's CORS doesn't cover this site). |
+| Geocaches | [OpenCaching.de](https://www.opencaching.de/) (OKAPI) | Caches near the map center, coloured by difficulty; click for type, D/T, size, founds and the provider's cache link. Owner names are never requested or shown. Via the relay (OKAPI needs a consumer key, kept server-side as `GEOCACHING_KEY`). |
 | Old maps | Manifest-driven (Rumsey / LOC / Old Maps Online) | Georeferenced historical map scans draped over the live map, per-map toggle + opacity. |
 | History timeline | [cshapes](https://www.cshapes.org/) + [PALEOMAP PaleoAtlas](https://www.earthbyte.org/) | A slider from today to 540 Ma: state borders 1946→today, continent maps further back, overlaid on the current basemap (which you can switch off). |
 | Satellites | [CelesTrak](https://celestrak.org) | Stations, GPS, weather and bright satellites, computed in your browser once a second. Click for the orbit track. |
@@ -126,6 +126,12 @@ panel and paste the workers.dev address. The same aircraft limitation as option 
 Provider limits still apply to your own keys: AISStream allows one connection per key, and
 Windy's free plan allows 300 requests per minute, which is plenty for one person.
 
+## Development status
+
+| Step | Status |
+| --- | --- |
+| 36 — real provider contracts | **Live tested** for open provider captures and zoomed-in Safecast in the browser; **offline tested** for keyed/blocked routes. Contract tests and 182 offline browser checks pass. |
+
 ## Development
 
 ```bash
@@ -133,6 +139,7 @@ npm run dev        # the app only (http://localhost:5173), using whichever relay
 npm run build      # type-check + static build into dist/
 npm run gateways   # refresh the LoRa snapshot (public/data/lora-gateways.json)
 npm run streams    # check that the hand-picked live streams are still live
+npm test           # geo unit tests + raw provider contract tests
 ```
 
 `.github/workflows/site.yml` type-checks and builds every push, and once the repository is public
@@ -140,8 +147,11 @@ publishes the site to GitHub Pages daily with a fresh LoRa snapshot (repository 
 `RELAY_URL` = the hosted relay). `?feeds=fixtures` runs the app on saved sample data (offline,
 repeatable).
 `tools/smoke-test.cjs` is a headless browser test (Playwright); `tools/fake-decoder.mjs` is a
-stand-in ADS-B receiver for the antenna overlay. TypeScript + Vite + MapLibre GL JS, no UI
-framework. `AGENTS.md` holds the detailed design notes (and is the briefing for coding agents).
+stand-in ADS-B receiver for the antenna overlay. `tests/contracts/raw/` holds raw provider answers;
+`tests/contracts/sources.json` records each source URL, capture date and whether it was captured
+live or copied in documentation format. The same parsers run in the app, relay and `npm test`.
+TypeScript + Vite + MapLibre GL JS, no UI framework. `AGENTS.md` holds the detailed design notes
+(and is the briefing for coding agents).
 
 ## Credits and licences
 

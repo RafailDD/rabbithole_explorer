@@ -476,9 +476,9 @@ async function expand(page, id) {
     return [Math.round(p.x), Math.round(p.y)];
   });
   await rad.page.mouse.click(radPt[0], radPt[1]);
-  await rad.page.waitForFunction(() => /Count rate/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 }).catch(() => {});
+  await rad.page.waitForFunction(() => /Measured \(UTC\)/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 }).catch(() => {});
   const radCard = await rad.page.textContent("#details");
-  check(/Count rate/.test(radCard) && /Safecast/.test(radCard), `radiation fixture: click card shows count rate (${(radCard || "").slice(0, 80)}…)`);
+  check(/Value/.test(radCard) && /Measured \(UTC\)/.test(radCard) && /Safecast/.test(radCard) && !/background/i.test(radCard), `radiation fixture: click card shows value and measurement date without a background label (${(radCard || "").slice(0, 80)}…)`);
   check(rad.errors.length === 0, `radiation fixture: no console errors (${rad.errors.join(" | ")})`);
   await rad.ctx.close();
   const radl = await openPage(browser, "&feeds=live&layers=radiation", "#9/51.95/4.1");

@@ -1,0 +1,12 @@
+{
+  "meta": { "name": "openaq-api", "website": "/", "page": 1, "limit": 100, "found": 7 },
+  "results": [
+    { "datetime": { "utc": "2026-12-23T12:00:00Z", "local": "2026-12-23T13:00:00+01:00" }, "value": 8.4, "coordinates": { "latitude": 51.924, "longitude": 4.093 }, "sensorsId": 3920, "locationsId": 9001 },
+    { "datetime": { "utc": "2026-12-23T12:00:00Z", "local": "2026-12-23T13:00:00+01:00" }, "value": 12.1, "coordinates": { "latitude": 51.924, "longitude": 4.093 }, "sensorsId": 3919, "locationsId": 9001 },
+    { "datetime": { "utc": "2026-12-23T12:00:00Z", "local": "2026-12-23T13:00:00+01:00" }, "value": 61.7, "coordinates": { "latitude": 51.924, "longitude": 4.093 }, "sensorsId": 3917, "locationsId": 9001 },
+    { "datetime": { "utc": "2026-12-23T12:00:00Z", "local": "2026-12-23T13:00:00+01:00" }, "value": 23.3, "coordinates": { "latitude": 51.924, "longitude": 4.093 }, "sensorsId": 3916, "locationsId": 9001 },
+    { "datetime": { "utc": "2026-12-23T12:00:00Z", "local": "2026-12-23T13:00:00+01:00" }, "value": 1.2, "coordinates": { "latitude": 51.924, "longitude": 4.093 }, "sensorsId": 3918, "locationsId": 9001 },
+    { "datetime": { "utc": "2026-12-23T12:00:00Z", "local": "2026-12-23T13:00:00+01:00" }, "value": 0.2, "coordinates": { "latitude": 51.924, "longitude": 4.093 }, "sensorsId": 25227, "locationsId": 9001 },
+    { "datetime": { "utc": "2026-12-21T12:00:00Z", "local": "2026-12-21T13:00:00+01:00" }, "value": 99, "coordinates": { "latitude": 51.924, "longitude": 4.093 }, "sensorsId": 3920, "locationsId": 9001 }
+  ]
+}

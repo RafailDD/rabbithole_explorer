@@ -3,6 +3,7 @@ import { DataLayer, fetchJson, type FeatureCollection } from "./base";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { loadString, saveString } from "../storage";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
+import { parseAurora } from "../../shared/providers";
 
 // NOAA SWPC OVATION Prime aurora nowcast: one public JSON (~0.9 MB, 1° global grid of
 // [lon, lat, probability 0–100]) for both hemispheres, US government work (public domain).
@@ -12,12 +13,6 @@ import { buildCard, closeDetails, showDetails } from "../ui/details";
 const API = "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json";
 const MIN_KEY = "rhe.aurora.min";
 const MINS: [string, string][] = [["5", "≥ 5%"], ["10", "≥ 10%"], ["25", "≥ 25%"], ["50", "≥ 50%"]];
-
-interface Ovation {
-  "Observation Time": string;
-  "Forecast Time": string;
-  coordinates: [number, number, number][]; // [lon, lat, probability]
-}
 
 export class AuroraLayer extends DataLayer {
   readonly id = "aurora";
@@ -60,19 +55,11 @@ export class AuroraLayer extends DataLayer {
   }
 
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
-    const data = await fetchJson<Ovation>(FEED_MODE === "fixtures" ? fixtureUrl("ovation-sample.json") : API, signal);
-    this.forecastTime = data["Forecast Time"];
-    this.observationTime = data["Observation Time"];
-    const features: GeoJSON.Feature[] = [];
-    data.coordinates.forEach(([lon0, lat, prob], i) => {
-      if (prob < this.min) return;
-      const lon = lon0 > 180 ? lon0 - 360 : lon0; // OVATION longitudes run 0…360
-      features.push({
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [lon, lat] },
-        properties: { id: String(i), prob: Math.round(prob), sel: String(i) === this.selected },
-      });
-    });
+    const data = await fetchJson<unknown>(FEED_MODE === "fixtures" ? fixtureUrl("ovation-sample.json") : API, signal);
+    const parsed = parseAurora(data, this.min, this.selected);
+    this.forecastTime = parsed.forecastTime;
+    this.observationTime = parsed.observationTime;
+    const features: GeoJSON.Feature[] = parsed.features;
     this.last = { type: "FeatureCollection", features };
     if (this.selected && !features.some((f) => f.properties?.id === this.selected)) closeDetails(this);
     return this.last;

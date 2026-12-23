@@ -4,6 +4,7 @@ import { loadString, saveString } from "../storage";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
 import { DataLayer, EMPTY, fetchJson, type FeatureCollection } from "./base";
 import SatWorker from "./sat.worker?worker";
+import { parseOmm } from "../../shared/providers";
 
 // Satellites from CelesTrak orbital elements (OMM JSON, readable by the browser: CORS OK),
 // propagated with SGP4 (satellite.js) in a Web Worker once a second.
@@ -135,12 +136,11 @@ export class SatellitesLayer extends DataLayer {
 
   /** Element sets for one group: fixture, fresh cache, or a new download (max 1 per 2 h). */
   private async groupData(group: string, signal: AbortSignal): Promise<{ data: Omm[]; t: number }> {
-    if (FEED_MODE === "fixtures") return { data: await fetchJson<Omm[]>(fixtureUrl(`sats-${group}.json`), signal), t: Date.now() };
+    if (FEED_MODE === "fixtures") return { data: parseOmm(await fetchJson<unknown>(fixtureUrl(`sats-${group}.json`), signal)) as Omm[], t: Date.now() };
     const cached = readCache(group);
     if (cached && Date.now() - cached.t < CACHE_MS) return cached;
     try {
-      const data = await fetchJson<Omm[]>(`${CELESTRAK}?GROUP=${encodeURIComponent(group)}&FORMAT=json`, signal);
-      if (!Array.isArray(data)) throw new Error("unexpected answer");
+      const data = parseOmm(await fetchJson<unknown>(`${CELESTRAK}?GROUP=${encodeURIComponent(group)}&FORMAT=json`, signal)) as Omm[];
       saveString(`rhe.sats.cache.${group}`, JSON.stringify({ t: Date.now(), data }));
       return { data, t: Date.now() };
     } catch (err) {

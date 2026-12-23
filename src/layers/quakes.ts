@@ -3,6 +3,7 @@ import { FEED_MODE, fixtureUrl } from "../config";
 import { loadString, saveString } from "../storage";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
 import { DataLayer, fetchJson, type FeatureCollection } from "./base";
+import { parseEmscGeoJson, parseUsgsGeoJson, parseUsgsText } from "../../shared/providers";
 
 // Two USGS services, both readable directly by the browser (CORS OK):
 // - summary feeds: ready-made GeoJSON files (fast, CDN-cached, with felt reports and alerts)
@@ -198,97 +199,17 @@ export class QuakesLayer extends DataLayer {
 
   /** Summary feed (GeoJSON) → our properties. */
   private fromGeoJson(data: FeatureCollection, now: number): GeoJSON.Feature[] {
-    return data.features
-      .filter((f) => f.geometry?.type === "Point" && typeof f.properties?.mag === "number")
-      .map((f) => {
-        const p = f.properties ?? {};
-        const id = String(f.id ?? p.code ?? "");
-        return {
-          type: "Feature" as const,
-          geometry: f.geometry,
-          properties: {
-            id,
-            mag: p.mag,
-            place: p.place ?? "",
-            time: p.time,
-            ageH: (now - Number(p.time)) / HOUR,
-            depth: (f.geometry as GeoJSON.Point).coordinates[2] ?? null,
-            magType: p.magType ?? "",
-            status: p.status ?? "",
-            tsunami: p.tsunami ?? 0,
-            felt: p.felt ?? null,
-            alert: p.alert ?? null,
-            kind: p.type ?? "earthquake",
-            url: p.url ?? "",
-            src: "usgs",
-            sel: id === this.selected,
-          },
-        };
-      });
+    return parseUsgsGeoJson(data, now, this.selected);
   }
 
   /** EMSC-CSEM GeoJSON → our properties (unid is the event id; flynn_region the place). */
   private fromEmsc(data: FeatureCollection, now: number): GeoJSON.Feature[] {
-    return data.features
-      .filter((f) => f.geometry?.type === "Point" && typeof f.properties?.mag === "number")
-      .map((f) => {
-        const p = f.properties ?? {};
-        const id = String(p.unid ?? f.id ?? "");
-        const time = Date.parse(String(p.time));
-        return {
-          type: "Feature" as const,
-          geometry: f.geometry,
-          properties: {
-            id,
-            mag: p.mag,
-            place: p.flynn_region ?? "",
-            time,
-            ageH: (now - time) / HOUR,
-            depth: Number(p.depth) || null,
-            magType: p.magtype ?? "",
-            status: "",
-            tsunami: 0,
-            felt: null,
-            alert: null,
-            kind: "earthquake",
-            url: `https://www.emsc-csem.org/Earthquake/earthquake.php?id=${encodeURIComponent(id)}`,
-            src: "emsc",
-            sel: id === this.selected,
-          },
-        };
-      });
+    return parseEmscGeoJson(data, now, this.selected);
   }
 
   /** FDSN text format: EventID|Time|Latitude|Longitude|Depth/km|…|MagType|Magnitude|MagAuthor|EventLocationName */
   private fromText(text: string, now: number): GeoJSON.Feature[] {
-    const out: GeoJSON.Feature[] = [];
-    for (const line of text.split("\n")) {
-      if (!line || line.startsWith("#")) continue;
-      const c = line.split("|");
-      const lat = Number(c[2]);
-      const lon = Number(c[3]);
-      const mag = Number(c[10]);
-      if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(mag)) continue;
-      const time = Date.parse(`${c[1]}Z`);
-      out.push({
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [lon, lat] },
-        properties: {
-          id: c[0],
-          mag,
-          place: c[12] ?? "",
-          time,
-          ageH: (now - time) / HOUR,
-          depth: c[4] === "" ? null : Number(c[4]),
-          magType: c[9] ?? "",
-          url: `https://earthquake.usgs.gov/earthquakes/eventpage/${encodeURIComponent(c[0])}`,
-          kind: "earthquake",
-          src: "usgs",
-          sel: c[0] === this.selected,
-        },
-      });
-    }
-    return out;
+    return parseUsgsText(text, now, this.selected);
   }
 
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {

@@ -3,6 +3,7 @@ import { DataLayer, fetchJson, HttpError, type FeatureCollection } from "./base"
 import { FEED_MODE, fixtureUrl } from "../config";
 import { relayUrl } from "../relay";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
+import { clampBox } from "../../shared/providers";
 
 // Radiation (step 28): Safecast devices with their newest measurement, via the relay
 // `/safecast/obs/<w,s,e,n>` (api.safecast.org sends no usable CORS header for our origin;
@@ -10,8 +11,9 @@ import { buildCard, closeDetails, showDetails } from "../ui/details";
 // device for details.
 
 interface RadDevice {
-  device: number;
-  cpm: number;
+  device: number | null;
+  measurement: number | null;
+  value: number;
   unit: string;
   captured_at: string;
 }
@@ -30,13 +32,9 @@ export class RadiationLayer extends DataLayer {
     return ["safecast"];
   }
 
-  /** Current view as a bbox "w,s,e,n", padded to at least 1° × 1° (same as air quality). */
   private viewBox(): string {
     const b = this.map.getBounds();
-    const w = b.getWest(), s = b.getSouth(), e = b.getEast(), n = b.getNorth();
-    const cw = Math.max(1, e - w), ch = Math.max(1, n - s);
-    const padW = (cw - (e - w)) / 2, padS = (ch - (n - s)) / 2;
-    return [w - padW, s - padS, e + padW, n + padS].map((v) => v.toFixed(3)).join(",");
+    return clampBox([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((v) => v.toFixed(3)).join(","));
   }
 
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
@@ -56,15 +54,21 @@ export class RadiationLayer extends DataLayer {
       }
       fc = await res.json() as FeatureCollection;
     }
+    const bounds = this.map.getBounds();
     const features: GeoJSON.Feature[] = (fc.features ?? [])
-      .filter((f) => f.geometry?.type === "Point")
+      .filter((f) => {
+        if (f.geometry?.type !== "Point") return false;
+        const [lon, lat] = f.geometry.coordinates;
+        return lon >= bounds.getWest() && lon <= bounds.getEast() && lat >= bounds.getSouth() && lat <= bounds.getNorth();
+      })
       .map((f, i) => {
         const p = (f.properties ?? {}) as RadDevice & { id?: string };
-        const id = String(i);
+        const id = String(p.id ?? i);
+        const cpmv = (p.unit ?? "").toLowerCase() === "cpm" && typeof p.value === "number" ? p.value : null;
         return {
           type: "Feature" as const,
           geometry: f.geometry,
-          properties: { ...p, id, cpmv: typeof p.cpm === "number" ? p.cpm : null, sel: id === this.selected },
+          properties: { ...p, id, cpmv, sel: id === this.selected },
         };
       });
     this.last = { type: "FeatureCollection", features };
@@ -114,10 +118,13 @@ export class RadiationLayer extends DataLayer {
       const p = (f.properties ?? {}) as RadDevice & { id: string };
       this.selected = p.id;
       this.redrawSelection();
+      const measured = Date.parse(p.captured_at);
+      const age = Number.isFinite(measured) ? ` · ${Math.max(0, Math.floor((Date.now() - measured) / 86400000))} days old` : "";
       const rows: [string, string | HTMLElement][] = [
-        ["Device", `#${p.device}`],
-        ["Count rate", `${p.cpm} ${p.unit}${p.unit === "cpm" ? " (≈ background)" : ""}`],
-        ["Measured", p.captured_at ? `${p.captured_at.slice(0, 10)} ${p.captured_at.slice(11, 16)} UTC` : "—"],
+        ["Device", p.device == null ? "not reported" : `#${p.device}`],
+        ["Measurement", p.measurement == null ? "—" : `#${p.measurement}`],
+        ["Value", `${p.value} ${p.unit}`],
+        ["Measured (UTC)", p.captured_at ? `${p.captured_at.replace("T", " ").slice(0, 16)} UTC${age}` : "—"],
       ];
       const a = document.createElement("a");
       a.href = "https://safecast.org/";
@@ -133,11 +140,12 @@ export class RadiationLayer extends DataLayer {
     });
     map.on("mousemove", layerId, (e: MapLayerMouseEvent) => {
       map.getCanvas().style.cursor = "pointer";
-      const p = e.features?.[0]?.properties as (RadDevice & { cpmv?: number }) | undefined;
+      const p = e.features?.[0]?.properties as RadDevice | undefined;
       if (!p) return;
       this.tip ??= new Popup({ closeButton: false, closeOnClick: false, className: "hover-tip", offset: 10 });
-      const cpm = Number.isFinite(p.cpmv) ? ` · ${p.cpmv} ${p.unit}` : "";
-      this.tip.setLngLat(e.lngLat).setText(`device #${p.device}${cpm}`).addTo(map);
+      const value = Number.isFinite(p.value) ? ` · ${p.value} ${p.unit}` : "";
+      const label = p.device == null ? `measurement #${p.measurement ?? "?"}` : `device #${p.device}`;
+      this.tip.setLngLat(e.lngLat).setText(`${label}${value} · ${p.captured_at.slice(0, 10)}`).addTo(map);
     });
     map.on("mouseleave", layerId, () => {
       map.getCanvas().style.cursor = "";

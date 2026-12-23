@@ -4,6 +4,7 @@ import { FEED_MODE, fixtureUrl } from "../config";
 import { relayUrl } from "../relay";
 import { loadString, saveString } from "../storage";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
+import { parseFirmsCsv } from "../../shared/providers";
 
 // Active wildfire hotspots from NASA FIRMS (LANCE), near real time (NRT, within ~1 h of the
 // satellite overpass). FIRMS sends no CORS header and needs a free MAP_KEY, so the request
@@ -18,15 +19,6 @@ const SOURCES: [string, string][] = [
   ["VIIRS_SNPP_NRT", "VIIRS S-NPP"],
   ["MODIS_NRT", "MODIS"],
 ];
-
-interface FireRow {
-  lat: number;
-  lon: number;
-  frp: number;
-  confidence: string;
-  acq: string; // "YYYY-MM-DD HH:MM"
-  satellite: string;
-}
 
 export class FiresLayer extends DataLayer {
   readonly id = "fires";
@@ -76,9 +68,9 @@ export class FiresLayer extends DataLayer {
   }
 
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
-    let rows: FireRow[];
+    let rows: ReturnType<typeof parseFirmsCsv>;
     if (FEED_MODE === "fixtures") {
-      rows = parseCsv(await (await fetch(fixtureUrl("fires-sample.csv"), { signal })).text());
+      rows = parseFirmsCsv(await (await fetch(fixtureUrl("fires-sample.csv"), { signal })).text());
     } else {
       const relay = relayUrl();
       const res = await fetch(`${relay}/fires/area/csv/${this.source}/${this.viewBox()}/1`, { signal });
@@ -91,7 +83,7 @@ export class FiresLayer extends DataLayer {
         }
         throw new HttpError(res.status, msg, res.headers.get("x-rhe-relay") === "error" ? "relay" : "feed");
       }
-      rows = parseCsv(await res.text());
+      rows = parseFirmsCsv(await res.text());
     }
     const features: GeoJSON.Feature[] = rows.map((r, i) => ({
       type: "Feature",
@@ -173,30 +165,4 @@ export class FiresLayer extends DataLayer {
       this.tip?.remove();
     });
   }
-}
-
-/** Parse the FIRMS area CSV (header: latitude,longitude,…,acq_date,acq_time,satellite,confidence,…,frp). */
-function parseCsv(text: string): FireRow[] {
-  const lines = text.trim().split(/\r?\n/);
-  if (lines.length < 2) return [];
-  const head = lines[0].split(",").map((h) => h.trim());
-  const col = (name: string) => head.indexOf(name);
-  const iLat = col("latitude"), iLon = col("longitude"), iFrp = col("frp"), iConf = col("confidence");
-  const iDate = col("acq_date"), iTime = col("acq_time"), iSat = col("satellite");
-  const out: FireRow[] = [];
-  for (let i = 1; i < lines.length; i++) {
-    const c = lines[i].split(",");
-    const lat = Number(c[iLat]), lon = Number(c[iLon]);
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-    const t = c[iTime]?.padStart(4, "0") ?? "";
-    out.push({
-      lat,
-      lon,
-      frp: Number(c[iFrp]) || 0,
-      confidence: (c[iConf] ?? "").toLowerCase() || "nominal",
-      acq: `${c[iDate] ?? ""} ${t.slice(0, 2)}:${t.slice(2)} UTC`.trim(),
-      satellite: c[iSat] ?? "",
-    });
-  }
-  return out;
 }

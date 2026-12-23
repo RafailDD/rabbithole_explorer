@@ -3,6 +3,7 @@ import { DataLayer, fetchJson, HttpError, type FeatureCollection } from "./base"
 import { FEED_MODE, fixtureUrl } from "../config";
 import { relayUrl } from "../relay";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
+import { clampBox } from "../../shared/providers";
 
 // Air quality (step 13): OpenAQ monitoring stations in the current view, via the relay
 // `/airq/obs/<w,s,e,n>` (OpenAQ has no CORS and needs an X-API-Key, which stays on the relay as the
@@ -41,7 +42,7 @@ export class AirQualityLayer extends DataLayer {
     const w = b.getWest(), s = b.getSouth(), e = b.getEast(), n = b.getNorth();
     const cw = Math.max(1, e - w), ch = Math.max(1, n - s);
     const padW = (cw - (e - w)) / 2, padS = (ch - (n - s)) / 2;
-    return [w - padW, s - padS, e + padW, n + padS].map((v) => v.toFixed(3)).join(",");
+    return clampBox([w - padW, s - padS, e + padW, n + padS].map((v) => v.toFixed(3)).join(","));
   }
 
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
@@ -65,7 +66,7 @@ export class AirQualityLayer extends DataLayer {
       .filter((f) => f.geometry?.type === "Point")
       .map((f, i) => {
         const p = (f.properties ?? {}) as AirStation & { id?: string };
-        const id = String(i);
+        const id = String(p.id ?? i);
         return {
           type: "Feature" as const,
           geometry: f.geometry,

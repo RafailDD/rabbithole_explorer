@@ -5,49 +5,7 @@ import { loadString, saveString } from "../storage";
 import { DataLayer, EMPTY, fetchJson, HttpError, type FeatureCollection } from "./base";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
 import { distanceKm, lookupRoute, type RouteGuess } from "./routes";
-
-/** One aircraft as the ADSBx-v2-style APIs return it (only the fields we use). */
-interface AdsbRecord {
-  hex: string;
-  flight?: string;
-  t?: string;
-  lat?: number;
-  lon?: number;
-  alt_baro?: number | "ground";
-  alt_geom?: number;
-  gs?: number;
-  track?: number;
-  true_heading?: number;
-  mag_heading?: number;
-  seen_pos?: number;
-}
-
-/**
- * adsb.lol trace file (readsb format). Each point: [seconds after `timestamp`, lat, lon,
- * altitude ft or "ground", ground speed, track, flags, ...]. Flags bit 1 = stale,
- * bit 2 = start of a new flight leg.
- */
-interface TraceFile {
-  timestamp: number;
-  trace: [number, number, number, number | "ground" | null, number | null, number | null, number, ...unknown[]][];
-}
-
-/** Path of the selected aircraft's current flight, from its trace. */
-interface FlightPath {
-  hex: string;
-  state: "loading" | "ok" | "none";
-  coords: [number, number][];
-  /** Time (ms) of the last trace point; our own polled positions continue the line after it. */
-  endT: number;
-  /** Take-off time if the trace shows it, else when the trace of this leg starts. */
-  departed?: number;
-  since?: number;
-}
-
-interface AdsbResponse {
-  ac?: AdsbRecord[];
-  aircraft?: AdsbRecord[];
-}
+import { parseAircraftResponse, parseTrace, type AdsbRecord, type FlightPath } from "../../shared/providers";
 
 /** What we keep in memory per aircraft. Never written to storage. */
 interface Track {
@@ -251,8 +209,8 @@ export class AircraftLayer extends DataLayer {
   private async get(path: string, signal: AbortSignal): Promise<AdsbRecord[]> {
     const url = FEED_MODE === "fixtures" ? fixtureUrl("aircraft-adsblol.json") : `${relayUrl()}/air/${path}`;
     try {
-      const data = await fetchJson<AdsbResponse>(url, signal);
-      return data.ac ?? data.aircraft ?? [];
+      const data = await fetchJson<unknown>(url, signal);
+      return parseAircraftResponse(data);
     } catch (err) {
       if (FEED_MODE === "fixtures" || signal.aborted) throw err;
       // Network failure: nothing answered at the relay address.
@@ -438,7 +396,7 @@ export class AircraftLayer extends DataLayer {
     this.pathCtrl = ctrl;
     this.path = { hex, state: "loading", coords: [], endT: 0 };
     const url = `${relayUrl()}/air/adsbloltrace/${hex.slice(-2)}/trace_full_${hex}.json`;
-    fetchJson<TraceFile>(url, ctrl.signal)
+    fetchJson<unknown>(url, ctrl.signal)
       .then((file) => parseTrace(hex, file), () => (ctrl.signal.aborted ? undefined : ({ hex, state: "none", coords: [], endT: 0 } as FlightPath)))
       .then((path) => {
         if (!path || this.selected !== hex) return;
@@ -590,41 +548,4 @@ export class AircraftLayer extends DataLayer {
     );
     return buildCard(String(p.flight || "no callsign"), rows);
   }
-}
-
-/**
- * Keep the current flight of a trace. A trace holds the whole day, often several flights.
- * The current flight starts at the last of: a leg marker (flag bit 2), a take-off (ground →
- * airborne), or a gap of more than 20 min (the aircraft sat on the ground out of receiver
- * coverage).
- */
-function parseTrace(hex: string, file: TraceFile): FlightPath {
-  const pts = (file.trace ?? []).filter((q) => typeof q[1] === "number" && typeof q[2] === "number");
-  if (pts.length === 0) return { hex, state: "none", coords: [], endT: 0 };
-  const time = (q: (typeof pts)[number]) => (file.timestamp + q[0]) * 1000;
-  let start = 0;
-  let tookOff = false;
-  for (let i = pts.length - 1; i > 0; i--) {
-    if (pts[i - 1][3] === "ground" && pts[i][3] !== "ground") {
-      start = i;
-      tookOff = true;
-      break;
-    }
-    if (pts[i][6] & 2 || pts[i][0] - pts[i - 1][0] > 20 * 60) {
-      start = i;
-      break;
-    }
-  }
-  const leg = pts.slice(start);
-  const first = leg[0];
-  // Seen low right at the start of the flight: close enough to call it the take-off time.
-  const lowStart = typeof first[3] === "number" && first[3] < 8000;
-  return {
-    hex,
-    state: "ok",
-    coords: leg.map((q) => [q[2], q[1]]),
-    endT: time(leg[leg.length - 1]),
-    departed: tookOff || lowStart ? time(first) : undefined,
-    since: time(first),
-  };
 }
