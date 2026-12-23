@@ -102,6 +102,8 @@ export default {
     if (url.pathname === "/visit" || url.pathname === "/visitors") {
       // Visitor counter: page loads per country (from Cloudflare's CF-IPCountry header).
       // No IPs, cookies or IDs are stored — only per-country load counts.
+      const method = url.pathname === "/visit" ? "POST" : "GET";
+      if (req.method !== method) return new Response("method not allowed", { status: 405, headers: { allow: method } });
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
       const res = await env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch(req);
       const headers = new Headers(res.headers);
