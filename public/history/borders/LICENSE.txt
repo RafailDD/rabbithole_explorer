@@ -1,0 +1,12 @@
+CShapes 2.0 historical boundary data
+
+Attribution: Schvitz, Rüegger, Girardin, Cederman, Weidmann and Gleditsch (2022),
+"Mapping The International System, 1886-2017: The CShapes 2.0 Dataset",
+Journal of Conflict Resolution 66(1): 144-61.
+Source: https://icr.ethz.ch/data/cshapes/
+Licence: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+(CC BY-NC-SA 4.0), https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Changes: decoded from the CRAN R package TopoJSON, grouped by change year,
+converted to GeoJSON and simplified. The adapted data remains under CC BY-NC-SA 4.0.
+The project's MIT licence covers source code only, not this data.

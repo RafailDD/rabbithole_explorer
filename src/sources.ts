@@ -169,10 +169,10 @@ export const SOURCES: DataSource[] = [
   },
   {
     id: "cshapes",
-    name: "cshapes 2.0 — historical state boundaries (1946→today)",
-    url: "https://www.cshapes.org/",
-    credit: "Historical borders: cshapes (Gleditsch & Ward)",
-    terms: "Pre-generated per-change-year GeoJSON bundled in the app (public/history/borders), decoded from the cshapes 2.0 topojson via the CRAN R package mirror; data CC BY 4.0, attribution shown. Coordinates simplified to ~10 km — world-scale overlay only.",
+    name: "CShapes 2.0 — historical state boundaries (1946→today)",
+    url: "https://icr.ethz.ch/data/cshapes/",
+    credit: "Historical borders: CShapes 2.0 (Schvitz et al., 2022)",
+    terms: "Bundled, simplified per-change-year GeoJSON from CShapes 2.0. Data CC BY-NC-SA 4.0: attribution, non-commercial use and share-alike required; https://creativecommons.org/licenses/by-nc-sa/4.0/. Coordinates simplified to ~10 km — world-scale overlay only.",
   },
   {
     id: "paleomap",

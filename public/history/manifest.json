@@ -90,6 +90,6 @@
  "firstBorderYear": 1946,
  "credits": {
   "paleo": "PALEOMAP PaleoAtlas for GPlates (Scotese), CC BY 4.0, via Zenodo 10596610",
-  "borders": "cshapes 2.0 (Gleditsch & Ward state system), via the CRAN R package, data CC BY 4.0"
+  "borders": "CShapes 2.0 (Schvitz et al., 2022), https://icr.ethz.ch/data/cshapes/, data CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; simplified and reformatted, shared under the same licence"
  }
 }

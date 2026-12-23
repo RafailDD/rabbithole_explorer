@@ -1,6 +1,12 @@
 {
- "credits": "Driving videos: curated public YouTube 4K drives (embedding allowed, verified via oEmbed; see tools/check-drives.mjs). Video credits: each entry names its channel; watch on YouTube for full credit.",
+ "credits": "Driving video list seeded from Drive & Listen's public city list (https://driveandlisten.app/); public YouTube drives selected and checked for embedding via tools/check-drives.mjs. Video credits: each entry names its channel; watch on YouTube for full credit.",
  "checked": "2026-12-23",
+ "sources": {
+  "cityList": "Drive & Listen public city list, https://driveandlisten.app/",
+  "originalCoordinates": "dr5hn/countries-states-cities-database, https://github.com/dr5hn/countries-states-cities-database",
+  "correctedCoordinates": "Nominatim / © OpenStreetMap contributors (ODbL), https://nominatim.openstreetmap.org/, checked 2026-12-23",
+  "countryBoundingBoxes": "Natural Earth 1:50m Admin 0 Countries (public domain); see tools/country-bounding-boxes.json"
+ },
  "drives": [
   {
    "id": "abu-dhabi",
@@ -49,7 +55,7 @@
    "lat": 31.626917,
    "lng": 74.87704,
    "youtubeId": "DHQv0oyCBmU",
-   "title": "Amritsar | Punjab \ud83c\uddee\ud83c\uddf3 | 4K Driving Tour",
+   "title": "Amritsar | Punjab 🇮🇳 | 4K Driving Tour",
    "channel": "Dilawar Bedi"
   },
   {
@@ -89,8 +95,8 @@
    "lat": 39.9034367,
    "lng": 32.4331003,
    "youtubeId": "xk8oDZydGp4",
-   "title": "Yolday\u0131z Ankara",
-   "channel": "Yolday\u0131z Ankara"
+   "title": "Yoldayız Ankara",
+   "channel": "Yoldayız Ankara"
   },
   {
    "id": "antalya",
@@ -176,8 +182,8 @@
    "id": "bacolod",
    "city": "Bacolod",
    "country": "Philippines",
-   "lat": 8.1834,
-   "lng": 124.0248,
+   "lat": 10.669312,
+   "lng": 122.9464802,
    "youtubeId": "10cn0Bq_5p8",
    "title": "Bacolod City, Lacson Street to Downtown Area Driving Tour in 4K. Negros Occidental, Philippines.",
    "channel": "WanderWalk Tour"
@@ -239,8 +245,8 @@
    "lat": 39.9075,
    "lng": 116.39723,
    "youtubeId": "QkbJLsWyfsI",
-   "title": "Beijing 4K - Drive on Chang'an Avenue / POV - Beijing - China \u4e2d\u56fd\u5317\u4eac\u957f\u5b89\u8857\u884c\u8f66\u89c6\u9891/\u957f\u5b89\u8857\u524d\u9762\u5c55\u671b",
-   "channel": "Cam\u770b\u4e16\u754c"
+   "title": "Beijing 4K - Drive on Chang'an Avenue / POV - Beijing - China 中国北京长安街行车视频/长安街前面展望",
+   "channel": "Cam看世界"
   },
   {
    "id": "belfast",
@@ -263,13 +269,13 @@
    "channel": "ETC Dicas"
   },
   {
-   "id": "belxe9m",
-   "city": "Belxe9m",
+   "id": "belem",
+   "city": "Belém",
    "country": "Brazil",
-   "lat": -19.92083,
-   "lng": -43.93778,
+   "lat": -1.45056,
+   "lng": -48.4682453,
    "youtubeId": "RfqTtYd0PbE",
-   "title": "\ud83c\udde7\ud83c\uddf7 Driving Tour Belem - Brazil - 1080HD",
+   "title": "🇧🇷 Driving Tour Belem - Brazil - 1080HD",
    "channel": "Dash Cam Downtown"
   },
   {
@@ -279,7 +285,7 @@
    "lat": 52.52437,
    "lng": 13.41053,
    "youtubeId": "r4I_4aP2Xd0",
-   "title": "Driving in Berlin, Germany. \u0410\u0432\u0442\u043e \u043f\u0440\u043e\u0433\u0443\u043b\u043a\u0430 \u043f\u043e \u0411\u0435\u0440\u043b\u0438\u043d\u0443.",
+   "title": "Driving in Berlin, Germany. Авто прогулка по Берлину.",
    "channel": "OWS Berlin"
   },
   {
@@ -299,7 +305,7 @@
    "lat": 23.25469,
    "lng": 77.40289,
    "youtubeId": "Hag_ZMdT4ZI",
-   "title": "4K Drive on Bhopal\u2019s Express Highway | Clean City | Nomad Ambience",
+   "title": "4K Drive on Bhopal’s Express Highway | Clean City | Nomad Ambience",
    "channel": "Nomad Ambience"
   },
   {
@@ -339,8 +345,8 @@
    "lat": -15.77972,
    "lng": -47.92972,
    "youtubeId": "BIORpfuXjGQ",
-   "title": "BRAS\u00cdLIA 4K - DRIVING TOUR - EIXO MONUMENTAL - Set/2023",
-   "channel": "Bras\u00edlia DF"
+   "title": "BRASÍLIA 4K - DRIVING TOUR - EIXO MONUMENTAL - Set/2023",
+   "channel": "Brasília DF"
   },
   {
    "id": "brisbane",
@@ -389,15 +395,15 @@
    "lat": 47.49835,
    "lng": 19.04045,
    "youtubeId": "Sl-xj5Q1PYw",
-   "title": "Downtown Budapest Summer Drive Margaret Bridge, Vizafog\u00f3",
+   "title": "Downtown Budapest Summer Drive Margaret Bridge, Vizafogó",
    "channel": "erka001"
   },
   {
    "id": "buenos-aires",
    "city": "Buenos Aires",
    "country": "Argentina",
-   "lat": 9.11667,
-   "lng": -83.25,
+   "lat": -34.6095579,
+   "lng": -58.3887904,
    "youtubeId": "-TPJot7-HTs",
    "title": "Buenos Aires 4K - Driving Downtown - Morning Drive",
    "channel": "J Utah"
@@ -460,7 +466,7 @@
    "lng": 76.7884,
    "youtubeId": "1NC8dXxuZ4g",
    "title": "Chandigarh the planned city in 4k | Drive In chandigarh Vlog 4K | City Beautiful Chandigarh in 4K",
-   "channel": "Britindians \ud83e\uddff   British indian couple"
+   "channel": "Britindians 🧿   British indian couple"
   },
   {
    "id": "charleston",
@@ -529,18 +535,19 @@
    "lat": -25.42778,
    "lng": -49.27306,
    "youtubeId": "xegZIesrRsQ",
-   "title": "CURITIBA \ud83d\ude99 \ud83c\udde7\ud83c\uddf7 Dirigindo Brasil [Driving Brazil] 4K",
+   "title": "CURITIBA 🚙 🇧🇷 Dirigindo Brasil [Driving Brazil] 4K",
    "channel": "ANOLIPA"
   },
   {
    "id": "dagestan",
    "city": "Dagestan",
    "country": "Russia",
+   "label": "Dagestan (region), Russia",
    "lat": 42.97638,
    "lng": 47.50236,
    "youtubeId": "U1KaL54NnYo",
-   "title": "Car Trip Across Dagestan Part 1 | Mountain Roads | \u041d\u0430 \u043c\u0430\u0448\u0438\u043d\u0435 \u043f\u043e \u0414\u0430\u0433\u0435\u0441\u0442\u0430\u043d\u0443 | GoPro 7 POV Car Travel",
-   "channel": "Why Sit Home? / POV and 360\u00b0 Walks & Hikes"
+   "title": "Car Trip Across Dagestan Part 1 | Mountain Roads | На машине по Дагестану | GoPro 7 POV Car Travel",
+   "channel": "Why Sit Home? / POV and 360° Walks & Hikes"
   },
   {
    "id": "dakar",
@@ -549,7 +556,7 @@
    "lat": 14.6937,
    "lng": -17.44406,
    "youtubeId": "ajk4_rpTXJQ",
-   "title": "Virtual Driving Tour around Senegal\u30104K\u3011",
+   "title": "Virtual Driving Tour around Senegal【4K】",
    "channel": "Idris iris"
   },
   {
@@ -649,7 +656,7 @@
    "lat": 31.41554,
    "lng": 73.08969,
    "youtubeId": "86pCWUlzRlI",
-   "title": "\ud83c\uddf5\ud83c\uddf0 Faisalabad Pakistan | 4K Driving Tour |  Traffic in Faisalabad, Driving IN PAKISTAN, 4K60FPS",
+   "title": "🇵🇰 Faisalabad Pakistan | 4K Driving Tour |  Traffic in Faisalabad, Driving IN PAKISTAN, 4K60FPS",
    "channel": "Trail of Beauty"
   },
   {
@@ -659,8 +666,8 @@
    "lat": -3.71722,
    "lng": -38.54306,
    "youtubeId": "0byXEnlkP6A",
-   "title": "Fortaleza, Cear\u00e1 - Brazil | 4K Driving Tour | Dirigindo em Fortaleza, Cear\u00e1 - Brasil",
-   "channel": "Carr\u00e3o de Dois"
+   "title": "Fortaleza, Ceará - Brazil | 4K Driving Tour | Dirigindo em Fortaleza, Ceará - Brasil",
+   "channel": "Carrão de Dois"
   },
   {
    "id": "frankfurt",
@@ -679,7 +686,7 @@
    "lat": 6.1374279,
    "lng": 124.9927049,
    "youtubeId": "_oAPmJWim0M",
-   "title": "\ud83c\uddf5\ud83c\udded Beautiful Roads, No Traffic City Drive | 2025 Gensan City Road Tour",
+   "title": "🇵🇭 Beautiful Roads, No Traffic City Drive | 2025 Gensan City Road Tour",
    "channel": "Chester La Rosa TV"
   },
   {
@@ -696,8 +703,9 @@
    "id": "goa",
    "city": "Goa",
    "country": "India",
-   "lat": 13.69833333,
-   "lng": 123.48888889,
+   "label": "Goa (region), India",
+   "lat": 15.3004543,
+   "lng": 74.0855134,
    "youtubeId": "az7A4tJffyE",
    "title": "[Full Version] Highways of India 4K Drive | Driving in Goa from Margao to Panaji | ASMR Sounds",
    "channel": "Eye and I "
@@ -719,18 +727,19 @@
    "lat": 20.68333333,
    "lng": -103.33333333,
    "youtubeId": "6t3XkVX7dVk",
-   "title": "Driving in Guadalajara, M\u00e9xico",
+   "title": "Driving in Guadalajara, México",
    "channel": "GoodMomo"
   },
   {
    "id": "guatemala",
    "city": "Guatemala",
    "country": "Guatemala",
+   "label": "Guatemala City, Guatemala",
    "lat": 14.64072,
    "lng": -90.51327,
    "youtubeId": "LZhQLPrwS64",
-   "title": "Conduciendo por la ciudad de Guatemala, 2022, zona 10, bulevar liberaci\u00f3n, tr\u00e9bol, hora pico",
-   "channel": "Daniel Garc\u00eda Barrueto"
+   "title": "Conduciendo por la ciudad de Guatemala, 2022, zona 10, bulevar liberación, trébol, hora pico",
+   "channel": "Daniel García Barrueto"
   },
   {
    "id": "guwahati",
@@ -766,10 +775,11 @@
    "id": "hawaii",
    "city": "Hawaii",
    "country": "USA",
+   "label": "Hawaii (state); pin at Waikiki",
    "lat": 21.30694,
    "lng": -157.85833,
    "youtubeId": "UpVBdgXGi7Q",
-   "title": "Waikiki Driving | Hotels Location Guide | Driving Around Waikiki \ud83c\udf34 Hawaii 4K Driving",
+   "title": "Waikiki Driving | Hotels Location Guide | Driving Around Waikiki 🌴 Hawaii 4K Driving",
    "channel": "Hawaii John"
   },
   {
@@ -780,7 +790,7 @@
    "lng": 18.53722,
    "youtubeId": "Nfz9CEl7Xdk",
    "title": "Taking a ferry from Kamenari to Lepetane | Herceg Novi, Tivat, Montenegro",
-   "channel": "Why Sit Home? / POV and 360\u00b0 Walks & Hikes"
+   "channel": "Why Sit Home? / POV and 360° Walks & Hikes"
   },
   {
    "id": "hollywood",
@@ -816,6 +826,7 @@
    "id": "ibiza",
    "city": "Ibiza",
    "country": "Spain",
+   "label": "Ibiza (island), Spain",
    "lat": 38.90883,
    "lng": 1.43296,
    "youtubeId": "uSr1Tz1I9IE",
@@ -859,7 +870,7 @@
    "lat": 41.0053702,
    "lng": 28.6825162,
    "youtubeId": "czLnPvFcB08",
-   "title": "Drive through European Istanbul-Part 2: Be\u015fikta\u015f to Rumeli Feneri",
+   "title": "Drive through European Istanbul-Part 2: Beşiktaş to Rumeli Feneri",
    "channel": "Gezeyenti"
   },
   {
@@ -886,8 +897,8 @@
    "id": "jaipur",
    "city": "Jaipur",
    "country": "India",
-   "lat": 27.0,
-   "lng": 76.0,
+   "lat": 27,
+   "lng": 76,
    "youtubeId": "nm43FW0UTzk",
    "title": "Driving in Jaipur (Ajmer Road) - Rajasthan, India",
    "channel": "Keep On Driving"
@@ -903,13 +914,13 @@
    "channel": "PM DRIVE"
   },
   {
-   "id": "joxe3o-pessoa",
-   "city": "Joxe3o Pessoa",
+   "id": "joao-pessoa",
+   "city": "João Pessoa",
    "country": "Brazil",
    "lat": -7.115,
    "lng": -34.86306,
    "youtubeId": "gAcoDHhLw8w",
-   "title": "4k - Driving around Jo\u00e3o Pessoa (Para\u00edba, Brazil)",
+   "title": "4k - Driving around João Pessoa (Paraíba, Brazil)",
    "channel": "4k Free HD Videos"
   },
   {
@@ -999,7 +1010,7 @@
    "lat": 46.59307,
    "lng": 7.90938,
    "youtubeId": "J7YRIGFoOvI",
-   "title": "Driving in Switzerland \ud83d\ude99 \ud83c\udde8\ud83c\udded Driving Lauterbrunnen \u2022 POV driving 4K 60fps \u2022 Tourism Travel",
+   "title": "Driving in Switzerland 🚙 🇨🇭 Driving Lauterbrunnen • POV driving 4K 60fps • Tourism Travel",
    "channel": "ANOLIPA"
   },
   {
@@ -1029,7 +1040,7 @@
    "lat": 46.05108,
    "lng": 14.50513,
    "youtubeId": "81QYzqYEsQQ",
-   "title": "Ljubljana Slovenia \ud83c\uddf8\ud83c\uddee 4K Drive",
+   "title": "Ljubljana Slovenia 🇸🇮 4K Drive",
    "channel": "The Driver Real"
   },
   {
@@ -1059,7 +1070,7 @@
    "lat": 45.74846,
    "lng": 4.84671,
    "youtubeId": "CPznPdz9xTo",
-   "title": "DRIVING LYON, FRANCE Part I, AUVERGNE-RH\u00d4NE-ALPES I 4K 60fps",
+   "title": "DRIVING LYON, FRANCE Part I, AUVERGNE-RHÔNE-ALPES I 4K 60fps",
    "channel": "Just Driving 4K"
   },
   {
@@ -1070,7 +1081,7 @@
    "lng": -3.70256,
    "youtubeId": "SqAOQkuY3e0",
    "title": "[Spain Travel] 4K Night driving in Paracuellos de Jarama, Madrid, Spain",
-   "channel": "\uc2a4\ud398\uc778\uc5b4\uac8c\uc778 by \ub300\ub2c8\ud55c"
+   "channel": "스페인어게인 by 대니한"
   },
   {
    "id": "makati",
@@ -1086,11 +1097,12 @@
    "id": "maldives",
    "city": "Maldives",
    "country": "Maldives",
-   "lat": 46.35356,
-   "lng": 10.91246,
+   "label": "Maldives (country); pin at Malé",
+   "lat": 4.1779879,
+   "lng": 73.5107387,
    "youtubeId": "VhiuRCgTwh8",
-   "title": "The Maldives: Speed Boat & Views From the Air | Mal\u00e9 | Long Road Home | Sunsets",
-   "channel": "Why Sit Home? / POV and 360\u00b0 Walks & Hikes"
+   "title": "The Maldives: Speed Boat & Views From the Air | Malé | Long Road Home | Sunsets",
+   "channel": "Why Sit Home? / POV and 360° Walks & Hikes"
   },
   {
    "id": "manila",
@@ -1109,18 +1121,8 @@
    "lat": -37.814,
    "lng": 144.96332,
    "youtubeId": "ef-A87X6sDU",
-   "title": "\u30104K UHD BEAUTIFUL MELBOURNE AUSTRALIA\u3011 Melbourne City CBD Morning Driving",
+   "title": "【4K UHD BEAUTIFUL MELBOURNE AUSTRALIA】 Melbourne City CBD Morning Driving",
    "channel": "lala Australia"
-  },
-  {
-   "id": "metro-manila",
-   "city": "Metro Manila",
-   "country": "Philippines",
-   "lat": 14.5995,
-   "lng": 120.9842,
-   "youtubeId": "lImpN--5c1M",
-   "title": "Driving Metro Manila Marcos Highway C5 NAIA Roxas Blvd SM MOA Bay Pasay EDSA BGC #foryou video #ncap",
-   "channel": "Mike M. Production"
   },
   {
    "id": "mexico-city",
@@ -1209,7 +1211,7 @@
    "lat": 48.13743,
    "lng": 11.57549,
    "youtubeId": "lFSf-49awKw",
-   "title": "Drive through Munich (M\u00fcnchen) & A9 highway",
+   "title": "Drive through Munich (München) & A9 highway",
    "channel": "TheLejinad"
   },
   {
@@ -1269,7 +1271,7 @@
    "lat": 43.70313,
    "lng": 7.26608,
    "youtubeId": "G4fNt-C2ZkA",
-   "title": "Scenic Drive From Nice City to Monaco - \ud83c\uddeb\ud83c\uddf7 France [4K HDR] Driving Tour",
+   "title": "Scenic Drive From Nice City to Monaco - 🇫🇷 France [4K HDR] Driving Tour",
    "channel": "Wanderlust Travel Videos"
   },
   {
@@ -1306,8 +1308,8 @@
    "id": "palm-beach",
    "city": "Palm Beach",
    "country": "USA",
-   "lat": -28.11694,
-   "lng": 153.46584,
+   "lat": 26.7056172,
+   "lng": -80.0361517,
    "youtubeId": "1hi35BP6m_A",
    "title": "Miami to Palm Beach 4K - Morning Drive - Scenic Coastal Route",
    "channel": "J Utah"
@@ -1339,7 +1341,7 @@
    "lat": 33.44838,
    "lng": -112.07404,
    "youtubeId": "c1Aty-0oQ44",
-   "title": "[4K] Phoenix \ud83c\uddfa\ud83c\uddf8, Downtown Arizona USA in Apr 2022 - Drive",
+   "title": "[4K] Phoenix 🇺🇸, Downtown Arizona USA in Apr 2022 - Drive",
    "channel": "GMC Blvd"
   },
   {
@@ -1389,7 +1391,7 @@
    "lat": 19.0412967,
    "lng": -98.2061996,
    "youtubeId": "MoMs7cvazTc",
-   "title": "4K DRIVING TOUR PUEBLA M\u00c9XICO/ CENTRO HISTORICO/ RECORRIDO MANEJANDO 2022",
+   "title": "4K DRIVING TOUR PUEBLA MÉXICO/ CENTRO HISTORICO/ RECORRIDO MANEJANDO 2022",
    "channel": "Street Vlogs"
   },
   {
@@ -1406,6 +1408,7 @@
    "id": "qatar",
    "city": "Qatar",
    "country": "Qatar",
+   "label": "Qatar (country); pin at Doha",
    "lat": 25.28545,
    "lng": 51.53096,
    "youtubeId": "w1DX9wNtZrE",
@@ -1413,13 +1416,13 @@
    "channel": "J Utah"
   },
   {
-   "id": "querxe9taro",
-   "city": "Querxe9taro",
+   "id": "queretaro",
+   "city": "Querétaro",
    "country": "Mexico",
    "lat": 20.72105,
    "lng": -100.44738,
    "youtubeId": "PHDTdQgVbBI",
-   "title": "CDMX \u2192 Quer\u00e9taro | Salida por Autopista Urbana Norte | Driving Mexico Road Trip #1",
+   "title": "CDMX → Querétaro | Salida por Autopista Urbana Norte | Driving Mexico Road Trip #1",
    "channel": "Viny Drives"
   },
   {
@@ -1430,7 +1433,7 @@
    "lng": -34.88111,
    "youtubeId": "DT1m88iM5e0",
    "title": "Recife - Orla/Seashore",
-   "channel": "Emilio Hon\u00f3rio"
+   "channel": "Emilio Honório"
   },
   {
    "id": "rio-de-janeiro",
@@ -1486,8 +1489,8 @@
    "id": "san-fernando-pampanga",
    "city": "San Fernando, Pampanga",
    "country": "Philippines",
-   "lat": 16.61666667,
-   "lng": 120.31666667,
+   "lat": 15.0278338,
+   "lng": 120.6934267,
    "youtubeId": "hYqK_Q-DeVc",
    "title": "SAN FERNANDO CITY The Provincial Capital of Pampanga, Philippines | Road Trip No. 16 | 4K",
    "channel": "The Stroll Guys"
@@ -1509,7 +1512,7 @@
    "lat": 19.4517,
    "lng": -70.69703,
    "youtubeId": "jSUSjcmUaVU",
-   "title": "Driving Santiago Dominican Republic 4K \ud83c\udde9\ud83c\uddf4",
+   "title": "Driving Santiago Dominican Republic 4K 🇩🇴",
    "channel": "NY Best DJ"
   },
   {
@@ -1519,7 +1522,7 @@
    "lat": 18.47186,
    "lng": -69.89232,
    "youtubeId": "J7ONuy3XSd4",
-   "title": "SANTO DOMINGO DRIVE\u30104K\u3011",
+   "title": "SANTO DOMINGO DRIVE【4K】",
    "channel": "4K DRIVING VIDEOS"
   },
   {
@@ -1549,13 +1552,14 @@
    "lat": 37.566,
    "lng": 126.9784,
    "youtubeId": "Qk3vynC0AWI",
-   "title": "SEOUL CITY DRIVING 4K | Mangwon dong street and alleys near Hongdae \u671b\u9060\u6d1e \u671b\u8fdc\u6d1e ph\u01b0\u1eddng Mangwon \u0e40\u0e02\u0e15\u0e21\u0e31\u0e07\u0e27\u0e2d\u0e19",
+   "title": "SEOUL CITY DRIVING 4K | Mangwon dong street and alleys near Hongdae 望遠洞 望远洞 phường Mangwon เขตมังวอน",
    "channel": "HIDDEN LOOK SEOUL"
   },
   {
    "id": "singapore",
    "city": "Singapore",
    "country": "Singapore",
+   "label": "Singapore (country and city-state)",
    "lat": 1.28967,
    "lng": 103.85007,
    "youtubeId": "IpEpTWIDL4Q",
@@ -1576,18 +1580,19 @@
    "id": "sri-lanka",
    "city": "Sri Lanka",
    "country": "Sri Lanka",
+   "label": "Sri Lanka (country); pin at Colombo",
    "lat": 6.93548,
    "lng": 79.84868,
    "youtubeId": "wc7yNiyUYLk",
-   "title": "On a tuktuk along the roads of Sri Lanka | \u041d\u0430 \u0442\u0443\u043a-\u0442\u0443\u043a\u0435 \u043f\u043e \u0434\u043e\u0440\u043e\u0433\u0430\u043c \u0428\u0440\u0438-\u041b\u0430\u043d\u043a\u0438",
-   "channel": "Why Sit Home? / POV and 360\u00b0 Walks & Hikes"
+   "title": "On a tuktuk along the roads of Sri Lanka | На тук-туке по дорогам Шри-Ланки",
+   "channel": "Why Sit Home? / POV and 360° Walks & Hikes"
   },
   {
    "id": "st-petersburg",
    "city": "St. Petersburg",
    "country": "Russia",
-   "lat": 27.77086,
-   "lng": -82.67927,
+   "lat": 59.9606739,
+   "lng": 30.1586551,
    "youtubeId": "NHKehN_vjZM",
    "title": "Driving in St. Petersburg 4K - Toll Road from the Airport",
    "channel": "RussianPlus"
@@ -1659,7 +1664,7 @@
    "lat": 35.69439,
    "lng": 51.42151,
    "youtubeId": "J3uZ-IxEH38",
-   "title": "Tehran 4k HDR - Driving in Luxury Neighborhoods - IRAN \u0627\u06cc\u0631\u0627\u0646",
+   "title": "Tehran 4k HDR - Driving in Luxury Neighborhoods - IRAN ایران",
    "channel": "Amin Vahid"
   },
   {
@@ -1669,7 +1674,7 @@
    "lat": 32.08088,
    "lng": 34.78057,
    "youtubeId": "itE6jzH0caY",
-   "title": "Weekend Driving in Tel Aviv Israel 2020 \u05e0\u05d4\u05d9\u05d2\u05d4 \u05d1\u05e1\u05d5\u05e3 \u05d4\u05e9\u05d1\u05d5\u05e2 \u05d1\u05ea\u05dc \u05d0\u05d1\u05d9\u05d1",
+   "title": "Weekend Driving in Tel Aviv Israel 2020 נהיגה בסוף השבוע בתל אביב",
    "channel": "Discovering Israel"
   },
   {
@@ -1680,7 +1685,7 @@
    "lng": 22.93086,
    "youtubeId": "sZkXNHyO018",
    "title": "Thessalonikh Crossing",
-   "channel": "\u03a3\u039f\u03a5\u03a1\u03a9\u03a4\u0397 TV"
+   "channel": "ΣΟΥΡΩΤΗ TV"
   },
   {
    "id": "tokyo",
@@ -1736,8 +1741,8 @@
    "id": "washington-dc",
    "city": "Washington DC",
    "country": "USA",
-   "lat": 39.876324,
-   "lng": -86.142911,
+   "lat": 38.8950982,
+   "lng": -77.0363849,
    "youtubeId": "dIHYeTVklu4",
    "title": "Washington DC 4K - Driving Downtown - Summer 2024 - USA",
    "channel": "J Utah"

@@ -3,8 +3,8 @@ import { buildCard, closeDetails, showDetails } from "../ui/details";
 import { DataLayer, fetchJson, type FeatureCollection } from "./base";
 import { FEED_MODE, fixtureUrl } from "../config";
 
-// Driving videos (step 31): a hand-curated list of public YouTube city drives
-// (public/drives/manifest.json, checked with `npm run drives`), one pin per city. Nothing is
+// Driving videos (step 31): public YouTube drives seeded from Drive & Listen's public city list
+// (public/drives/manifest.json, checked with `npm run drives`), one pin per entry. Nothing is
 // loaded from YouTube until a pin is clicked; the player then uses YouTube's privacy-enhanced
 // domain (youtube-nocookie.com) and starts muted. In fixtures mode a synthetic Rotterdam list
 // is used.
@@ -13,6 +13,7 @@ interface Drive {
   id: string;
   city: string;
   country: string;
+  label?: string;
   lat: number;
   lng: number;
   youtubeId: string;
@@ -32,7 +33,7 @@ function a(text: string, href: string): HTMLAnchorElement {
 export class DrivesLayer extends DataLayer {
   readonly id = "drives";
   readonly label = "Driving videos";
-  readonly credit = "Driving videos: curated YouTube city drives (see manifest credits)";
+  readonly credit = "Driving videos: curated YouTube drives (see manifest credits)";
   protected readonly pollMs = 0; // a fixed list, loaded once
 
   private drives: Drive[] = [];
@@ -54,7 +55,7 @@ export class DrivesLayer extends DataLayer {
   }
 
   protected describe(): string {
-    return `${this.drives.length} curated city drives · nothing loads until you click a pin`;
+    return `${this.drives.length} curated drives · nothing loads until you click a pin`;
   }
 
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
@@ -105,7 +106,7 @@ export class DrivesLayer extends DataLayer {
       const d = this.drives.find((x) => x.id === e.features?.[0]?.properties?.id);
       if (!d) return;
       this.tip ??= new Popup({ closeButton: false, closeOnClick: false, className: "hover-tip", offset: 12 });
-      this.tip.setLngLat(e.lngLat).setText(`▶ ${d.city}: ${d.title}`).addTo(map);
+      this.tip.setLngLat(e.lngLat).setText(`▶ ${d.label ?? d.city}: ${d.title}`).addTo(map);
     });
     map.on("mouseleave", icons, () => {
       map.getCanvas().style.cursor = "";
@@ -115,7 +116,7 @@ export class DrivesLayer extends DataLayer {
 
   private card(d: Drive): HTMLElement {
     const watch = `https://www.youtube.com/watch?v=${encodeURIComponent(d.youtubeId)}`;
-    const card = buildCard(`${d.city}, ${d.country}`, [
+    const card = buildCard(d.label ?? `${d.city}, ${d.country}`, [
       ["Video", d.title],
       ["Channel", d.channel],
     ]);

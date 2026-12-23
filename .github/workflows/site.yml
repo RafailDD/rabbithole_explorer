@@ -38,6 +38,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Validate the driving-video manifest offline
+        if: github.event_name == 'pull_request'
+        run: npm run drives:offline
       - name: Refresh the LoRa snapshot (keeps the committed one if Packet Broker fails)
         if: github.event_name != 'pull_request'
         run: npm run gateways || echo "::warning::LoRa snapshot not refreshed; using the committed one"

@@ -1,0 +1,497 @@
+{
+  "source": {
+    "name": "Natural Earth 1:50m Admin 0 Countries",
+    "url": "https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson",
+    "terms": "Public domain, https://www.naturalearthdata.com/about/terms-of-use/",
+    "retrieved": "2026-12-23",
+    "method": "Bounding box computed from every coordinate in each named feature and rounded outwards to 4 decimal places. Manifest aliases England, Northern Ireland and UK use United Kingdom; USA uses United States of America; UAE uses United Arab Emirates; Korea uses South Korea."
+  },
+  "countries": {
+    "Argentina": {
+      "sourceName": "Argentina",
+      "bbox": [
+        -73.5763,
+        -55.0322,
+        -53.6685,
+        -21.8025
+      ]
+    },
+    "Australia": {
+      "sourceName": "Australia",
+      "bbox": [
+        112.9082,
+        -54.7493,
+        158.9589,
+        -10.0517
+      ]
+    },
+    "Austria": {
+      "sourceName": "Austria",
+      "bbox": [
+        9.524,
+        46.3997,
+        17.1474,
+        49.0012
+      ]
+    },
+    "Brazil": {
+      "sourceName": "Brazil",
+      "bbox": [
+        -74.0021,
+        -33.7422,
+        -34.8054,
+        5.258
+      ]
+    },
+    "Bulgaria": {
+      "sourceName": "Bulgaria",
+      "bbox": [
+        22.344,
+        41.2435,
+        28.5854,
+        44.2378
+      ]
+    },
+    "Canada": {
+      "sourceName": "Canada",
+      "bbox": [
+        -141.0022,
+        41.6748,
+        -52.6536,
+        83.1162
+      ]
+    },
+    "China": {
+      "sourceName": "China",
+      "bbox": [
+        73.6073,
+        18.2182,
+        134.7524,
+        53.5557
+      ]
+    },
+    "Cuba": {
+      "sourceName": "Cuba",
+      "bbox": [
+        -84.8873,
+        19.8554,
+        -74.1368,
+        23.1905
+      ]
+    },
+    "Czechia": {
+      "sourceName": "Czechia",
+      "bbox": [
+        12.0897,
+        48.5762,
+        18.8323,
+        51.0378
+      ]
+    },
+    "Dominican Republic": {
+      "sourceName": "Dominican Republic",
+      "bbox": [
+        -72.0004,
+        17.6355,
+        -68.3391,
+        19.914
+      ]
+    },
+    "Egypt": {
+      "sourceName": "Egypt",
+      "bbox": [
+        24.7032,
+        21.9948,
+        36.8714,
+        31.655
+      ]
+    },
+    "England": {
+      "sourceName": "United Kingdom",
+      "bbox": [
+        -8.1449,
+        50.0213,
+        1.7466,
+        60.8319
+      ]
+    },
+    "France": {
+      "sourceName": "France",
+      "bbox": [
+        -61.7941,
+        -21.3691,
+        55.8391,
+        51.0972
+      ]
+    },
+    "Germany": {
+      "sourceName": "Germany",
+      "bbox": [
+        5.8575,
+        47.2788,
+        15.0167,
+        55.0588
+      ]
+    },
+    "Greece": {
+      "sourceName": "Greece",
+      "bbox": [
+        19.6464,
+        34.9344,
+        28.2319,
+        41.7438
+      ]
+    },
+    "Guatemala": {
+      "sourceName": "Guatemala",
+      "bbox": [
+        -92.2352,
+        13.7365,
+        -88.2283,
+        17.8165
+      ]
+    },
+    "Hungary": {
+      "sourceName": "Hungary",
+      "bbox": [
+        16.093,
+        45.753,
+        22.8767,
+        48.5535
+      ]
+    },
+    "India": {
+      "sourceName": "India",
+      "bbox": [
+        68.165,
+        6.7486,
+        97.3436,
+        35.4959
+      ]
+    },
+    "Iran": {
+      "sourceName": "Iran",
+      "bbox": [
+        44.0232,
+        25.1021,
+        63.3052,
+        39.7686
+      ]
+    },
+    "Ireland": {
+      "sourceName": "Ireland",
+      "bbox": [
+        -10.3903,
+        51.4737,
+        -6.0273,
+        55.3659
+      ]
+    },
+    "Israel": {
+      "sourceName": "Israel",
+      "bbox": [
+        34.2453,
+        29.4773,
+        35.888,
+        33.4157
+      ]
+    },
+    "Italy": {
+      "sourceName": "Italy",
+      "bbox": [
+        6.6277,
+        36.6878,
+        18.4859,
+        47.0822
+      ]
+    },
+    "Japan": {
+      "sourceName": "Japan",
+      "bbox": [
+        123.6797,
+        24.266,
+        145.8331,
+        45.5096
+      ]
+    },
+    "Korea": {
+      "sourceName": "South Korea",
+      "bbox": [
+        126.0075,
+        33.2015,
+        130.9343,
+        38.6235
+      ]
+    },
+    "Malaysia": {
+      "sourceName": "Malaysia",
+      "bbox": [
+        99.6462,
+        0.8619,
+        119.2664,
+        7.3517
+      ]
+    },
+    "Maldives": {
+      "sourceName": "Maldives",
+      "bbox": [
+        73.382,
+        3.2293,
+        73.5284,
+        4.2477
+      ]
+    },
+    "Mexico": {
+      "sourceName": "Mexico",
+      "bbox": [
+        -118.4014,
+        14.5454,
+        -86.6962,
+        32.7154
+      ]
+    },
+    "Montenegro": {
+      "sourceName": "Montenegro",
+      "bbox": [
+        18.4363,
+        41.869,
+        20.3477,
+        43.5424
+      ]
+    },
+    "Netherlands": {
+      "sourceName": "Netherlands",
+      "bbox": [
+        -68.3711,
+        12.032,
+        7.1973,
+        53.6255
+      ]
+    },
+    "New Zealand": {
+      "sourceName": "New Zealand",
+      "bbox": [
+        -176.8477,
+        -52.5704,
+        178.5363,
+        -8.5464
+      ]
+    },
+    "Northern Ireland": {
+      "sourceName": "United Kingdom",
+      "bbox": [
+        -8.1449,
+        50.0213,
+        1.7466,
+        60.8319
+      ]
+    },
+    "Norway": {
+      "sourceName": "Norway",
+      "bbox": [
+        -9.0989,
+        58.0209,
+        33.6293,
+        80.4779
+      ]
+    },
+    "Pakistan": {
+      "sourceName": "Pakistan",
+      "bbox": [
+        60.8433,
+        23.7533,
+        77.0487,
+        37.0367
+      ]
+    },
+    "Philippines": {
+      "sourceName": "Philippines",
+      "bbox": [
+        116.9695,
+        5.0602,
+        126.5934,
+        20.8413
+      ]
+    },
+    "Poland": {
+      "sourceName": "Poland",
+      "bbox": [
+        14.1286,
+        49.0207,
+        24.1058,
+        54.8382
+      ]
+    },
+    "Portugal": {
+      "sourceName": "Portugal",
+      "bbox": [
+        -31.283,
+        32.6482,
+        -6.2125,
+        42.1375
+      ]
+    },
+    "Qatar": {
+      "sourceName": "Qatar",
+      "bbox": [
+        50.7545,
+        24.5646,
+        51.6089,
+        26.1533
+      ]
+    },
+    "Russia": {
+      "sourceName": "Russia",
+      "bbox": [
+        -180,
+        41.1992,
+        180,
+        81.8542
+      ]
+    },
+    "Senegal": {
+      "sourceName": "Senegal",
+      "bbox": [
+        -17.5357,
+        12.328,
+        -11.3824,
+        16.679
+      ]
+    },
+    "Singapore": {
+      "sourceName": "Singapore",
+      "bbox": [
+        103.6501,
+        1.2653,
+        103.9964,
+        1.4471
+      ]
+    },
+    "Slovenia": {
+      "sourceName": "Slovenia",
+      "bbox": [
+        13.3782,
+        45.4283,
+        16.5163,
+        46.8633
+      ]
+    },
+    "South Africa": {
+      "sourceName": "South Africa",
+      "bbox": [
+        16.4475,
+        -46.9629,
+        37.8877,
+        -22.1462
+      ]
+    },
+    "Spain": {
+      "sourceName": "Spain",
+      "bbox": [
+        -18.1606,
+        27.6463,
+        4.3221,
+        43.7646
+      ]
+    },
+    "Sri Lanka": {
+      "sourceName": "Sri Lanka",
+      "bbox": [
+        79.7078,
+        5.9493,
+        81.877,
+        9.8127
+      ]
+    },
+    "Sweden": {
+      "sourceName": "Sweden",
+      "bbox": [
+        11.1471,
+        55.3463,
+        24.1555,
+        69.0369
+      ]
+    },
+    "Switzerland": {
+      "sourceName": "Switzerland",
+      "bbox": [
+        5.97,
+        45.83,
+        10.4546,
+        47.7757
+      ]
+    },
+    "Taiwan": {
+      "sourceName": "Taiwan",
+      "bbox": [
+        118.2873,
+        21.925,
+        121.9291,
+        25.277
+      ]
+    },
+    "Turkey": {
+      "sourceName": "Turkey",
+      "bbox": [
+        25.6689,
+        35.8314,
+        44.8172,
+        42.0933
+      ]
+    },
+    "UAE": {
+      "sourceName": "United Arab Emirates",
+      "bbox": [
+        51.5683,
+        22.6214,
+        56.388,
+        26.0682
+      ]
+    },
+    "UK": {
+      "sourceName": "United Kingdom",
+      "bbox": [
+        -8.1449,
+        50.0213,
+        1.7466,
+        60.8319
+      ]
+    },
+    "USA": {
+      "sourceName": "United States of America",
+      "bbox": [
+        -178.1946,
+        18.9639,
+        179.78,
+        71.4077
+      ]
+    },
+    "Ukraine": {
+      "sourceName": "Ukraine",
+      "bbox": [
+        22.1318,
+        45.2341,
+        40.1284,
+        52.3536
+      ]
+    },
+    "Uruguay": {
+      "sourceName": "Uruguay",
+      "bbox": [
+        -58.4382,
+        -34.9329,
+        -53.1255,
+        -30.101
+      ]
+    },
+    "Uzbekistan": {
+      "sourceName": "Uzbekistan",
+      "bbox": [
+        55.9756,
+        37.1722,
+        73.137,
+        45.5554
+      ]
+    }
+  }
+}

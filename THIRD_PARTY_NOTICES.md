@@ -1,8 +1,9 @@
 # Third-party notices
 
-rabbithole_explorer's own code is MIT-licensed (see `LICENSE`). This file lists code
-copied from other projects, with its licence. Copied code lives under `vendor/` and
-each file starts with a header naming its source file and commit.
+rabbithole_explorer's original source code is MIT-licensed (see `LICENSE`). **The MIT licence
+covers code only, not third-party data, fonts, map tiles, images or videos.** Those materials
+retain their own licences. This file lists copied code and stored third-party data; copied code
+lives under `vendor/`, and each file starts with a header naming its source file and commit.
 
 ## Copied code
 
@@ -39,9 +40,11 @@ The fonts' copyright lines and the full SIL Open Font License text ship with the
 rounded to ~100 m, no gateway IDs. Courtesy of Packet Broker / The Things Network.
 
 
-Data sources are credited in the app (attribution line and "About the data" panel),
-not here. The only third-party data stored in this repo are small test fixtures under
-`public/fixtures/`:
+Data sources are credited in the app (attribution line and "About the data" panel) and here.
+Third-party data stored in this repo includes test fixtures, the LoRa snapshot, historical
+borders and rasters, and public video metadata. None of it is relicensed under MIT.
+
+Small test fixtures under `public/fixtures/` include:
 
 - `quakes-usgs-2.5_week.geojson`: one USGS summary feed (US public domain), trimmed.
 - `sats-*.json`: CelesTrak GP element sets (OMM JSON) for the stations, gps-ops, weather and
@@ -60,9 +63,27 @@ Rotterdam (fixtures and examples use the Rotterdam area only):
 - `airq-sample.json`: made-up air-quality stations.
 - `webcams-sample.json`: made-up webcams (no Windy data is stored in this repo).
 
+### Historical and boundary data
+
+- `public/history/borders/` contains adapted **CShapes 2.0** data by Schvitz, Rüegger,
+  Girardin, Cederman, Weidmann and Gleditsch (2022), from
+  <https://icr.ethz.ch/data/cshapes/>. It is licensed **CC BY-NC-SA 4.0**
+  (<https://creativecommons.org/licenses/by-nc-sa/4.0/>), not CC BY 4.0. The files were
+  decoded from the CRAN R package TopoJSON, grouped by change year, converted to GeoJSON and
+  simplified; the adapted data remains under the same licence. See
+  `public/history/borders/LICENSE.txt`.
+- `public/history/paleo/` contains downscaled **PALEOMAP PaleoAtlas for GPlates** rasters
+  (Scotese), from Zenodo record 10596610, licensed **CC BY 4.0**. The provider's licence is
+  stored as `public/history/paleo/LICENSE.txt`.
+- `tools/country-bounding-boxes.json` is computed from **Natural Earth 1:50m Admin 0
+  Countries**, <https://github.com/nvkelso/natural-earth-vector>. Natural Earth data is in
+  the public domain; see <https://www.naturalearthdata.com/about/terms-of-use/>.
+
 `public/data/live-streams.json` lists public YouTube live streams by video ID, with titles
 and approximate positions written by hand; the videos belong to their channels and are only
-linked or embedded with YouTube's player.
+linked or embedded with YouTube's player. `public/drives/manifest.json` is seeded from
+[Drive & Listen's public city list](https://driveandlisten.app/) and lists public YouTube
+videos with creator credits; no video files are stored in this repository.
 
 ## Relay Worker (`worker/`)
 
