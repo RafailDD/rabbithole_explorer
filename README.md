@@ -130,7 +130,8 @@ Windy's free plan allows 300 requests per minute, which is plenty for one person
 
 | Step | Status |
 | --- | --- |
-| 36 — real provider contracts | **Live tested** for open provider captures and zoomed-in Safecast in the browser; **offline tested** for keyed/blocked routes. Contract tests and 182 offline browser checks pass. |
+| 36 — real provider contracts | **Live tested** for open provider captures and zoomed-in Safecast in the browser; **offline tested** for keyed/blocked routes. Contract tests and 182 offline browser checks pass. Merged in PR #41. |
+| 37 — feed health | **Live tested** for 20 open direct sources (20 OK, 6 key-only SKIPPED on 23 Dec 2026) and open local-relay routes; **offline tested** for keyed/blocked routes, issue transitions and the browser Data status table. Build, worker type check, all unit/contract tests and 185 offline browser checks pass. Scheduled Actions and weekly video checks have not run yet. |
 
 ## Development
 
@@ -138,14 +139,20 @@ Windy's free plan allows 300 requests per minute, which is plenty for one person
 npm run dev        # the app only (http://localhost:5173), using whichever relay is selected
 npm run build      # type-check + static build into dist/
 npm run gateways   # refresh the LoRa snapshot (public/data/lora-gateways.json)
+npm run feeds      # check every source and write public/data/feed-status.json
 npm run streams    # check that the hand-picked live streams are still live
-npm test           # geo unit tests + raw provider contract tests
+npm run drives     # check that the driving videos still exist and allow embedding
+npm test           # geo, raw provider contract, feed checker and issue-state tests
 ```
 
-`.github/workflows/site.yml` type-checks and builds every push, and once the repository is public
-publishes the site to GitHub Pages daily with a fresh LoRa snapshot (repository variable
-`RELAY_URL` = the hosted relay). `?feeds=fixtures` runs the app on saved sample data (offline,
-repeatable).
+`.github/workflows/site.yml` type-checks and builds every push and pull request. Once the repository
+is public, `.github/workflows/feeds.yml` publishes the site to GitHub Pages daily with a fresh LoRa
+snapshot and `public/data/feed-status.json`, even when a feed check fails. It also runs weekly stream
+and drive checks and keeps one automated **Feed health** issue up to date; pull-request feed checks
+are informational only. The repository variable `RELAY_URL` sets the hosted relay. The in-app
+**About the data → Data status** table shows the published check date and each layer's last success
+and error in the current browser session without making extra requests. `?feeds=fixtures` runs the
+app on saved sample data (offline, repeatable).
 `tools/smoke-test.cjs` is a headless browser test (Playwright); `tools/fake-decoder.mjs` is a
 stand-in ADS-B receiver for the antenna overlay. `tests/contracts/raw/` holds raw provider answers;
 `tests/contracts/sources.json` records each source URL, capture date and whether it was captured
