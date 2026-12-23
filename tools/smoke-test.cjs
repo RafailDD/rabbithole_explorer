@@ -58,7 +58,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
       (r.status() === 404 && /vrs-standing-data|adsbloltrace/.test(r.url())) ||
       (r.status() === 502 && /adsbloltrace/.test(r.url())) ||
       // adsb.lol rate-limits bursts (this test opens many live sessions quickly); the app backs off 30 s.
-      (r.status() === 429 && /\/air\//.test(r.url()));
+      (r.status() === 429 && (/\/air\//.test(r.url()) || /relay\.test/.test(r.url())));
     if (r.status() === 429) console.log(`INFO  rate-limited by the feed (429): ${r.url().replace(/^.*\/air\//, "")}`);
     if (r.status() >= 400 && !expected404) errors.push(`HTTP ${r.status()} ${r.url()}`);
   });
@@ -1162,6 +1162,37 @@ async function expand(page, id) {
     const t429 = await fake.page.textContent('[data-status="air"]');
     check(/rate-limiting this relay \(429\)/.test(t429) && /npm run selfhost/.test(t429), `rate-limited relay explained (${t429.slice(0, 90)}…)`);
     await fake.ctx.close();
+  }
+
+  {
+    const protectedPage = await openPage(browser, "&feeds=live&layers=airq,fires", "#7/51.95/4.1");
+    const relayRequests = [];
+    await protectedPage.page.route("http://relay.test/**", (route) => {
+      const url = route.request().url();
+      relayRequests.push(url);
+      const cors = { "access-control-allow-origin": "*", "access-control-expose-headers": "x-rhe-relay, x-rhe-data-age, retry-after" };
+      if (url.endsWith("/health")) return route.fulfill({ status: 200, body: "ok", headers: cors });
+      if (url.includes("/airq/obs/")) {
+        return route.fulfill({ status: 429, body: JSON.stringify({ error: "busy, trying again in 42 s" }), headers: { ...cors, "content-type": "application/json", "x-rhe-relay": "error", "retry-after": "42" } });
+      }
+      const csv = "latitude,longitude,acq_date,acq_time,confidence,frp,satellite\n51.95,4.10,2026-12-23,1200,high,5,VIIRS\n";
+      return route.fulfill({ status: 200, body: csv, headers: { ...cors, "content-type": "text/csv", "x-rhe-relay": "cache", "x-rhe-data-age": "old data" } });
+    });
+    await protectedPage.page.selectOption("#relay-select", "custom");
+    await protectedPage.page.fill("#relay-url", "http://relay.test");
+    await protectedPage.page.press("#relay-url", "Enter");
+    for (const id of ["airq", "fires"]) {
+      const toggle = `input[data-layer="${id}"]`;
+      if (await protectedPage.page.isChecked(toggle)) await protectedPage.page.click(toggle);
+      await protectedPage.page.click(toggle);
+    }
+    await protectedPage.page.waitForFunction(() => /busy, trying again in 42 s/.test(document.querySelector('[data-status="airq"]').textContent) && /old data/.test(document.querySelector('[data-status="fires"]').textContent), null, { timeout: 10000 }).catch(() => {});
+    const airqStatus = await protectedPage.page.textContent('[data-status="airq"]');
+    const fireStatus = await protectedPage.page.textContent('[data-status="fires"]');
+    check(/busy, trying again in 42 s/.test(airqStatus), `layer shows relay Retry-After (${airqStatus})`);
+    check(/1 fires in view/.test(fireStatus) && /old data/.test(fireStatus), `layer marks budget-cached data as old (${fireStatus})`);
+    check(relayRequests.some((url) => /\/airq\/obs\/.*\?z=7$/.test(url)) && relayRequests.some((url) => /\/fires\/area\/csv\/.*\?z=7$/.test(url)), "browser sends zoom with normalized relay queries");
+    await protectedPage.ctx.close();
   }
 
   // 8e. Background maps (needs internet): switching keeps the data layers and their data.

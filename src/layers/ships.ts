@@ -3,6 +3,7 @@ import { FEED_MODE, fixtureUrl } from "../config";
 import { onRelayChange, relayUrl } from "../relay";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
 import { DataLayer, EMPTY, fetchJson, type FeatureCollection } from "./base";
+import { normalizeBox } from "../../shared/relay-query";
 
 // Ships from AISStream, through our Cloudflare Worker relay (worker/): AISStream forbids
 // browser connections and needs a secret key, which only the relay holds. The page opens one
@@ -182,7 +183,7 @@ export class ShipsLayer extends DataLayer {
     ws.onclose = () => {
       if (this.ws !== ws) return; // closed on purpose
       this.ws = undefined;
-      this.note = `relay not reachable at ${this.relay} (is it running / deployed?): retrying in 10 s`;
+      this.note = `relay busy or unreachable at ${this.relay} · busy, trying again in 10 s`;
       this.status(this.note, true);
       this.retry = window.setTimeout(() => this.openSocket(), 10000);
     };
@@ -196,29 +197,22 @@ export class ShipsLayer extends DataLayer {
     ws?.close(1000, "layer off");
   }
 
-  /** Tell the relay which area we look at (it only sends ships inside it). */
+  /** Tell the relay which zoom-gridded area we look at (it only sends ships inside it). */
   private sendBox(force = false): void {
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
     const b = this.map.getBounds();
-    // Ask for at least 1° x 1° around the view, rounded outwards to 0.1°: AISStream has no
-    // snapshot, so a wider area keeps ships known while panning and zooming nearby.
-    const pad = (lo: number, hi: number): [number, number] => {
-      const extra = Math.max(0, MIN_SPAN_DEG - (hi - lo)) / 2;
-      return [Math.floor((lo - extra) * 10) / 10, Math.ceil((hi + extra) * 10) / 10];
-    };
-    const [w, e] = pad(b.getWest(), b.getEast());
-    const [s, n] = pad(b.getSouth(), b.getNorth());
-    const box: [number, number, number, number] = [Math.max(-180, w), Math.max(-90, s), Math.min(180, e), Math.min(90, n)];
-    if (box[2] - box[0] > this.maxSpan || box[3] - box[1] > this.maxSpan) {
-      this.note = `zoom in to see ships (view up to ${this.maxSpan}° wide)`;
-      this.status(this.note);
+    const zoom = this.map.getZoom();
+    try {
+      const box = normalizeBox([b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], zoom, this.maxSpan, true, MIN_SPAN_DEG).split(",").map(Number) as [number, number, number, number];
+      if (!force && this.box && this.box.every((v, i) => v === box[i])) return;
+      this.box = box;
+      this.note = "";
+      this.ws.send(JSON.stringify({ box, zoom: Math.round(zoom) }));
+    } catch (err) {
+      this.note = err instanceof Error ? err.message : "invalid view box";
+      this.status(this.note, !/zoom in/.test(this.note));
       this.box = undefined;
-      return;
     }
-    if (!force && this.box && this.box.every((v, i) => v === box[i])) return;
-    this.box = box;
-    this.note = "";
-    this.ws.send(JSON.stringify({ box }));
   }
 
   private onMessage(text: string): void {

@@ -1,8 +1,9 @@
 import { Popup, type Map as MlMap, type MapLayerMouseEvent } from "maplibre-gl";
-import { DataLayer, fetchJson, HttpError, type FeatureCollection } from "./base";
+import { DataLayer, fetchJson, responseHttpError, type FeatureCollection } from "./base";
 import { FEED_MODE, fixtureUrl } from "../config";
 import { relayUrl } from "../relay";
 import { buildCard, closeDetails, showDetails } from "../ui/details";
+import { formatCoord, MAX_GEOCACHE_RADIUS_KM, normalizeCenter, validateGeocacheRadius } from "../../shared/relay-query";
 
 // Geocaches (step 29): OpenCaching.de caches near the map center, via the relay
 // `/geocache/near/<lat>,<lon>,<radiusKm>` (OKAPI search needs a consumer key, which stays on
@@ -54,7 +55,10 @@ export class GeocacheLayer extends DataLayer {
     const dLatKm = (b.getNorth() - b.getSouth()) * 111.2;
     const dLonKm = (b.getEast() - b.getWest()) * 111.2 * Math.cos((c.lat * Math.PI) / 180);
     const radius = Math.max(5, Math.round(Math.hypot(dLatKm, dLonKm) / 2 * 1.2));
-    return `${c.lat.toFixed(4)},${c.lng.toFixed(4)},${radius}`;
+    if (radius > MAX_GEOCACHE_RADIUS_KM) throw new Error(`zoom in: geocache radius is limited to ${MAX_GEOCACHE_RADIUS_KM} km`);
+    const zoom = this.map.getZoom();
+    const center = normalizeCenter(c.lat, c.lng, zoom);
+    return `${formatCoord(center.lat, zoom)},${formatCoord(center.lon, zoom)},${validateGeocacheRadius(radius)}`;
   }
 
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
@@ -62,16 +66,9 @@ export class GeocacheLayer extends DataLayer {
     if (FEED_MODE === "fixtures") {
       fc = await fetchJson<FeatureCollection>(fixtureUrl("geocache-sample.json"), signal);
     } else {
-      const res = await fetch(`${relayUrl()}/geocache/near/${this.viewQuery()}`, { signal });
-      if (!res.ok) {
-        let msg = `relay answered HTTP ${res.status}`;
-        if (res.headers.get("x-rhe-relay") === "error" || res.status === 503) {
-          try {
-            msg = (await res.json() as { error?: string }).error ?? msg;
-          } catch { /* not JSON */ }
-        }
-        throw new HttpError(res.status, msg, res.headers.get("x-rhe-relay") === "error" ? "relay" : "feed");
-      }
+      const res = await fetch(`${relayUrl()}/geocache/near/${this.viewQuery()}?z=${Math.round(this.map.getZoom())}`, { signal });
+      this.markDataAge(res);
+      if (!res.ok) throw await responseHttpError(res, true);
       fc = await res.json() as FeatureCollection;
     }
     const features: GeoJSON.Feature[] = (fc.features ?? [])

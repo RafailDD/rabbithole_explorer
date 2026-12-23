@@ -6,6 +6,7 @@ import { DataLayer, EMPTY, fetchJson, HttpError, type FeatureCollection } from "
 import { buildCard, closeDetails, showDetails } from "../ui/details";
 import { distanceKm, lookupRoute, type RouteGuess } from "./routes";
 import { parseAircraftResponse, parseTrace, type AdsbRecord, type FlightPath } from "../../shared/providers";
+import { normalizeAircraftDistance, normalizeCenter } from "../../shared/relay-query";
 
 /** What we keep in memory per aircraft. Never written to storage. */
 interface Track {
@@ -187,12 +188,14 @@ export class AircraftLayer extends DataLayer {
     return `${fc.features.length} aircraft · ${src} · every ${this.pollMs / 1000} s`;
   }
 
-  /** Centre (rounded to ~1 km) and radius of the query the current view needs. */
+  /** Centre and radius snapped to the current zoom's cache grid. */
   private query(): { lat: number; lon: number; nm: number } {
     const c = this.map.getCenter();
     const ne = this.map.getBounds().getNorthEast();
-    const nm = Math.max(1, Math.min(MAX_NM, Math.ceil(distanceNm(c.lat, c.lng, ne.lat, ne.lng))));
-    return { lat: Math.round(c.lat * 100) / 100, lon: Math.round(c.wrap().lng * 100) / 100, nm };
+    const zoom = this.map.getZoom();
+    const center = normalizeCenter(c.lat, c.wrap().lng, zoom);
+    const nm = normalizeAircraftDistance(Math.max(1, Math.min(MAX_NM, Math.ceil(distanceNm(c.lat, c.lng, ne.lat, ne.lng)))), zoom);
+    return { lat: center.lat, lon: center.lon, nm };
   }
 
   private queryKey(): string {
@@ -207,7 +210,7 @@ export class AircraftLayer extends DataLayer {
 
   /** GET one relayed feed path, with errors that say who answered. */
   private async get(path: string, signal: AbortSignal): Promise<AdsbRecord[]> {
-    const url = FEED_MODE === "fixtures" ? fixtureUrl("aircraft-adsblol.json") : `${relayUrl()}/air/${path}`;
+    const url = FEED_MODE === "fixtures" ? fixtureUrl("aircraft-adsblol.json") : `${relayUrl()}/air/${path}?z=${Math.round(this.map.getZoom())}`;
     try {
       const data = await fetchJson<unknown>(url, signal);
       return parseAircraftResponse(data);
@@ -217,6 +220,12 @@ export class AircraftLayer extends DataLayer {
       if (err instanceof TypeError) throw new Error(`relay not reachable at ${relayUrl()} (choose another under "Relay:")`);
       if (!(err instanceof HttpError)) throw err;
       // Three different answerers: something that isn't our relay, our relay, or the feed itself.
+      if (err.status === 429 && err.via === "relay") {
+        const seconds = err.retryAfter ?? 30;
+        this.backoffUntil[this.feed] = Date.now() + seconds * 1000;
+        this.backoffWhy[this.feed] = "relay busy";
+        throw new Error(`busy, trying again in ${seconds} s`);
+      }
       if (err.via === "relay") throw new Error(`relay: ${err.message}`);
       if (err.via === "") throw new Error(`no rabbithole relay at ${relayUrl()} (HTTP ${err.status})`);
       // Feeds limit or block by internet address. A shared relay (e.g. on Cloudflare, whose servers
@@ -243,7 +252,10 @@ export class AircraftLayer extends DataLayer {
     this.lastQuery = this.queryKey();
     const live = FEED_MODE === "live";
     const wait = (this.backoffUntil[this.feed] ?? 0) - Date.now();
-    if (live && wait > 0) throw new Error(`${this.backoffWhy[this.feed] ?? `${FEEDS[this.feed].name} asked us to slow down`} · next try in ${Math.ceil(wait / 1000)} s`);
+    if (live && wait > 0) {
+      if (this.backoffWhy[this.feed] === "relay busy") throw new Error(`busy, trying again in ${Math.ceil(wait / 1000)} s`);
+      throw new Error(`${this.backoffWhy[this.feed] ?? `${FEEDS[this.feed].name} asked us to slow down`} · next try in ${Math.ceil(wait / 1000)} s`);
+    }
     let records: AdsbRecord[] = [];
     if (!this.tooFar) {
       this.lastStart = Date.now();

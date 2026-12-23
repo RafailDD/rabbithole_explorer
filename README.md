@@ -68,6 +68,20 @@ browser ──► relay ──► aircraft feeds, AISStream (ships), Windy (webc
 browser ──► your own ADS-B receiver on your network                (antenna overlay)
 ```
 
+Relay view boxes and centres are snapped to a zoom-dependent grid in both the browser and the
+Worker. Invalid/out-of-world boxes and views over 20° are refused; geocache searches are limited
+to 50 km and FIRMS area requests to its documented 1–5 day range. Caches have byte limits and
+evict the oldest entries first rather than clearing everything.
+
+Each visitor gets 120 relay requests per minute. The in-memory limiter stores only a salted hash,
+never a raw IP address, and answers `429` with `Retry-After`; layers show `busy, trying again in
+N s`. Cloudflare's [rate-limit binding documentation](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+does not confirm Free-plan availability, so this fallback is used instead. Daily upstream-call
+budgets for Windy, FIRMS, OpenAQ and OpenCaching are counted atomically in the Durable Object.
+When a budget is exhausted, the last cached answer is served with **old data** in the layer; if
+there is no cached answer, the relay returns an explicit 503. `/status` reports keys only as
+`set` or `missing`.
+
 ## Three ways to run it
 
 ### 1. Use the hosted site
@@ -116,6 +130,8 @@ npx wrangler login
 npx wrangler secret put AISSTREAM_KEY   # paste your key
 npx wrangler secret put WINDY_KEY       # paste your key
 npx wrangler secret put FIRMS_KEY       # paste your NASA FIRMS MAP_KEY (wildfires)
+npx wrangler secret put OPENAQ_KEY      # optional: air quality
+npx wrangler secret put GEOCACHING_KEY  # optional: OpenCaching OKAPI
 npx wrangler deploy                     # prints https://rabbithole-relay.<you>.workers.dev
 ```
 
@@ -124,7 +140,14 @@ Add the address of the page that will use it to `ALLOWED_ORIGINS` in `worker/wra
 panel and paste the workers.dev address. The same aircraft limitation as option 1 applies.
 
 Provider limits still apply to your own keys: AISStream allows one connection per key, and
-Windy's free plan allows 300 requests per minute, which is plenty for one person.
+Windy's free plan allows 300 requests per minute, which is plenty for one person. The relay's
+separate self-imposed daily budgets default to 1,000 calls each for Windy, FIRMS and OpenCaching,
+and 5,000 for OpenAQ (whose location-latest requests use more calls). Adjust
+`DAILY_WINDY_BUDGET`, `DAILY_FIRMS_BUDGET`, `DAILY_OPENAQ_BUDGET` and `DAILY_GEOCACHING_BUDGET`
+in `worker/wrangler.toml` or `.dev.vars`; these are relay settings, not provider quotas. OpenAQ's
+[parameter-latest reference](https://docs.openaq.org/api/operations/parameters_latest_get_v3_parameters__parameters_id__latest_get)
+documents no `bbox` parameter, so the relay keeps the documented per-location latest calls and
+counts each one.
 
 ## Development status
 
@@ -132,19 +155,21 @@ Windy's free plan allows 300 requests per minute, which is plenty for one person
 | --- | --- |
 | 36 — real provider contracts | **Live tested** for open provider captures and zoomed-in Safecast in the browser; **offline tested** for keyed/blocked routes. Contract tests and 182 offline browser checks pass. Merged in PR #41. |
 | 37 — feed health | **Live tested** for 20 open direct sources (20 OK, 6 key-only SKIPPED on 23 Dec 2026) and open local-relay routes; **offline tested** for keyed/blocked routes, issue transitions and the browser Data status table. Build, worker type check, all unit/contract tests and 185 offline browser checks pass. Scheduled Actions and weekly video checks have not run yet. Merged in PR #42. |
-| 38 — correct data and credits | **Live tested** for nine Nominatim coordinate corrections, the ETH CShapes licence page and the hosted URL; **offline tested** for all 175 drive entries, 9 manifest-validator tests and 186 browser checks. CShapes is now credited as CC BY-NC-SA 4.0; MIT covers code only. Build, worker type check, all tests and offline manifest validation pass. Full live YouTube recheck not run. |
+| 38 — correct data and credits | **Live tested** for nine Nominatim coordinate corrections, the ETH CShapes licence page and the hosted URL; **offline tested** for all 175 drive entries, 9 manifest-validator tests and 186 browser checks. CShapes is now credited as CC BY-NC-SA 4.0; MIT covers code only. Build, worker type check, all tests and offline manifest validation pass. Full live YouTube recheck not run. Merged in PR #43. |
+| 39 — relay protection | **Offline tested** end to end with the real Worker/Durable Object and fake upstreams: 32 integration checks cover all four daily budgets, old-data fallback, query validation, cache reuse, 429 and `/status`; 12 protection tests and 189 browser checks pass. Provider documentation was checked live, but no keyed live provider is claimed. `npm run check` and `npm test` pass. |
 
 ## Development
 
 ```bash
 npm run dev        # the app only (http://localhost:5173), using whichever relay is selected
 npm run build      # type-check + static build into dist/
+npm run check      # build + Worker type check + loopback Worker integration tests
 npm run gateways   # refresh the LoRa snapshot (public/data/lora-gateways.json)
 npm run feeds      # check every source and write public/data/feed-status.json
 npm run streams    # check that the hand-picked live streams are still live
 npm run drives     # validate the manifest, then check that videos exist and allow embedding
 npm run drives:offline  # validate positions, names, IDs and duplicate pins without network
-npm test           # geo, provider contract, feed/issue and drive-manifest tests
+npm test           # geo, provider, feed/issue, drive-manifest and relay-protection tests
 ```
 
 `.github/workflows/site.yml` type-checks and builds every push and pull request. Once the repository
@@ -156,7 +181,9 @@ are informational only. The repository variable `RELAY_URL` sets the hosted rela
 and error in the current browser session without making extra requests. `?feeds=fixtures` runs the
 app on saved sample data (offline, repeatable).
 `tools/smoke-test.cjs` is a headless browser test (Playwright); `tools/fake-decoder.mjs` is a
-stand-in ADS-B receiver for the antenna overlay. `tests/contracts/raw/` holds raw provider answers;
+stand-in ADS-B receiver for the antenna overlay. `worker/test/integration.mjs` starts a Worker and
+fake upstream on loopback-only dynamic ports, then removes them; it uses no live provider keys.
+`tests/contracts/raw/` holds raw provider answers;
 `tests/contracts/sources.json` records each source URL, capture date and whether it was captured
 live or copied in documentation format. The same parsers run in the app, relay and `npm test`.
 TypeScript + Vite + MapLibre GL JS, no UI framework. `AGENTS.md` holds the detailed design notes
