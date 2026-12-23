@@ -18,7 +18,7 @@ const FOLD_KEY = "rhe.ui.panel";
 /** Layer groups in the panel, in order. Every layer id appears exactly once. */
 const GROUPS: [string, string[]][] = [
   ["Moving now", ["air", "ships", "sats"]],
-  ["Earth", ["quakes", "volcanoes", "fires"]],
+  ["Earth", ["quakes", "volcanoes", "fires", "geocache"]],
   ["Weather and sea", ["radar", "aurora", "buoys", "tides", "airq", "radiation", "night"]],
   ["Look", ["webcams", "streams"]],
   ["Radio and other", ["lora", "mine", "crime"]],
@@ -28,7 +28,7 @@ const GROUPS: [string, string[]][] = [
 /** Preset buttons: each switches on a set of layers (other layers keep their state). */
 const PRESETS: [string, string, string[]][] = [
   ["moving", "Moving now", ["air", "ships", "sats"]],
-  ["earth", "Earth", ["quakes", "volcanoes", "fires"]],
+  ["earth", "Earth", ["quakes", "volcanoes", "fires", "geocache"]],
   ["weather", "Weather & sea", ["radar", "aurora", "buoys", "tides", "airq", "radiation", "night"]],
   ["look", "Look & radio", ["webcams", "streams", "lora"]],
 ];

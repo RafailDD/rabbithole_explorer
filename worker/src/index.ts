@@ -20,6 +20,8 @@ export interface Env {
   FIRMS_KEY?: string;
   /** OpenAQ API key (free registration); relayed so browsers never see it (no CORS there). */
   OPENAQ_KEY?: string;
+  /** OpenCaching OKAPI consumer key (free registration at opencaching.de); relayed so browsers never see it. */
+  GEOCACHING_KEY?: string;
   /** Biggest view (degrees) the ships relay accepts; bigger views get "zoom in". */
   SHIPS_MAX_SPAN_DEG?: string;
   /** How long a webcam tile is kept, in seconds. */
@@ -81,6 +83,11 @@ export default {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
       return safecastObs(safecast[1], env, origin!);
     }
+    const geo = url.pathname.match(/^\/geocache\/near\/(-?[\d.]+),(-?[\d.]+),(\d+)$/);
+    if (geo) {
+      if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
+      return geocacheNear(Number(geo[1]), Number(geo[2]), Number(geo[3]), env, origin!);
+    }
     if (url.pathname === "/visit" || url.pathname === "/visitors") {
       // Visitor counter: page loads per country (from Cloudflare's CF-IPCountry header).
       // No IPs, cookies or IDs are stored — only per-country load counts.
@@ -101,7 +108,7 @@ export default {
       if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") return new Response("expected a WebSocket", { status: 426 });
       return env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch(req);
     }
-    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /fires/area/csv/<source>/<w,s,e,n>/<days>, /buoys/obs, /airq/obs/<w,s,e,n>, /safecast/obs/<w,s,e,n>, /visit, /visitors, /health, /status", { status: 404 });
+    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /fires/area/csv/<source>/<w,s,e,n>/<days>, /buoys/obs, /airq/obs/<w,s,e,n>, /safecast/obs/<w,s,e,n>, /geocache/near/<lat,lon,radiusKm>, /visit, /visitors, /health, /status", { status: 404 });
   },
 };
 
@@ -736,5 +743,46 @@ export class ShipsRelay {
       v.needsFull = false;
       v.sentAt = now;
     }
+  }
+}
+
+// ---- Geocaching (OpenCaching OKAPI) ----
+//
+// opencaching.de's OKAPI sends `access-control-allow-origin: *`, but its search methods require
+// Level 1 auth (a consumer key), which must not ship in the page: relay with the key as a secret.
+// `/geocache/near/<lat>,<lon>,<radiusKm>` -> up to 50 caches around the point.
+
+const OC_DE = "https://www.opencaching.de/okapi/services/caches/search/all";
+const GEO_CACHE_S = 1800;
+const geoCache = new Map<string, { at: number; body: string }>();
+
+async function geocacheNear(lat: number, lon: number, radiusKm: number, env: Env, origin: string): Promise<Response> {
+  const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay", vary: "origin", "cache-control": "no-store" };
+  if (!env.GEOCACHING_KEY?.trim()) {
+    return new Response(JSON.stringify({ error: "relay has no OpenCaching consumer key (wrangler secret put GEOCACHING_KEY)" }), { status: 503, headers: { ...headers, "x-rhe-relay": "error" } });
+  }
+  const key = `${lat.toFixed(3)},${lon.toFixed(3)},${radiusKm}`;
+  const hit = geoCache.get(key);
+  if (hit && Date.now() - hit.at < GEO_CACHE_S * 1000) {
+    return new Response(hit.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
+  }
+  try {
+    const q = `lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&radius=${radiusKm}&limit=50&consumer_key=${encodeURIComponent(env.GEOCACHING_KEY.trim())}`;
+    const res = await upstream(`${OC_DE}?${q}`, env, { headers: { accept: "application/json", "user-agent": USER_AGENT }, signal: AbortSignal.timeout(20000) });
+    if (!res.ok) return new Response(JSON.stringify({ error: `OpenCaching HTTP ${res.status}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
+    const j = (await res.json()) as { results?: { cache_id?: string; name?: string; lon?: number; lat?: number; type?: string; status?: string; difficulty?: number; terrain?: number; size?: string; owner?: { name?: string }; founds?: number }[] };
+    const features = (j.results ?? [])
+      .filter((c) => c.cache_id && Number.isFinite(c.lon) && Number.isFinite(c.lat) && c.status === "Available")
+      .map((c) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [c.lon!, c.lat!] },
+        properties: { id: c.cache_id, name: c.name ?? "", type: c.type ?? "", difficulty: c.difficulty ?? null, terrain: c.terrain ?? null, size: c.size ?? "", owner: c.owner?.name ?? "", founds: c.founds ?? 0 },
+      }));
+    const body = JSON.stringify({ type: "FeatureCollection", features });
+    if (geoCache.size > 200) geoCache.clear(); // bounded memory
+    geoCache.set(key, { at: Date.now(), body });
+    return new Response(body, { headers: { ...headers, "x-rhe-relay": "feed" } });
+  } catch (err) {
+    return new Response(JSON.stringify({ error: `upstream error: ${err instanceof Error ? err.message : String(err)}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
   }
 }
