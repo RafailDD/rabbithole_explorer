@@ -1068,11 +1068,11 @@ async function expand(page, id) {
   check(wf.errors.length === 0, `webcams/streams fixture: no console errors (${wf.errors.join(" | ")})`);
   await wf.ctx.close();
 
-  // 8i. Driving videos (curated YouTube city drives): pins drawn, nothing from YouTube before a
+  // 8i. Driving videos (curated YouTube drives): pins drawn, nothing from YouTube before a
   // click, click opens the privacy-enhanced player.
   const dr = await openPage(browser, "&feeds=fixtures&layers=drives", "#9/51.95/4.1");
-  await dr.page.waitForFunction(() => /curated city drives/.test(document.querySelector('[data-status="drives"]').textContent), null, { timeout: 10000 }).catch(() => {});
-  check(/3 curated city drives/.test(await dr.page.textContent('[data-status="drives"]')), `drives fixture: ${await dr.page.textContent('[data-status="drives"]')}`);
+  await dr.page.waitForFunction(() => /curated drives/.test(document.querySelector('[data-status="drives"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  check(/3 curated drives/.test(await dr.page.textContent('[data-status="drives"]')), `drives fixture: ${await dr.page.textContent('[data-status="drives"]')}`);
   check(dr.requests.filter((u) => /youtube|ytimg/.test(u)).length === 0, "drives fixture: no YouTube request before a click");
   await clickFeature(dr.page, "drives-icons", "p.id === 'rotterdam-sample'");
   await sleep(800);

@@ -17,11 +17,12 @@
     "gateways": "node tools/fetch-gateways.mjs",
     "streams": "node tools/check-streams.mjs",
     "drives": "node tools/check-drives.mjs",
+    "drives:offline": "node tools/check-drives.mjs --offline",
     "feeds": "node tools/check-feeds.mjs",
     "setup": "node tools/setup.mjs",
     "selfhost": "node tools/selfhost.mjs",
     "smoke": "NO_LIVE=1 node tools/smoke-test.cjs",
-    "test": "node --experimental-strip-types tools/test-geo.ts && node --experimental-strip-types tools/test-contracts.ts && node tools/test-feeds.mjs && node tools/test-feed-health-issue.mjs",
+    "test": "node --experimental-strip-types tools/test-geo.ts && node --experimental-strip-types tools/test-contracts.ts && node tools/test-feeds.mjs && node tools/test-feed-health-issue.mjs && node tools/test-drives.mjs",
     "check": "npm run build && (cd worker && npx tsc --noEmit)",
     "check:live": "node tools/smoke-test.cjs"
   },
