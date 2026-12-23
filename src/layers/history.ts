@@ -95,11 +95,18 @@ export class HistoryLayer extends DataLayer {
     return best;
   }
 
-  /** Slider 0..1000 (log) → yearsAgo 0..maxAge. */
+  /**
+   * Slider 0..1000 → yearsAgo. First 20% of the track covers the border era linearly
+   * (0–80 years ago = 2026…1946), the remaining 80% covers geological time on a log scale
+   * (0.1 Ma … maxAge Ma), so every border year and every bundled age is easy to reach.
+   */
   private sliderToYearsAgo(v: number): number {
-    const max = this.maxAge();
     const t = v / 1000;
-    return t <= 0 ? 0 : Math.round(Math.pow(max, t)); // 1 at t=1 → max
+    if (t <= 0.2) return Math.round((t / 0.2) * 80);
+    const u = (t - 0.2) / 0.8;
+    const maxMa = this.maxAge() / 1e6;
+    const ma = 0.1 * Math.pow(maxMa / 0.1, u);
+    return Math.round(ma * 1e6);
   }
 
   private applyTimeline(): void {
@@ -180,7 +187,7 @@ export class HistoryLayer extends DataLayer {
     this.slider.max = "1000";
     this.slider.value = "0";
     this.slider.id = "history-slider";
-    this.slider.setAttribute("aria-label", "Timeline: years ago, from today to 540 million years ago");
+    this.slider.setAttribute("aria-label", "Timeline: from today (left) through border years 1946–2015 to deep time (right)");
     this.slider.addEventListener("input", () => {
       this.yearsAgo = this.sliderToYearsAgo(Number(this.slider!.value));
       this.applyTimeline();

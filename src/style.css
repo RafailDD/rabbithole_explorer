@@ -541,7 +541,12 @@ button.link {
   left: 0;
   pointer-events: none;
   opacity: 0.85;
-  z-index: 2000;
+  z-index: 1;
+}
+
+/* map controls stay above the overlay images */
+.maplibregl-ctrl {
+  z-index: 2;
 }
 
 .legend-cap {

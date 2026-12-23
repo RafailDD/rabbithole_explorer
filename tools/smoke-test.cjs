@@ -27,6 +27,11 @@ function check(ok, what) {
 }
 
 async function openPage(browser, query, hash = "", withBasemap = false) {
+  // Tests always start with every layer off (?layers=) and enable layers by clicking their
+  // panel checkbox, so the panel itself is exercised on every page.
+  const m = query.match(/&layers=([a-z,]*)/);
+  const layers = m && m[1] ? m[1].split(",").filter(Boolean) : [];
+  query = query.replace(/&layers=[a-z,]*/, "&layers=");
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   const errors = [];
@@ -113,6 +118,10 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   });
   await page.goto(`${BASE}?${withBasemap ? "" : "basemap=none"}${query}${hash}`);
   await page.waitForFunction(() => window.__rhe !== undefined, null, { timeout: 20000 });
+  for (const id of layers) {
+    await page.waitForSelector(`input[data-layer="${id}"]`, { state: "visible", timeout: 15000 });
+    await page.click(`input[data-layer="${id}"]`);
+  }
   return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, crime, hist, oldmaps, requests });
 }
 
@@ -131,7 +140,23 @@ async function expand(page, id) {
   await sleep(6000);
   check(!(await isChecked(a.page)), "all off: antenna layer off");
   check(a.hits.n === 0, `all off: 0 requests while off (got ${a.hits.n})`);
+  // Every registered layer must have a panel row; rows are hidden only when the layer says so
+  // (oldmaps hides itself while its manifest is empty).
+  const rowInfo = await a.page.evaluate(() =>
+    window.__rhe.registry.layers.map((l) => {
+      const li = document.querySelector(`input[data-layer="${l.id}"]`)?.closest("li");
+      return { id: l.id, hasRow: !!li, visible: !!li && !li.hidden && getComputedStyle(li).display !== "none", panelVisible: l.isPanelVisible() };
+    })
+  );
+  const missing = rowInfo.filter((r) => !r.hasRow);
+  const wrongVis = rowInfo.filter((r) => r.hasRow && r.visible !== r.panelVisible);
+  check(missing.length === 0, `panel: every registered layer has a row (missing: ${missing.map((r) => r.id).join(",") || "none"})`);
+  check(wrongVis.length === 0, `panel: row visibility matches isPanelVisible (mismatches: ${wrongVis.map((r) => r.id).join(",") || "none"})`);
   check(a.proxy.n === 0 && a.usgs.n === 0 && a.dec.n === 0 && a.sat.n === 0 && a.lora.snap === 0 && a.vis.ping === 0, `all off: no aircraft, quake, decoder, satellite or visit-ping requests (got ${a.proxy.n}/${a.usgs.n}/${a.dec.n}/${a.sat.n}/${a.vis.ping})`);
+  // Clicking a checkbox enables the layer (panel is interactive while history is on below).
+  await a.page.click('input[data-layer="quakes"]');
+  check(await a.page.evaluate(() => window.__rhe.registry.get("quakes").isEnabled), "panel: clicking a checkbox enables the layer");
+  await a.page.click('input[data-layer="quakes"]');
 
   // 2. Turn it on: requests start, features drawn, URL updated.
   await a.page.check('input[data-layer="mine"]');
@@ -516,6 +541,10 @@ async function expand(page, id) {
   await sleep(500);
   const v3 = await hi.page.evaluate(() => Number(document.querySelector("#history-slider").value));
   check(v1 > 0 && v2 === v3 && /Ma|borders/.test(label1), `history: play advances the slider and pause stops it (${v1} -> ${v2} -> ${v3}, "${label1}")`);
+  // panel stays clickable while the history overlay is shown
+  await hi.page.click('input[data-layer="quakes"]');
+  check(await hi.page.evaluate(() => window.__rhe.registry.get("quakes").isEnabled), "panel clickable while history overlay is on");
+  await hi.page.click('input[data-layer="quakes"]');
   check(hi.errors.length === 0, `history: no console errors (${hi.errors.join(" | ")})`);
   await hi.ctx.close();
 

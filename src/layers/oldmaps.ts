@@ -35,12 +35,34 @@ export class OldMapsLayer extends DataLayer {
   private opacity = 0.75;
   private overlays = new Map<string, HTMLImageElement>();
 
+  constructor() {
+    super();
+    // Fetch the manifest even while disabled, so isPanelVisible() can unhide the row
+    // as soon as the manifest is known to have maps (panel hook is wired after build).
+    void fetchJson<OldMapsManifest>(
+      FEED_MODE === "fixtures" ? fixtureUrl("oldmaps-manifest-sample.json") : "oldmaps/manifest.json",
+      new AbortController().signal,
+    )
+      .then((m) => {
+        if (!this.manifest) {
+          this.manifest = m;
+          this.onPanelRefresh?.();
+        }
+      })
+      .catch(() => {});
+  }
+
   sourceIds(): string[] {
     return ["oldmaps"];
   }
 
+  /** No maps curated yet → no panel row (avoids an empty "Old maps" entry). */
+  isPanelVisible(): boolean {
+    return (this.manifest?.maps.length ?? 0) > 0;
+  }
+
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
-    this.manifest = await fetchJson<OldMapsManifest>(
+    this.manifest ??= await fetchJson<OldMapsManifest>(
       FEED_MODE === "fixtures" ? fixtureUrl("oldmaps-manifest-sample.json") : "oldmaps/manifest.json",
       signal,
     );

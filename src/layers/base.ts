@@ -51,6 +51,14 @@ export abstract class DataLayer {
   onStatus: (status: LayerStatus) => void = () => {};
 
   /** Ids (see src/sources.ts) of the data sources this layer currently uses. */
+  /** Layers can hide their panel row (e.g. empty manifest). Default: visible. */
+  isPanelVisible(): boolean {
+    return true;
+  }
+
+  /** Called by the panel so the layer can trigger a refresh after async loads. */
+  onPanelRefresh?: () => void;
+
   sourceIds(): string[] {
     return [];
   }
@@ -190,6 +198,7 @@ export abstract class DataLayer {
       this.setData(fc);
       this.lastLoad = Date.now();
       this.status(`${this.describe(fc)} · ${new Date().toLocaleTimeString()}`);
+      this.onPanelRefresh?.();
     } catch (err) {
       if (ctrl.signal.aborted) return; // cancelled by disable()/pause(): not an error
       this.status(`error: ${err instanceof Error ? err.message : String(err)}`, true);

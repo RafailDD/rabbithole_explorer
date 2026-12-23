@@ -22,6 +22,7 @@ const GROUPS: [string, string[]][] = [
   ["Weather and sea", ["radar", "aurora", "buoys", "tides", "airq", "night"]],
   ["Look", ["webcams", "streams"]],
   ["Radio and other", ["lora", "mine", "crime"]],
+  ["History", ["history", "oldmaps"]],
 ];
 
 /** Preset buttons: each switches on a set of layers (other layers keep their state). */
@@ -113,6 +114,18 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
     section.append(list);
     groups.append(section);
   }
+  // Any registered layer missing from GROUPS still gets a row, under "Other".
+  const mapped = new Set(GROUPS.flatMap(([, ids]) => ids));
+  const rest = registry.layers.map((l) => l.id).filter((id) => !mapped.has(id));
+  if (rest.length) {
+    const section = el("section", "layer-group");
+    section.dataset.group = "Other";
+    section.append(el("h2", undefined, "Other"));
+    const list = el("ul", "layers");
+    for (const id of rest) groupList.set(id, list);
+    section.append(list);
+    groups.append(section);
+  }
   body.append(groups);
 
   for (const layer of registry.layers) {
@@ -156,6 +169,7 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
       li.append(settings);
     }
     li.append(status);
+    layer.onPanelRefresh = () => refresh();
     rows.set(layer.id, li);
   }
 
@@ -173,6 +187,7 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
       li.classList.toggle("compact", !on);
       const target = on ? pinnedList : groupList.get(layer.id);
       if (target && li.parentElement !== target) target.append(li);
+      li.classList.toggle("panel-hidden", !layer.isPanelVisible());
     }
     applyFilter();
   };
@@ -180,7 +195,8 @@ export function buildPanel(root: HTMLElement, registry: LayerRegistry, openAbout
   const applyFilter = () => {
     const q = filter.value.trim().toLowerCase();
     for (const [id, li] of rows) {
-      li.hidden = q !== "" && !(registry.get(id)?.label ?? "").toLowerCase().includes(q);
+      const layer = registry.get(id);
+      li.hidden = !layer?.isPanelVisible() || (q !== "" && !(layer?.label ?? "").toLowerCase().includes(q));
     }
     const visible = (ul: HTMLElement) => [...ul.children].some((li) => !(li as HTMLElement).hidden);
     pinnedSection.hidden = pinnedList.children.length === 0 || !visible(pinnedList);
