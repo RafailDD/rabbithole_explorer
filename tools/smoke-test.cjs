@@ -142,10 +142,22 @@ async function expand(page, id) {
 async function customRelay(page, url) {
   await page.selectOption("#relay-select", "custom");
   await page.fill("#relay-url", url);
-  await Promise.all([
-    page.waitForNavigation({ waitUntil: "domcontentloaded" }),
-    page.press("#relay-url", "Enter"),
-  ]);
+  const reload = await page.evaluate((value) => {
+    const policy = document.querySelector("meta[data-csp-full]")?.content || "";
+    const originAllowed = (origin) => policy.split(";").some((part) => {
+      const words = part.trim().split(/\s+/);
+      return words[0] === "connect-src" && words.includes(origin);
+    });
+    const parsed = new URL(value);
+    const webSocket = `${parsed.protocol === "https:" ? "wss" : "ws"}://${parsed.host}`;
+    return !originAllowed(parsed.origin) || !originAllowed(webSocket);
+  }, url);
+  if (reload) {
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+      page.press("#relay-url", "Enter"),
+    ]);
+  } else await page.press("#relay-url", "Enter");
   await page.waitForFunction(() => window.__rhe !== undefined);
 }
 
@@ -1038,36 +1050,36 @@ async function customRelay(page, url) {
   check(/24 hand-picked live webcams/.test(await wf.page.textContent('[data-status="streams"]')), `streams: ${await wf.page.textContent('[data-status="streams"]')}`);
   // Nothing from YouTube or Windy's image servers before a click.
   check(wf.requests.filter((u) => /youtube|ytimg|imgproxy\.windy/.test(u)).length === 0, "webcams/streams: no YouTube or Windy image request before a click");
-  // Wait until a feature matching `pred` (JS expression over its properties `p`) is drawn, then click it.
-  const clickFeature = async (pg, layer, pred) => {
+  // Wait until a feature with the expected properties is drawn, then click it.
+  const clickFeature = async (pg, layer, expected) => {
     const pt = await pg
       .waitForFunction(
-        ([layer, pred]) => {
+        ([layer, expected]) => {
           const m = window.__rhe.map;
           // Only features whose spot is really the map (not under the panel or the details card).
           const canvas = m.getCanvas();
           const f = m.queryRenderedFeatures({ layers: [layer] }).find((x) => {
-            if (!new Function("p", `return ${pred}`)(x.properties)) return false;
+            if (!Object.entries(expected).every(([key, value]) => x.properties?.[key] === value)) return false;
             const pt = m.project(x.geometry.coordinates);
             return document.elementFromPoint(pt.x, pt.y) === canvas;
           });
           return f ? m.project(f.geometry.coordinates) : false;
         },
-        [layer, pred],
+        [layer, expected],
         { timeout: 15000 },
       )
       .then((h) => h.jsonValue(), () => null);
     if (pt) await pg.mouse.click(pt.x, pt.y);
     return pt;
   };
-  await clickFeature(wf.page, "webcams-dots", "p.n === 1 && p.active");
+  await clickFeature(wf.page, "webcams-dots", { n: 1, active: true });
   await sleep(500);
   const wcard = await wf.page.textContent("#details").catch(() => "");
   check(/Sample: harbour view/.test(wcard) && /updated/.test(wcard), `webcams fixture: click opens the camera card`);
   await wf.page.keyboard.press("Escape");
   await wf.page.evaluate(() => window.__rhe.map.jumpTo({ center: [-155.28, 19.41], zoom: 6 }));
   await sleep(1500);
-  await clickFeature(wf.page, "streams-icons", "p.video === 'ygQ1iv8iZr8'");
+  await clickFeature(wf.page, "streams-icons", { video: "ygQ1iv8iZr8" });
   await sleep(1000);
   const sframe = await wf.page.$eval("#details iframe", (f) => f.src).catch(() => "");
   check(/^https:\/\/www\.youtube-nocookie\.com\/embed\/ygQ1iv8iZr8\?autoplay=1&mute=1/.test(sframe), `streams: click plays the stream muted from youtube-nocookie (${sframe.slice(0, 70)})`);
@@ -1075,7 +1087,7 @@ async function customRelay(page, url) {
   check((await wf.page.$("#details iframe")) === null, "streams: closing the card removes the player");
   await wf.page.evaluate(() => window.__rhe.map.jumpTo({ center: [8.742, 41.922], zoom: 7 }));
   await sleep(800);
-  await clickFeature(wf.page, "streams-icons", "p.video === 'u89M4sHi0jA'");
+  await clickFeature(wf.page, "streams-icons", { video: "u89M4sHi0jA" });
   await sleep(500);
   check(
     (await wf.page.$("#details iframe")) === null && /Watch on YouTube/.test(await wf.page.textContent("#details")),
@@ -1090,7 +1102,7 @@ async function customRelay(page, url) {
   await dr.page.waitForFunction(() => /curated drives/.test(document.querySelector('[data-status="drives"]').textContent), null, { timeout: 10000 }).catch(() => {});
   check(/3 curated drives/.test(await dr.page.textContent('[data-status="drives"]')), `drives fixture: ${await dr.page.textContent('[data-status="drives"]')}`);
   check(dr.requests.filter((u) => /youtube|ytimg/.test(u)).length === 0, "drives fixture: no YouTube request before a click");
-  await clickFeature(dr.page, "drives-icons", "p.id === 'rotterdam-sample'");
+  await clickFeature(dr.page, "drives-icons", { id: "rotterdam-sample" });
   await sleep(800);
   const dframe = await dr.page.$eval("#details iframe", (f) => f.src).catch(() => "");
   check(/^https:\/\/www\.youtube-nocookie\.com\/embed\/aqz-KE-bpKQ\?autoplay=1&mute=1/.test(dframe), `drives fixture: click plays muted from youtube-nocookie (${dframe.slice(0, 70)})`);
@@ -1106,7 +1118,7 @@ async function customRelay(page, url) {
       .waitForFunction(() => /^[1-9][\d,]* webcams in view/.test(document.querySelector('[data-status="webcams"]').textContent), null, { timeout: 20000 })
       .then(() => true, () => false);
     check(wlOk, `webcams live (relay): ${await wl.page.textContent('[data-status="webcams"]')}`);
-    await clickFeature(wl.page, "webcams-dots", "p.n === 1 && p.active");
+    await clickFeature(wl.page, "webcams-dots", { n: 1, active: true });
     await wl.page.waitForFunction(() => document.querySelector("#details img.media")?.complete, null, { timeout: 15000 }).catch(() => {});
     const img = await wl.page.$eval("#details img.media", (i) => ({ src: i.src, w: i.naturalWidth, shown: i.getBoundingClientRect().width })).catch(() => null);
     check(!!img && /^https:\/\/imgproxy\.windy\.com\//.test(img.src) && img.w > 0, `webcams live: card shows Windy's picture (${img && `${img.w}px wide`})`);
