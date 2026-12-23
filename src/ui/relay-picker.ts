@@ -39,7 +39,9 @@ export function buildRelayPicker(): HTMLElement {
   };
 
   let check = 0;
+  let reloading = false;
   const ping = async () => {
+    if (reloading) return;
     const id = ++check;
     const url = relayUrl();
     note.textContent = `checking ${url}…`;
@@ -53,16 +55,30 @@ export function buildRelayPicker(): HTMLElement {
     note.classList.toggle("error", !ok);
   };
 
+  const updateRelay = (value: string): boolean => {
+    if (reloading) return false;
+    const result = setRelayUrl(value);
+    if (result === "reload") {
+      reloading = true;
+      note.textContent = "reloading to allow this relay…";
+      return false;
+    }
+    if (result === "invalid") {
+      note.textContent = "address must start with http:// or https://";
+      return false;
+    }
+    return true;
+  };
   sel.addEventListener("change", () => {
-    if (sel.value === "hosted") setRelayUrl(HOSTED_RELAY);
-    else if (sel.value === "local") setRelayUrl(LOCAL_RELAY);
+    let ready = true;
+    if (sel.value === "hosted") ready = updateRelay(HOSTED_RELAY);
+    else if (sel.value === "local") ready = updateRelay(LOCAL_RELAY);
     input.hidden = sel.value !== "custom";
     if (sel.value === "custom") input.focus();
-    else void ping();
+    else if (ready) void ping();
   });
   const applyCustom = () => {
-    if (setRelayUrl(input.value)) void ping();
-    else note.textContent = "address must start with http:// or https://";
+    if (updateRelay(input.value)) void ping();
   };
   input.addEventListener("change", applyCustom);
   input.addEventListener("keydown", (e) => e.key === "Enter" && applyCustom());

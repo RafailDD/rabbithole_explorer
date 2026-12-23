@@ -1,6 +1,6 @@
 import type { Map as MlMap } from "maplibre-gl";
-import { DataLayer, EMPTY, fetchJson, type FeatureCollection } from "./base";
-import { FEED_MODE, fixtureUrl } from "../config";
+import { DataLayer, EMPTY, type FeatureCollection } from "./base";
+import { oldMapsManifest, oldMapsPanelVisible, type OldMapEntry, type OldMapsManifest } from "./oldmaps-manifest";
 
 // Old scanned maps (step 23): georeferenced historical maps draped over the live map.
 // A manifest (public/oldmaps/manifest.json) lists maps with their image URL and the four
@@ -8,21 +8,6 @@ import { FEED_MODE, fixtureUrl } from "../config";
 // slider; images are drawn as <img> overlays re-projected on every map move (maplibre "image"
 // sources don't composite reliably in headless GL). Images are fetched client-side from
 // IIIF/public-domain hosts (CORS *), so no relay or key is involved.
-
-interface OldMapEntry {
-  id: string;
-  title: string;
-  year: number | string;
-  url: string; // image URL (IIIF image endpoint or direct file)
-  source: string; // human-readable source page
-  corners: [[number, number], [number, number], [number, number], [number, number]]; // NW, NE, SE, SW
-  enabled?: boolean;
-}
-
-interface OldMapsManifest {
-  maps: OldMapEntry[];
-  credits: string;
-}
 
 export class OldMapsLayer extends DataLayer {
   readonly id = "oldmaps";
@@ -35,37 +20,17 @@ export class OldMapsLayer extends DataLayer {
   private opacity = 0.75;
   private overlays = new Map<string, HTMLImageElement>();
 
-  constructor() {
-    super();
-    // Fetch the manifest even while disabled, so isPanelVisible() can unhide the row
-    // as soon as the manifest is known to have maps (panel hook is wired after build).
-    void fetchJson<OldMapsManifest>(
-      FEED_MODE === "fixtures" ? fixtureUrl("oldmaps-manifest-sample.json") : "oldmaps/manifest.json",
-      new AbortController().signal,
-    )
-      .then((m) => {
-        if (!this.manifest) {
-          this.manifest = m;
-          this.onPanelRefresh?.();
-        }
-      })
-      .catch(() => {});
-  }
-
   sourceIds(): string[] {
     return ["oldmaps"];
   }
 
   /** No maps curated yet → no panel row (avoids an empty "Old maps" entry). */
   isPanelVisible(): boolean {
-    return (this.manifest?.maps.length ?? 0) > 0;
+    return (this.manifest?.maps.length ?? 0) > 0 || oldMapsPanelVisible();
   }
 
   protected async load(signal: AbortSignal): Promise<FeatureCollection> {
-    this.manifest ??= await fetchJson<OldMapsManifest>(
-      FEED_MODE === "fixtures" ? fixtureUrl("oldmaps-manifest-sample.json") : "oldmaps/manifest.json",
-      signal,
-    );
+    this.manifest ??= await oldMapsManifest(signal);
     for (const m of this.manifest.maps) if (m.enabled) this.on.add(m.id);
     this.syncOverlays();
     this.populateSettings(); // panel rendered before the manifest arrived

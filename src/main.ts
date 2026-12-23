@@ -7,28 +7,8 @@ import "@fontsource/jetbrains-mono/latin-700.css";
 import "@fontsource/archivo-black/latin-400.css";
 import "@fontsource/press-start-2p/latin-400.css";
 import "./style.css";
-import { AircraftLayer } from "./layers/aircraft";
-import { AntennaLayer } from "./layers/antenna";
-import { AuroraLayer } from "./layers/aurora";
-import { AirQualityLayer } from "./layers/airq";
-import { RadiationLayer } from "./layers/radiation";
-import { GeocacheLayer } from "./layers/geocache";
-import { DrivesLayer } from "./layers/drives";
-import { BuoysLayer } from "./layers/buoys";
-import { CrimeLayer } from "./layers/crime";
-import { HistoryLayer } from "./layers/history";
-import { OldMapsLayer } from "./layers/oldmaps";
-import { DayNightLayer } from "./layers/daynight";
-import { FiresLayer } from "./layers/fires";
-import { LoraLayer } from "./layers/lora";
-import { QuakesLayer } from "./layers/quakes";
-import { RadarLayer } from "./layers/radar";
-import { SatellitesLayer } from "./layers/satellites";
-import { StreamsLayer } from "./layers/streams";
-import { WebcamsLayer } from "./layers/webcams";
-import { ShipsLayer } from "./layers/ships";
-import { TidesLayer } from "./layers/tides";
-import { VolcanoesLayer } from "./layers/volcanoes";
+import { LAYER_CATALOG } from "./layers/catalog";
+import { prefetchOldMapsManifest } from "./layers/oldmaps-manifest";
 import { LayerRegistry } from "./layers/registry";
 import { BASEMAPS, buildStyle, isDarkBasemap } from "./basemaps";
 import { BASEMAP_ENABLED, FEED_MODE } from "./config";
@@ -54,29 +34,8 @@ map.on("load", () => {
   addIcons(map, isDarkBasemap(basemapId));
 
   const registry = new LayerRegistry(map);
-  registry.register(new DayNightLayer()); // first = drawn underneath everything else
-  registry.register(new RadarLayer()); // above the night shade, under the point layers
-  registry.register(new AuroraLayer());
-  registry.register(new FiresLayer());
-  registry.register(new VolcanoesLayer());
-  registry.register(new AirQualityLayer());
-  registry.register(new RadiationLayer());
-  registry.register(new GeocacheLayer());
-  registry.register(new DrivesLayer());
-  registry.register(new CrimeLayer());
-  registry.register(new HistoryLayer());
-  registry.register(new OldMapsLayer());
-  registry.register(new BuoysLayer());
-  registry.register(new TidesLayer());
-  registry.register(new QuakesLayer());
-  registry.register(new LoraLayer());
-  registry.register(new SatellitesLayer());
-  registry.register(new WebcamsLayer());
-  registry.register(new StreamsLayer());
-  registry.register(new ShipsLayer());
-  const air = new AircraftLayer();
-  registry.register(air);
-  registry.register(new AntennaLayer(air));
+  for (const definition of LAYER_CATALOG) registry.register(definition);
+  prefetchOldMapsManifest(() => registry.onChange());
 
   const panel = document.getElementById("panel")!;
   const credits = document.getElementById("credits")!;
@@ -84,7 +43,7 @@ map.on("load", () => {
 
   // First visit: Earthquakes and Day/night (no key or relay needed). Returning visitors
   // keep their saved layers (URL ?layers= wins, then localStorage, then these defaults).
-  for (const id of initialLayerIds(["quakes", "night"])) registry.setEnabled(id, true);
+  for (const id of initialLayerIds(["quakes", "night"])) void registry.setEnabled(id, true);
   const panelView = buildPanel(panel, registry, openAbout);
   const tools = panel.querySelector("#layer-tools")!;
   tools.before(buildSearch(map));

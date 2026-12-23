@@ -1,4 +1,5 @@
 import { loadString, saveString } from "./storage";
+import { cspAllowsRelay } from "./csp";
 
 // Address of the rabbithole relay (worker/), shared by every layer that needs one (aircraft,
 // ships, webcams). Two ways to run the app:
@@ -18,14 +19,18 @@ export function relayUrl(): string {
   return loadString(KEY) || HOSTED_RELAY || LOCAL_RELAY;
 }
 
-/** Store a new address and tell the layers; returns false if it isn't an http(s) URL. */
-export function setRelayUrl(v: string): boolean {
+export function setRelayUrl(v: string): "ok" | "reload" | "invalid" {
   const url = v.trim().replace(/\/+$/, "");
-  if (!/^https?:\/\/[^/]+/.test(url)) return false;
-  if (url === relayUrl()) return true;
+  if (!/^https?:\/\/[^/]+/.test(url)) return "invalid";
+  if (url === relayUrl()) return "ok";
+  const allowed = cspAllowsRelay(url);
   saveString(KEY, url);
+  if (!allowed) {
+    window.location.reload();
+    return "reload";
+  }
   for (const fn of listeners) fn();
-  return true;
+  return "ok";
 }
 
 /** Called after the relay address changes (layers reconnect / refetch). */

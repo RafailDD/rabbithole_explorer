@@ -106,7 +106,9 @@ export class RadarLayer extends DataLayer {
     }
     this.sampled = false;
     const parsed = parseWeatherMaps(await fetchJson<unknown>(API, signal));
-    this.host = parsed.host;
+    const host = new URL(parsed.host);
+    if (host.origin !== "https://tilecache.rainviewer.com") throw new Error("RainViewer changed its tile host");
+    this.host = host.origin;
     this.frames = parsed.frames;
     // First load shows the newest frame; later polls keep the current position (playback).
     if (!this.loaded || this.frameIndex >= this.frames.length) this.frameIndex = Math.max(0, this.frames.length - 1);
