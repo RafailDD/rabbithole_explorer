@@ -19,7 +19,7 @@ const FOLD_KEY = "rhe.ui.panel";
 const GROUPS: [string, string[]][] = [
   ["Moving now", ["air", "ships", "sats"]],
   ["Earth", ["quakes", "volcanoes", "fires"]],
-  ["Weather and sea", ["radar", "aurora", "buoys", "tides", "airq", "night"]],
+  ["Weather and sea", ["radar", "aurora", "buoys", "tides", "airq", "radiation", "night"]],
   ["Look", ["webcams", "streams"]],
   ["Radio and other", ["lora", "mine", "crime"]],
   ["History", ["history", "oldmaps"]],
@@ -29,7 +29,7 @@ const GROUPS: [string, string[]][] = [
 const PRESETS: [string, string, string[]][] = [
   ["moving", "Moving now", ["air", "ships", "sats"]],
   ["earth", "Earth", ["quakes", "volcanoes", "fires"]],
-  ["weather", "Weather & sea", ["radar", "aurora", "buoys", "tides", "airq", "night"]],
+  ["weather", "Weather & sea", ["radar", "aurora", "buoys", "tides", "airq", "radiation", "night"]],
   ["look", "Look & radio", ["webcams", "streams", "lora"]],
 ];
 

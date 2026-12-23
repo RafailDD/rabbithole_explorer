@@ -78,6 +78,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const tides = { stations: 0, datagetter: 0, fixture: 0 };
   const emsc = { n: 0 };
   const airq = { relay: 0, fixture: 0 };
+  const safecast = { relay: 0, fixture: 0 };
   const crime = { police: 0, fixture: 0 };
   const hist = { manifest: 0, borders: 0, paleo: 0 };
   const oldmaps = { manifest: 0, img: 0 };
@@ -102,6 +103,8 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     if (/seismicportal\.eu/.test(r.url())) emsc.n++;
     if (/:8787\/air\/obs/.test(r.url())) airq.relay++;
     if (/airq-sample\.json/.test(r.url())) airq.fixture++;
+    if (/safecast\/obs/.test(r.url())) safecast.relay++;
+    if (/safecast-sample\.json/.test(r.url())) safecast.fixture++;
     if (/data\.police\.uk/.test(r.url())) crime.police++;
     if (/crime-sample\.json/.test(r.url())) crime.fixture++;
     if (/history-manifest-sample|history\/manifest/.test(r.url())) hist.manifest++;
@@ -122,7 +125,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     await page.waitForSelector(`input[data-layer="${id}"]`, { state: "visible", timeout: 15000 });
     await page.click(`input[data-layer="${id}"]`);
   }
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, crime, hist, oldmaps, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, safecast, crime, hist, oldmaps, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -455,6 +458,32 @@ async function expand(page, id) {
   check(/air-quality|relay|key|error/i.test(aqSt), `airq live without relay/key degrades gracefully (${aqSt})`);
   check(aql.errors.length === 0, `airq live: no console errors (${aql.errors.join(" | ")})`);
   await aql.ctx.close();
+
+  // 6p. Radiation (Safecast): fixtures draw devices coloured by count rate; a click shows the card.
+  const rad = await openPage(browser, "&feeds=fixtures&layers=radiation", "#9/51.95/4.1");
+  await rad.page.waitForFunction(() => /radiation devices/.test(document.querySelector('[data-status="radiation"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  await rad.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["radiation-points"] }).length > 0, null, { timeout: 10000 }).catch(() => {});
+  const radDrawn = await rad.page.evaluate(() => window.__rhe.map.queryRenderedFeatures({ layers: ["radiation-points"] }).length);
+  check(/5 radiation devices/.test(await rad.page.textContent('[data-status="radiation"]')) && radDrawn > 0, `radiation fixture: devices drawn (${await rad.page.textContent('[data-status="radiation"]')}, ${radDrawn} in view)`);
+  check(rad.safecast.fixture === 1 && rad.safecast.relay === 0, `radiation fixture: only the sample fetched (${rad.safecast.fixture}/${rad.safecast.relay})`);
+  const radPt = await rad.page.evaluate(() => {
+    const m = window.__rhe.map;
+    const f = m.queryRenderedFeatures({ layers: ["radiation-points"] })[0];
+    const p = m.project(f.geometry.coordinates);
+    return [Math.round(p.x), Math.round(p.y)];
+  });
+  await rad.page.mouse.click(radPt[0], radPt[1]);
+  await rad.page.waitForFunction(() => /Count rate/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 }).catch(() => {});
+  const radCard = await rad.page.textContent("#details");
+  check(/Count rate/.test(radCard) && /Safecast/.test(radCard), `radiation fixture: click card shows count rate (${(radCard || "").slice(0, 80)}…)`);
+  check(rad.errors.length === 0, `radiation fixture: no console errors (${rad.errors.join(" | ")})`);
+  await rad.ctx.close();
+  const radl = await openPage(browser, "&feeds=live&layers=radiation", "#9/51.95/4.1");
+  await sleep(2500);
+  const radSt = await radl.page.textContent('[data-status="radiation"]');
+  check(/radiation|relay|error/i.test(radSt), `radiation live without relay degrades gracefully (${radSt})`);
+  check(radl.errors.length === 0, `radiation live: no console errors (${radl.errors.join(" | ")})`);
+  await radl.ctx.close();
 
   // 7l. Crime (UK): fixtures aggregate into cells and suppress cells with < 5 incidents;
   // a click shows the per-category breakdown. Off/outside-UK makes no police.uk calls.

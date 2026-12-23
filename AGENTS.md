@@ -246,6 +246,7 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 25 | History readout now names the geological era (Precambrian…Quaternary) next to the Ma age | **Done in sandbox**, PR open |
 | 26 | History borders hover tooltip: country name + year (cshapes `name` property) | **Done in sandbox**, PR open |
 | 27 | History fix: "History" panel group (history + oldmaps, "Other" fallback for unmapped ids), Old maps row hidden while its manifest is empty (manifest now prefetched while disabled), paleo/oldmap overlays z-index below controls, two-segment slider (borders 1946–2026 linear + log-scale geological ages, year/age readout), smoke tests start all-off and click each panel checkbox + panel-clickable-while-history-on check; screenshots `docs/screenshots/history-{desktop,phone}.jpg` | **Done in sandbox** (build + 164 offline smoke checks), PR open |
+| 28 | Radiation layer (`radiation`): Safecast devices' newest measurements via relay `/safecast/obs/<w,s,e,n>` (api.safecast.org sends `access-control-allow-origin: safecast.org` only, so relayed; no key needed; 30-min cache, per-device latest in the view bbox), dots coloured by CPM, click card + hover tip. Fixture `public/fixtures/safecast-sample.json` (5 synthetic devices, Rotterdam). Needs `cd worker && npx wrangler deploy` for the new endpoint | **Done in sandbox** (build + worker tsc + 170 offline smoke checks), PR open |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 

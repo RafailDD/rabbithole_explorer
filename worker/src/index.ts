@@ -76,6 +76,11 @@ export default {
       if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
       return airObs(airq[1], env, origin!);
     }
+    const safecast = url.pathname.match(/^\/safecast\/obs\/(-?[\d.]+,-?[\d.]+,-?[\d.]+,-?[\d.]+)$/);
+    if (safecast) {
+      if (!allowed(origin, env)) return new Response("origin not allowed", { status: 403 });
+      return safecastObs(safecast[1], env, origin!);
+    }
     if (url.pathname === "/visit" || url.pathname === "/visitors") {
       // Visitor counter: page loads per country (from Cloudflare's CF-IPCountry header).
       // No IPs, cookies or IDs are stored — only per-country load counts.
@@ -96,7 +101,7 @@ export default {
       if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") return new Response("expected a WebSocket", { status: 426 });
       return env.SHIPS.get(env.SHIPS.idFromName(INSTANCE)).fetch(req);
     }
-    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /fires/area/csv/<source>/<w,s,e,n>/<days>, /buoys/obs, /airq/obs/<w,s,e,n>, /visit, /visitors, /health, /status", { status: 404 });
+    return new Response("rabbithole relay: /air/<feed>/<path>, /ships (WebSocket), /webcams/tile/z/x/y, /fires/area/csv/<source>/<w,s,e,n>/<days>, /buoys/obs, /airq/obs/<w,s,e,n>, /safecast/obs/<w,s,e,n>, /visit, /visitors, /health, /status", { status: 404 });
   },
 };
 
@@ -332,6 +337,51 @@ async function airObs(bbox: string, env: Env, origin: string): Promise<Response>
     const body = JSON.stringify({ type: "FeatureCollection", features });
     if (airqCache.size > 200) airqCache.clear(); // bounded memory
     airqCache.set(key, { at: Date.now(), body });
+    return new Response(body, { headers: { ...headers, "x-rhe-relay": "feed" } });
+  } catch (err) {
+    return new Response(JSON.stringify({ error: `upstream error: ${err instanceof Error ? err.message : String(err)}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
+  }
+}
+
+// ---- Radiation (Safecast) ----
+//
+// api.safecast.org sends `access-control-allow-origin: safecast.org` only, so browsers on our
+// origin may not read it: relay it. No key needed (public API). The view bbox becomes a
+// center+radius query on /measurements.json; per device we keep only the newest measurement.
+
+const SAFECAST = "https://api.safecast.org";
+const SAFECAST_CACHE_S = 1800;
+const safecastCache = new Map<string, { at: number; body: string }>();
+
+async function safecastObs(bbox: string, env: Env, origin: string): Promise<Response> {
+  const headers = { "content-type": "application/json", "access-control-allow-origin": origin, "access-control-expose-headers": "x-rhe-relay", vary: "origin", "cache-control": "no-store" };
+  const hit = safecastCache.get(bbox);
+  if (hit && Date.now() - hit.at < SAFECAST_CACHE_S * 1000) {
+    return new Response(hit.body, { headers: { ...headers, "x-rhe-relay": "feed" } });
+  }
+  try {
+    const [w, s, e, n] = bbox.split(",").map(Number);
+    const lat = (s + n) / 2, lon = (w + e) / 2;
+    const dLatKm = (n - s) * 111.2, dLonKm = (e - w) * 111.2 * Math.cos((lat * Math.PI) / 180);
+    const radiusKm = Math.max(10, Math.hypot(dLatKm, dLonKm) / 2 * 1.2);
+    const api = { accept: "application/json", "user-agent": USER_AGENT };
+    const res = await upstream(`${SAFECAST}/measurements.json?ll=${lat.toFixed(4)},${lon.toFixed(4)}&distance=${radiusKm.toFixed(0)}&limit=300`, env, { headers: api, signal: AbortSignal.timeout(20000) });
+    if (!res.ok) return new Response(JSON.stringify({ error: `Safecast HTTP ${res.status}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
+    const rows = (await res.json()) as { id: number; value?: number; unit?: string; captured_at?: string; latitude?: number; longitude?: number; device_id?: number }[];
+    const latest = new Map<number, typeof rows[number]>();
+    for (const m of rows) {
+      if (!m.device_id || !Number.isFinite(m.latitude) || !Number.isFinite(m.longitude) || typeof m.value !== "number") continue;
+      const prev = latest.get(m.device_id);
+      if (!prev || String(m.captured_at ?? "") > String(prev.captured_at ?? "")) latest.set(m.device_id, m);
+    }
+    const features = [...latest.values()].slice(0, 100).map((m) => ({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [m.longitude!, m.latitude!] },
+      properties: { device: m.device_id, cpm: m.value, unit: m.unit ?? "cpm", captured_at: m.captured_at ?? "" },
+    }));
+    const body = JSON.stringify({ type: "FeatureCollection", features });
+    if (safecastCache.size > 200) safecastCache.clear(); // bounded memory
+    safecastCache.set(bbox, { at: Date.now(), body });
     return new Response(body, { headers: { ...headers, "x-rhe-relay": "feed" } });
   } catch (err) {
     return new Response(JSON.stringify({ error: `upstream error: ${err instanceof Error ? err.message : String(err)}` }), { status: 502, headers: { ...headers, "x-rhe-relay": "error" } });
