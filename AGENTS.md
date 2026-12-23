@@ -255,6 +255,7 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 31 | Driving videos layer (`drives`, Look group + Look preset): hand-curated manifest `public/drives/manifest.json` (54 world cities seeded from Drive & Listen's public city list, coords from dr5hn/countries-states-cities-database, every video verified embeddable via YouTube oEmbed), one pin per city, click → card with lazy `youtube-nocookie.com` player (muted, autoplay, nothing loads before click) + channel credit + YouTube link. Checker `npm run drives` (oEmbed, `--write` stamps `checked`). Fixture `drives-sample.json` (3 synthetic Rotterdam entries). Curation rule: only embedding-allowed, scenic route drives (no dashcams with faces/plates); remove on creator request | **Done in sandbox** (build + 182 offline smoke checks + `npm run drives` 54/54), merged in PR #36 |
 | 32 | Drives manifest bulk-expanded 54 → 146 cities (all Drive & Listen cities with a matching ≥50k-population entry in the cities db, each oEmbed-verified; `npm run drives` 146/146) | **Done**, merged in PR #37 |
 | 33 | Docs hygiene: step table no longer says "PR open" for merged work — every row now names its merged PR (#7–#37) | **Done in sandbox** (docs only), PR open |
+| 34 | Drives manifest alias pass: +23 more cities (Washington DC, São Paulo, Frankfurt, Bangalore→Bengaluru, etc. matched via name aliases), 169 total, `npm run drives` 169/169 | **Done in sandbox**, PR open |
 
 ## Ideas backlog ("anything relating to a map is a candidate overlay")
 

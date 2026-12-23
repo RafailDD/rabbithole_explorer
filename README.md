@@ -34,7 +34,7 @@ graphics, with no accounts, no tracking and no ads.
 | LoRa gateways | [Packet Broker](https://mapper.packetbroker.net) | Daily snapshot; green = online. |
 | Webcams | [Windy](https://www.windy.com/webcams) | Latest picture and a 24 h timelapse for public webcams. |
 | Live video | Hand-picked public YouTube live webcams | Ports, airports, volcanoes, nature; nothing loads until you click. |
-| Driving videos | Hand-curated public YouTube city drives (146 cities) | One pin per city; click to play in privacy-enhanced mode (muted), creator credited. Nothing loads until you click. |
+| Driving videos | Hand-curated public YouTube city drives (169 cities) | One pin per city; click to play in privacy-enhanced mode (muted), creator credited. Nothing loads until you click. |
 | Day / night | Computed locally | Where the sun is up right now. |
 | My antenna (**draft**) | Your own ADS-B receiver | Compares what your own antenna hears with the public feeds ("heard by both", "only mine", "only public"). Stays on your computer. Not yet tested with real hardware. |
 

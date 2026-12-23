@@ -13,6 +13,16 @@
    "channel": "J Utah"
   },
   {
+   "id": "acapulco",
+   "city": "Acapulco",
+   "country": "Mexico",
+   "lat": 16.92222222,
+   "lng": -99.82083333,
+   "youtubeId": "qxNTIJea1_w",
+   "title": "Driving Tour in Acapulco, Mexico 2022 Is it Still Dangerous?",
+   "channel": "Virtual Tours Travel"
+  },
+  {
    "id": "ahmedabad",
    "city": "Ahmedabad",
    "country": "India",
@@ -103,6 +113,16 @@
    "channel": "J Utah"
   },
   {
+   "id": "aspen",
+   "city": "Aspen",
+   "country": "USA",
+   "lat": 39.1911,
+   "lng": -106.81754,
+   "youtubeId": "YuqSAPMwQYU",
+   "title": "Aspen 4K - Sunset Drive - USA",
+   "channel": "J Utah"
+  },
+  {
    "id": "athens",
    "city": "Athens",
    "country": "Greece",
@@ -120,6 +140,16 @@
    "lng": -84.38798,
    "youtubeId": "G7--akWeIEw",
    "title": "Atlanta 4K - Rich Neighborhoods - Driving Downtown - USA",
+   "channel": "J Utah"
+  },
+  {
+   "id": "atlantic-city",
+   "city": "Atlantic City",
+   "country": "USA",
+   "lat": 39.36415,
+   "lng": -74.42306,
+   "youtubeId": "PGxEADeE9W8",
+   "title": "Atlantic City 4K - Driving Downtown - Little Las Vegas",
    "channel": "J Utah"
   },
   {
@@ -143,6 +173,16 @@
    "channel": "J Utah"
   },
   {
+   "id": "bacolod",
+   "city": "Bacolod",
+   "country": "Philippines",
+   "lat": 8.1834,
+   "lng": 124.0248,
+   "youtubeId": "10cn0Bq_5p8",
+   "title": "Bacolod City, Lacson Street to Downtown Area Driving Tour in 4K. Negros Occidental, Philippines.",
+   "channel": "WanderWalk Tour"
+  },
+  {
    "id": "baguio",
    "city": "Baguio",
    "country": "Philippines",
@@ -161,6 +201,16 @@
    "youtubeId": "4tj9t_g1pHo",
    "title": "Baltimore 4K - East Coast Detroit - Driving Downtown - USA",
    "channel": "J Utah"
+  },
+  {
+   "id": "bangalore",
+   "city": "Bangalore",
+   "country": "India",
+   "lat": 12.97194,
+   "lng": 77.59369,
+   "youtubeId": "J9ncfUTq1qg",
+   "title": "4K Drive Hosur road | Electronic City to Silk Board | Bengaluru city tour",
+   "channel": "Travel with Phukans"
   },
   {
    "id": "barcelona",
@@ -213,6 +263,16 @@
    "channel": "ETC Dicas"
   },
   {
+   "id": "belxe9m",
+   "city": "Belxe9m",
+   "country": "Brazil",
+   "lat": -19.92083,
+   "lng": -43.93778,
+   "youtubeId": "RfqTtYd0PbE",
+   "title": "\ud83c\udde7\ud83c\uddf7 Driving Tour Belem - Brazil - 1080HD",
+   "channel": "Dash Cam Downtown"
+  },
+  {
    "id": "berlin",
    "city": "Berlin",
    "country": "Germany",
@@ -221,6 +281,16 @@
    "youtubeId": "r4I_4aP2Xd0",
    "title": "Driving in Berlin, Germany. \u0410\u0432\u0442\u043e \u043f\u0440\u043e\u0433\u0443\u043b\u043a\u0430 \u043f\u043e \u0411\u0435\u0440\u043b\u0438\u043d\u0443.",
    "channel": "OWS Berlin"
+  },
+  {
+   "id": "beverly-hills",
+   "city": "Beverly Hills",
+   "country": "USA",
+   "lat": 34.07362,
+   "lng": -118.40036,
+   "youtubeId": "Sn_z1uHmGJ8",
+   "title": "Driving Beverly Hills 4K HDR - Los Angeles USA",
+   "channel": "J Utah"
   },
   {
    "id": "bhopal",
@@ -261,6 +331,16 @@
    "youtubeId": "zxz4pFSJugY",
    "title": "Boston 4K - Winter Weekend Drive",
    "channel": "J Utah"
+  },
+  {
+   "id": "brasilia",
+   "city": "Brasilia",
+   "country": "Brazil",
+   "lat": -15.77972,
+   "lng": -47.92972,
+   "youtubeId": "BIORpfuXjGQ",
+   "title": "BRAS\u00cdLIA 4K - DRIVING TOUR - EIXO MONUMENTAL - Set/2023",
+   "channel": "Bras\u00edlia DF"
   },
   {
    "id": "brisbane",
@@ -313,6 +393,16 @@
    "channel": "erka001"
   },
   {
+   "id": "buenos-aires",
+   "city": "Buenos Aires",
+   "country": "Argentina",
+   "lat": 9.11667,
+   "lng": -83.25,
+   "youtubeId": "-TPJot7-HTs",
+   "title": "Buenos Aires 4K - Driving Downtown - Morning Drive",
+   "channel": "J Utah"
+  },
+  {
    "id": "cairo",
    "city": "Cairo",
    "country": "Egypt",
@@ -331,6 +421,16 @@
    "youtubeId": "e6INN6aA3oI",
    "title": "Driving Relax Brazil - Video 008 - 4K - Campinas/SP/BR - Downtown Tour",
    "channel": "Driving Relax Brazil"
+  },
+  {
+   "id": "cancun",
+   "city": "Cancun",
+   "country": "Mexico",
+   "lat": 21.17429,
+   "lng": -86.84656,
+   "youtubeId": "nOvtbcDdzwk",
+   "title": "Driving In Cancun Downtown [4K] | Quintana Roo | Mexico",
+   "channel": "Road Trip Insights"
   },
   {
    "id": "cape-town",
@@ -453,6 +553,16 @@
    "channel": "J Utah"
   },
   {
+   "id": "davos",
+   "city": "Davos",
+   "country": "Switzerland",
+   "lat": 46.80429,
+   "lng": 9.83723,
+   "youtubeId": "QCoGA2DYLjU",
+   "title": "Billionaire Resort - Davos 4K - Morning Drive",
+   "channel": "J Utah"
+  },
+  {
    "id": "delhi",
    "city": "Delhi",
    "country": "India",
@@ -543,6 +653,26 @@
    "channel": "Carr\u00e3o de Dois"
   },
   {
+   "id": "frankfurt",
+   "city": "Frankfurt",
+   "country": "Germany",
+   "lat": 50.11552,
+   "lng": 8.68417,
+   "youtubeId": "JSuWYeSs70Y",
+   "title": "Frankfurt 4K - Driving Downtown - Morning Drive - Germany",
+   "channel": "J Utah"
+  },
+  {
+   "id": "general-santos-city",
+   "city": "General Santos City",
+   "country": "Philippines",
+   "lat": 6.1374279,
+   "lng": 124.9927049,
+   "youtubeId": "_oAPmJWim0M",
+   "title": "\ud83c\uddf5\ud83c\udded Beautiful Roads, No Traffic City Drive | 2025 Gensan City Road Tour",
+   "channel": "Chester La Rosa TV"
+  },
+  {
    "id": "geneva",
    "city": "Geneva",
    "country": "Switzerland",
@@ -583,6 +713,16 @@
    "channel": "GoodMomo"
   },
   {
+   "id": "guatemala",
+   "city": "Guatemala",
+   "country": "Guatemala",
+   "lat": 14.64072,
+   "lng": -90.51327,
+   "youtubeId": "LZhQLPrwS64",
+   "title": "Conduciendo por la ciudad de Guatemala, 2022, zona 10, bulevar liberaci\u00f3n, tr\u00e9bol, hora pico",
+   "channel": "Daniel Garc\u00eda Barrueto"
+  },
+  {
    "id": "guwahati",
    "city": "Guwahati",
    "country": "India",
@@ -611,6 +751,16 @@
    "youtubeId": "BIyfybP2ep8",
    "title": "1 hour drive through Havana, Cuba 2018",
    "channel": "Andrei Luca"
+  },
+  {
+   "id": "herceg-novi",
+   "city": "Herceg Novi",
+   "country": "Montenegro",
+   "lat": 42.45306,
+   "lng": 18.53722,
+   "youtubeId": "Nfz9CEl7Xdk",
+   "title": "Taking a ferry from Kamenari to Lepetane | Herceg Novi, Tivat, Montenegro",
+   "channel": "Why Sit Home? / POV and 360\u00b0 Walks & Hikes"
   },
   {
    "id": "hollywood",
@@ -723,6 +873,16 @@
    "channel": "PM DRIVE"
   },
   {
+   "id": "joxe3o-pessoa",
+   "city": "Joxe3o Pessoa",
+   "country": "Brazil",
+   "lat": -7.115,
+   "lng": -34.86306,
+   "youtubeId": "gAcoDHhLw8w",
+   "title": "4k - Driving around Jo\u00e3o Pessoa (Para\u00edba, Brazil)",
+   "channel": "4k Free HD Videos"
+  },
+  {
    "id": "karachi",
    "city": "Karachi",
    "country": "Pakistan",
@@ -801,6 +961,16 @@
    "youtubeId": "ipjF2aPEyyE",
    "title": "Driving Las Vegas 4K HDR - Sunset On The Strip - USA",
    "channel": "J Utah"
+  },
+  {
+   "id": "lauterbrunnen",
+   "city": "Lauterbrunnen",
+   "country": "Switzerland",
+   "lat": 46.59307,
+   "lng": 7.90938,
+   "youtubeId": "J7YRIGFoOvI",
+   "title": "Driving in Switzerland \ud83d\ude99 \ud83c\udde8\ud83c\udded Driving Lauterbrunnen \u2022 POV driving 4K 60fps \u2022 Tourism Travel",
+   "channel": "ANOLIPA"
   },
   {
    "id": "lisbon",
@@ -901,6 +1071,16 @@
    "youtubeId": "ef-A87X6sDU",
    "title": "\u30104K UHD BEAUTIFUL MELBOURNE AUSTRALIA\u3011 Melbourne City CBD Morning Driving",
    "channel": "lala Australia"
+  },
+  {
+   "id": "metro-manila",
+   "city": "Metro Manila",
+   "country": "Philippines",
+   "lat": 14.5995,
+   "lng": 120.9842,
+   "youtubeId": "lImpN--5c1M",
+   "title": "Driving Metro Manila Marcos Highway C5 NAIA Roxas Blvd SM MOA Bay Pasay EDSA BGC #foryou video #ncap",
+   "channel": "Mike M. Production"
   },
   {
    "id": "mexico-city",
@@ -1083,6 +1263,16 @@
    "channel": "Urbane Jungler"
   },
   {
+   "id": "palm-beach",
+   "city": "Palm Beach",
+   "country": "USA",
+   "lat": -28.11694,
+   "lng": 153.46584,
+   "youtubeId": "1hi35BP6m_A",
+   "title": "Miami to Palm Beach 4K - Morning Drive - Scenic Coastal Route",
+   "channel": "J Utah"
+  },
+  {
    "id": "paris",
    "city": "Paris",
    "country": "France",
@@ -1173,6 +1363,16 @@
    "channel": "Anuj N"
   },
   {
+   "id": "querxe9taro",
+   "city": "Querxe9taro",
+   "country": "Mexico",
+   "lat": 20.72105,
+   "lng": -100.44738,
+   "youtubeId": "PHDTdQgVbBI",
+   "title": "CDMX \u2192 Quer\u00e9taro | Salida por Autopista Urbana Norte | Driving Mexico Road Trip #1",
+   "channel": "Viny Drives"
+  },
+  {
    "id": "recife",
    "city": "Recife",
    "country": "Brazil",
@@ -1233,6 +1433,16 @@
    "channel": "Full Ahead"
   },
   {
+   "id": "san-fernando-pampanga",
+   "city": "San Fernando, Pampanga",
+   "country": "Philippines",
+   "lat": 16.61666667,
+   "lng": 120.31666667,
+   "youtubeId": "hYqK_Q-DeVc",
+   "title": "SAN FERNANDO CITY The Provincial Capital of Pampanga, Philippines | Road Trip No. 16 | 4K",
+   "channel": "The Stroll Guys"
+  },
+  {
    "id": "san-francisco",
    "city": "San Francisco",
    "country": "USA",
@@ -1261,6 +1471,16 @@
    "youtubeId": "J7ONuy3XSd4",
    "title": "SANTO DOMINGO DRIVE\u30104K\u3011",
    "channel": "4K DRIVING VIDEOS"
+  },
+  {
+   "id": "sao-paulo",
+   "city": "Sao Paulo",
+   "country": "Brazil",
+   "lat": -23.5475,
+   "lng": -46.63611,
+   "youtubeId": "Ic2ERD7kt4o",
+   "title": "Sao Paulo 4K - Driving Downtown - Brazil",
+   "channel": "J Utah"
   },
   {
    "id": "seattle",
@@ -1441,6 +1661,16 @@
    "youtubeId": "afeQ09woEWE",
    "title": "Driving through Warsaw downtown / city centre (2018, full length, HD) - driving in Poland",
    "channel": "Love Driving Car"
+  },
+  {
+   "id": "washington-dc",
+   "city": "Washington DC",
+   "country": "USA",
+   "lat": 39.876324,
+   "lng": -86.142911,
+   "youtubeId": "dIHYeTVklu4",
+   "title": "Washington DC 4K - Driving Downtown - Summer 2024 - USA",
+   "channel": "J Utah"
   },
   {
    "id": "wuhan",
