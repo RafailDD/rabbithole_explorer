@@ -21,7 +21,7 @@
     "setup": "node tools/setup.mjs",
     "selfhost": "node tools/selfhost.mjs",
     "smoke": "NO_LIVE=1 node tools/smoke-test.cjs",
-    "test": "node --experimental-strip-types tools/test-geo.ts && node --experimental-strip-types tools/test-contracts.ts && node tools/test-feeds.mjs",
+    "test": "node --experimental-strip-types tools/test-geo.ts && node --experimental-strip-types tools/test-contracts.ts && node tools/test-feeds.mjs && node tools/test-feed-health-issue.mjs",
     "check": "npm run build && (cd worker && npx tsc --noEmit)",
     "check:live": "node tools/smoke-test.cjs"
   },

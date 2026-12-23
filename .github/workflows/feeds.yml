@@ -1,0 +1,123 @@
+name: Feed health
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      media:
+        description: Also check live streams and driving videos
+        type: boolean
+        default: false
+      publish:
+        description: Build and publish GitHub Pages with this report
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - "src/layers/**"
+      - "worker/**"
+      - "tools/check-feeds.mjs"
+      - "tools/check-streams.mjs"
+      - "tools/check-drives.mjs"
+      - "tools/feed-health-issue.mjs"
+      - ".github/workflows/feeds.yml"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: feed-health-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Feed health
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Restore consecutive-day state
+        if: github.event_name != 'pull_request'
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/feed-health
+          key: feed-health-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            feed-health-
+      - name: Initialise consecutive-day state
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p .cache/feed-health
+          if [ ! -f .cache/feed-health/state.json ]; then
+            printf '%s\n' '{"version":1,"feeds":{},"media":{},"issueNumber":null,"issueOpen":false,"lastGenerated":null}' > .cache/feed-health/state.json
+          fi
+      - name: Check every direct source and configured relay route
+        id: feeds
+        continue-on-error: true
+        run: npm run feeds -- --output public/data/feed-status.json
+        env:
+          RELAY_URL: ${{ vars.RELAY_URL }}
+      - name: Check live streams
+        if: ${{ (github.event_name == 'schedule' && github.event.schedule == '17 5 * * 1') || (github.event_name == 'workflow_dispatch' && inputs.media) }}
+        continue-on-error: true
+        run: npm run streams -- --json .cache/feed-health/stream-status.json
+      - name: Check driving videos
+        if: ${{ (github.event_name == 'schedule' && github.event.schedule == '17 5 * * 1') || (github.event_name == 'workflow_dispatch' && inputs.media) }}
+        continue-on-error: true
+        run: npm run drives -- --json .cache/feed-health/drive-status.json
+      - name: Update the single Feed health issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=(--state .cache/feed-health/state.json --feeds public/data/feed-status.json --repo "$GITHUB_REPOSITORY")
+          if [[ ( "${{ github.event_name }}" == "schedule" && "${{ github.event.schedule }}" == "17 5 * * 1" ) || ( "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.media }}" == "true" ) ]]; then
+            args+=(--streams .cache/feed-health/stream-status.json --drives .cache/feed-health/drive-status.json)
+          fi
+          node tools/feed-health-issue.mjs "${args[@]}"
+      - name: Save consecutive-day state
+        if: ${{ github.event_name != 'pull_request' && success() }}
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/feed-health
+          key: feed-health-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Refresh the daily LoRa snapshot
+        if: ${{ !github.event.repository.private && ((github.event_name == 'schedule' && github.event.schedule == '17 4 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
+        run: npm run gateways || echo "::warning::LoRa snapshot not refreshed; using the committed one"
+      - name: Build the site with the latest feed report
+        if: ${{ !github.event.repository.private && ((github.event_name == 'schedule' && github.event.schedule == '17 4 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
+        run: npm run build
+        env:
+          VITE_RELAY_URL: ${{ vars.RELAY_URL }}
+      - name: Run offline tests before publishing
+        if: ${{ !github.event.repository.private && ((github.event_name == 'schedule' && github.event.schedule == '17 4 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
+        run: npm test
+      - name: Keep the daily build for publishing
+        if: ${{ !github.event.repository.private && ((github.event_name == 'schedule' && github.event.schedule == '17 4 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Publish daily feed report
+    needs: check
+    if: ${{ !github.event.repository.private && ((github.event_name == 'schedule' && github.event.schedule == '17 4 * * *') || (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
