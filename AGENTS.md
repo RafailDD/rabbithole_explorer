@@ -27,8 +27,9 @@ then this file.**
   hardware owned, emails, keys, decoder recordings, quotes attributed to the owner). Personal
   context goes in the private notes repo, never here. Never put a model or agent product name in commits, code or docs.
 - Fixtures and examples use the Rotterdam area only.
-- MIT (`LICENSE`, RafailDD, 2026). Borrowed code under `vendor/<project>/` with a header naming
-  source file + commit, listed in `THIRD_PARTY_NOTICES.md`.
+- Original source code is MIT (`LICENSE`, RafailDD, 2026); **MIT does not cover third-party data**.
+  Borrowed code under `vendor/<project>/` with a header naming source file + commit, listed in
+  `THIRD_PARTY_NOTICES.md`. Data keeps its provider's licence.
 
 ## Product
 
@@ -73,7 +74,7 @@ stays **draft** until tested with real hardware.
 | Legal / ethics | Non-commercial, non-surveillance. **No military layer/filter, no owner names, no stored history, no search/watchlists/alerts by registration, tail or MMSI.** Short trails in memory only. Always-visible attribution line + "About the data" panel crediting every source (see `src/sources.ts`). |
 | Look (7 Nov, "more fun") | Mix of three reference sites: neo-brutalist base (cream grid paper `#fff8e5`, 3 px ink borders, hard offset shadows with no blur, Archivo Black / Space Grotesk / JetBrains Mono), friendlier rounded corners + chunky yellow buttons, Windows-3.1 navy title bars with a pixel font (Press Start 2P) on the panel and About. One neon colour per layer (`li[data-accent=<layer id>]` → `--accent`: swatch checkbox + tinted row when on). Shadows turn lime on dark/imagery maps (`<html data-map="dark">`, set in `main.ts` + basemap picker). Fonts self-hosted via `@fontsource/*` (OFL, `public/fonts-LICENSE.txt`), no font CDN. Map tiles unchanged. All in `src/style.css` tokens on `:root`. |
 | What's around here? (21) | Button + map click, right-click or long-press picks a point; "Use my location" asks the browser only when pressed. The point is never stored or put in the URL. One card lists what is near, sorted by distance with a compass direction: quakes ≤ 300 km, volcanoes ≤ 500 km, tide stations ≤ 200 km, LoRa gateways ≤ 30 km, satellites above the horizon (one tick in a short-lived reuse of the sat worker chunk), aurora chance overhead, aircraft ≤ 100 km and ships ≤ 50 km via the relay when it works. Rows fly to the item and turn on its layer; a failing source shows one short line and never blocks the others. All lookups are one-time (the ethics rule's button-press exception); fixtures mode reads the saved samples. Geo maths in `src/geo.ts`, unit-tested by `tools/test-geo.ts` (`npm test`). |
-| Licence | MIT + `THIRD_PARTY_NOTICES.md`. |
+| Licence | Original code MIT; data, fonts, tiles, images and videos keep their own licences + `THIRD_PARTY_NOTICES.md`. CShapes 2.0 data is **CC BY-NC-SA 4.0** (attribution, non-commercial, share-alike), not CC BY 4.0; PALEOMAP is CC BY 4.0. |
 
 ### Feed CORS status (step 0 probe, Chrome 155, 13 Oct 2026)
 
@@ -246,7 +247,7 @@ History before the public repo (PR numbers, dates) is in the private notes repo.
 | 20 | First visit and panel: Earthquakes + Day/night on by default, layer groups, pinned actives, compact off rows, filter box, turn-all-off, 4 presets, phone bottom sheet | **Done in sandbox** (build + offline smoke, 136 checks, screenshots at 1366x768 and 390x844), PR #23 into `develop` |
 | 21 | "What's around here?": pick a point (button/click, right-click, long-press, geolocation on press only), one card sorted by distance with direction, rows fly + enable their layer, geo unit tests | **Done in sandbox** (build + `npm test` 16 tests + offline smoke, 149 checks), PR #24 into `develop` |
 | 22 | History timeline layer (`history`): slider over deep time. Borders 1946→2020 from cshapes 2.0 GW topojson (per-change-year GeoJSON, ~10–20 km simplified, bundled); pre-1946 shows PALEOMAP PaleoAtlas rasters (CC BY 4.0, Zenodo 10596610) as a DOM image overlay re-projected on map move (maplibre image sources don't composite in headless GL). Data pipeline `tools/fetch-history.mjs` (full payload bundled: 36 ages + 48 border years (1946–2015, ~39 MB); regenerate with `node tools/fetch-history.mjs` (HISTORY_PRECISION=0.3)). Basemap toggle unchanged. PR #26 |
-| 22 | History timeline layer + fetch-history.mjs data pipeline (cshapes + PALEOMAP, CC BY 4.0) | **Done in sandbox** (build + 123 smoke checks + visual), PR #26 |
+| 22 | History timeline layer + fetch-history.mjs data pipeline (CShapes 2.0 data CC BY-NC-SA 4.0 + PALEOMAP CC BY 4.0; licence corrected in step 38) | **Done in sandbox** (build + 123 smoke checks + visual), PR #26 |
 | 23 | Old scanned maps layer (`oldmaps`): manifest-driven georeferenced IIIF/public-domain scans as DOM image overlays (per-map toggle + shared opacity), re-projected on map move. Production manifest ships empty; curate entries from Rumsey/LOC/Old Maps Online with NW/NE/SE/SW corners (their georeferencer export); fixture `oldmaps-manifest-sample.json` + synthetic `oldmap-sample.jpg` drive the smoke test. IIIF hosts were unreachable/captcha’d from the sandbox, so no unverified entries shipped. |
 | 23 | Old maps overlay engine (empty manifest + fixture) | **Done**, merged in PR #28 |
 | 24 | History timeline play button | **Done**, merged in PR #29 |

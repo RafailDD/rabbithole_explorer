@@ -1,7 +1,7 @@
 // Fetches the historical-map data for the "history" timeline layer:
 //  1. PALEOMAP PaleoAtlas rasters (CC BY 4.0, Zenodo 10596610) -> public/history/paleo/<age>ma.jpg
-//  2. cshapes 2.0 GW topojson (via the CRAN R package mirror) -> per-change-year GeoJSON
-//     public/history/borders/<year>.geojson, coordinates rounded to 0.02 deg
+//  2. CShapes 2.0 GW topojson (data CC BY-NC-SA 4.0, via the CRAN R package mirror)
+//     -> public/history/borders/<year>.geojson, coordinates rounded to 0.02 deg
 //  3. public/history/manifest.json listing ages, years and credits.
 // Run with normal internet:  node tools/fetch-history.mjs
 // PoC subset:                 HISTORY_SUBSET=1 node tools/fetch-history.mjs
@@ -16,6 +16,20 @@ const SUBSET = process.env.HISTORY_SUBSET === "1";
 
 const PALEO_ZIP = "https://zenodo.org/api/records/10596610/files/Scotese_PaleoAtlas_2016_v3.zip/content";
 const CSHAPES_TGZ = "https://cran.r-project.org/src/contrib/cshapes_2.0.tar.gz";
+const CSHAPES_CREDIT = "CShapes 2.0 (Schvitz et al., 2022), https://icr.ethz.ch/data/cshapes/, data CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/; simplified and reformatted, shared under the same licence";
+const CSHAPES_NOTICE = `CShapes 2.0 historical boundary data
+
+Attribution: Schvitz, Rüegger, Girardin, Cederman, Weidmann and Gleditsch (2022),
+"Mapping The International System, 1886-2017: The CShapes 2.0 Dataset",
+Journal of Conflict Resolution 66(1): 144-61.
+Source: https://icr.ethz.ch/data/cshapes/
+Licence: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+(CC BY-NC-SA 4.0), https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Changes: decoded from the CRAN R package TopoJSON, grouped by change year,
+converted to GeoJSON and simplified. The adapted data remains under CC BY-NC-SA 4.0.
+The project's MIT licence covers source code only, not this data.
+`;
 
 // Ages (Ma) to extract from the atlas. Full set is every map in the zip; subset keeps the PR small.
 const AGES = [0, 1, 4, 6, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 110, 120, 130, 145, 150, 165, 180, 200, 220, 250, 300, 350, 400, 450, 500, 540, 600, 750];
@@ -35,6 +49,7 @@ const fetchBuf = (url) => {
 async function main() {
   mkdirSync(join(OUT, "paleo"), { recursive: true });
   mkdirSync(join(OUT, "borders"), { recursive: true });
+  writeFileSync(join(OUT, "borders", "LICENSE.txt"), CSHAPES_NOTICE);
 
   // ---- 1. PaleoAtlas rasters ----
   console.log("paleo: downloading PaleoAtlas (58 MB)…");
@@ -129,7 +144,7 @@ async function main() {
     firstBorderYear: FIRST_BORDER_YEAR,
     credits: {
       paleo: "PALEOMAP PaleoAtlas for GPlates (Scotese), CC BY 4.0, via Zenodo 10596610",
-      borders: "cshapes 2.0 (Gleditsch & Ward state system), via the CRAN R package, data CC BY 4.0",
+      borders: CSHAPES_CREDIT,
     },
   };
   writeFileSync(join(OUT, "manifest.json"), JSON.stringify(manifest, null, 1));

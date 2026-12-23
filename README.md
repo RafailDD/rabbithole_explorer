@@ -28,13 +28,13 @@ graphics, with no accounts, no tracking and no ads.
 | Crime (UK) | [data.police.uk](https://data.police.uk/) | Latest month, aggregated to ~1 km areas; areas with fewer than 5 reported crimes are never shown. UK only, zoom to ≤ 2°. |
 | Radiation | [Safecast](https://safecast.org/) | Newest measurements in view, coloured only when the unit is CPM; every card shows the measurement date and age. Via the relay (Safecast's CORS doesn't cover this site). |
 | Geocaches | [OpenCaching.de](https://www.opencaching.de/) (OKAPI) | Caches near the map center, coloured by difficulty; click for type, D/T, size, founds and the provider's cache link. Owner names are never requested or shown. Via the relay (OKAPI needs a consumer key, kept server-side as `GEOCACHING_KEY`). |
-| Old maps | Manifest-driven (Rumsey / LOC / Old Maps Online) | Georeferenced historical map scans draped over the live map, per-map toggle + opacity. |
-| History timeline | [cshapes](https://www.cshapes.org/) + [PALEOMAP PaleoAtlas](https://www.earthbyte.org/) | A slider from today to 540 Ma: state borders 1946→today, continent maps further back, overlaid on the current basemap (which you can switch off). |
+| Old maps | Manifest-driven (Rumsey / LOC / Old Maps Online) | **Engine ready, no maps yet.** The overlay supports georeferenced scans, per-map toggle + opacity once maps are curated. |
+| History timeline | [CShapes 2.0](https://icr.ethz.ch/data/cshapes/) + [PALEOMAP PaleoAtlas](https://www.earthbyte.org/) | A slider from today to 540 Ma: state borders 1946→today (CShapes data CC BY-NC-SA 4.0), continent maps further back (PALEOMAP CC BY 4.0), overlaid on the current basemap. |
 | Satellites | [CelesTrak](https://celestrak.org) | Stations, GPS, weather and bright satellites, computed in your browser once a second. Click for the orbit track. |
 | LoRa gateways | [Packet Broker](https://mapper.packetbroker.net) | Daily snapshot; green = online. |
 | Webcams | [Windy](https://www.windy.com/webcams) | Latest picture and a 24 h timelapse for public webcams. |
 | Live video | Hand-picked public YouTube live webcams | Ports, airports, volcanoes, nature; nothing loads until you click. |
-| Driving videos | Hand-curated public YouTube city drives (176 cities) | One pin per city; click to play in privacy-enhanced mode (muted), creator credited. Nothing loads until you click. |
+| Driving videos | Public YouTube drives seeded from [Drive & Listen's public city list](https://driveandlisten.app/) | One labelled pin per city, country or region; click to play in privacy-enhanced mode (muted), creator credited. Nothing loads until you click. |
 | Day / night | Computed locally | Where the sun is up right now. |
 | My antenna (**draft**) | Your own ADS-B receiver | Compares what your own antenna hears with the public feeds ("heard by both", "only mine", "only public"). Stays on your computer. Not yet tested with real hardware. |
 
@@ -72,8 +72,8 @@ browser ──► your own ADS-B receiver on your network                (antenn
 
 ### 1. Use the hosted site
 
-Coming soon (GitHub Pages). Nothing to install; it uses a shared relay.
-Limitation: the aircraft feeds refuse requests from Cloudflare's shared servers, so on the
+The hosted site is live at <https://rafaildd.github.io/rabbithole_explorer/>. Nothing to install;
+it uses a shared relay. Limitation: the aircraft feeds refuse requests from Cloudflare's shared servers, so on the
 hosted site aircraft ask you to run your own relay (option 2). Ships, webcams and everything
 else work.
 
@@ -141,8 +141,9 @@ npm run build      # type-check + static build into dist/
 npm run gateways   # refresh the LoRa snapshot (public/data/lora-gateways.json)
 npm run feeds      # check every source and write public/data/feed-status.json
 npm run streams    # check that the hand-picked live streams are still live
-npm run drives     # check that the driving videos still exist and allow embedding
-npm test           # geo, raw provider contract, feed checker and issue-state tests
+npm run drives     # validate the manifest, then check that videos exist and allow embedding
+npm run drives:offline  # validate positions, names, IDs and duplicate pins without network
+npm test           # geo, provider contract, feed/issue and drive-manifest tests
 ```
 
 `.github/workflows/site.yml` type-checks and builds every push and pull request. Once the repository
@@ -162,12 +163,19 @@ TypeScript + Vite + MapLibre GL JS, no UI framework. `AGENTS.md` holds the detai
 
 ## Credits and licences
 
-Code: **MIT** (see `LICENSE`). Third-party code and data stored in this repository are listed in
-`THIRD_PARTY_NOTICES.md`.
+Original source code: **MIT** (see `LICENSE`). **MIT covers the code, not the data.** Third-party
+code, data, fonts, map tiles, images and videos retain their own licences; stored materials are
+listed in `THIRD_PARTY_NOTICES.md`.
 
 Data belongs to its providers and is shown with their attribution in the map's credit line and
 the in-app **About the data** panel. Notably: aircraft data © adsb.lol contributors (ODbL),
 map data © OpenStreetMap contributors (ODbL), Sentinel-2 cloudless by EOX (CC BY-NC-SA 4.0,
-non-commercial), webcams provided by [windy.com](https://www.windy.com/)
+non-commercial), and historical borders from [CShapes 2.0](https://icr.ethz.ch/data/cshapes/)
+(Schvitz et al., 2022), licensed **CC BY-NC-SA 4.0** — attribution, non-commercial use and
+share-alike required (<https://creativecommons.org/licenses/by-nc-sa/4.0/>). PALEOMAP rasters
+are CC BY 4.0. Webcams are provided by [windy.com](https://www.windy.com/)
 ([add a webcam](https://www.windy.com/webcams/add)); webcam pictures and videos belong to their
-operators and channels. This is a non-commercial hobby project.
+operators and channels. The driving-video list was seeded from
+[Drive & Listen's public city list](https://driveandlisten.app/), then selected and checked here;
+its videos and creator credits remain with their respective channels. This is a non-commercial
+hobby project.
