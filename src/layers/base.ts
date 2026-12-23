@@ -79,6 +79,8 @@ export abstract class DataLayer {
   private timer: number | undefined;
   private ctrl: AbortController | undefined;
   private lastLoad = 0;
+  lastSuccessfulUpdate = 0;
+  lastError: { at: number; message: string } | undefined;
   private frameTimer: number | undefined;
 
   get sourceId(): string {
@@ -197,11 +199,14 @@ export abstract class DataLayer {
       if (ctrl.signal.aborted) return;
       this.setData(fc);
       this.lastLoad = Date.now();
+      this.lastSuccessfulUpdate = this.lastLoad;
       this.status(`${this.describe(fc)} · ${new Date().toLocaleTimeString()}`);
       this.onPanelRefresh?.();
     } catch (err) {
       if (ctrl.signal.aborted) return; // cancelled by disable()/pause(): not an error
-      this.status(`error: ${err instanceof Error ? err.message : String(err)}`, true);
+      const message = err instanceof Error ? err.message : String(err);
+      this.lastError = { at: Date.now(), message };
+      this.status(`error: ${message}`, true);
     }
     if (this.ctrl === ctrl) this.ctrl = undefined;
     // A refreshSoon() during the request already armed the timer: keep it.
