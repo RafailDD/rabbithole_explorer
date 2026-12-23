@@ -13,6 +13,36 @@
    "channel": "J Utah"
   },
   {
+   "id": "ahmedabad",
+   "city": "Ahmedabad",
+   "country": "India",
+   "lat": 23.02579,
+   "lng": 72.58727,
+   "youtubeId": "xyoBbX2Fv-c",
+   "title": "4K Drive | Metro Rail update Ahmedabad | Manchester of India |",
+   "channel": "World Streets with Sourav"
+  },
+  {
+   "id": "albuquerque",
+   "city": "Albuquerque",
+   "country": "USA",
+   "lat": 35.08449,
+   "lng": -106.65114,
+   "youtubeId": "kW1D3G9dKU4",
+   "title": "Albuquerque Drive Part 1/2, New Mexico USA 4K - UHD",
+   "channel": "Full Ahead"
+  },
+  {
+   "id": "amritsar",
+   "city": "Amritsar",
+   "country": "India",
+   "lat": 31.626917,
+   "lng": 74.87704,
+   "youtubeId": "DHQv0oyCBmU",
+   "title": "Amritsar | Punjab \ud83c\uddee\ud83c\uddf3 | 4K Driving Tour",
+   "channel": "Dilawar Bedi"
+  },
+  {
    "id": "amsterdam",
    "city": "Amsterdam",
    "country": "Netherlands",
@@ -21,6 +51,56 @@
    "youtubeId": "_nS2FvZ0h2g",
    "title": "Amsterdam City Drive 4K - The Netherlands",
    "channel": "EmreDrives"
+  },
+  {
+   "id": "anchorage",
+   "city": "Anchorage",
+   "country": "USA",
+   "lat": 61.21806,
+   "lng": -149.90028,
+   "youtubeId": "-ygo8X77Jpk",
+   "title": "Anchorage Drive in 4K",
+   "channel": "Machine Bazi"
+  },
+  {
+   "id": "angeles-city",
+   "city": "Angeles City",
+   "country": "Philippines",
+   "lat": 15.1464935,
+   "lng": 120.4772176,
+   "youtubeId": "JyBEa-rROus",
+   "title": "Downtown Angeles City Driving Tour | Fields Avenue, Korea Town | 4K | Pampanga, Philippines",
+   "channel": "Tour From Home TV"
+  },
+  {
+   "id": "ankara",
+   "city": "Ankara",
+   "country": "Turkey",
+   "lat": 39.9034367,
+   "lng": 32.4331003,
+   "youtubeId": "xk8oDZydGp4",
+   "title": "Yolday\u0131z Ankara",
+   "channel": "Yolday\u0131z Ankara"
+  },
+  {
+   "id": "antalya",
+   "city": "Antalya",
+   "country": "Turkey",
+   "lat": 36.8980983,
+   "lng": 30.5532907,
+   "youtubeId": "pPQo2mgcdkg",
+   "title": "Antalya Driving Tour Part 1-Turkey Travel Guide 2019",
+   "channel": "Gezeyenti"
+  },
+  {
+   "id": "asheville",
+   "city": "Asheville",
+   "country": "USA",
+   "lat": 35.60095,
+   "lng": -82.55402,
+   "youtubeId": "A6B3KCt0zE0",
+   "title": "Driving Asheville 4K - Mountain Town Flood & Hurricane Damage - USA",
+   "channel": "J Utah"
   },
   {
    "id": "athens",
@@ -33,6 +113,56 @@
    "channel": "Cinematic Escapes"
   },
   {
+   "id": "atlanta",
+   "city": "Atlanta",
+   "country": "USA",
+   "lat": 33.749,
+   "lng": -84.38798,
+   "youtubeId": "G7--akWeIEw",
+   "title": "Atlanta 4K - Rich Neighborhoods - Driving Downtown - USA",
+   "channel": "J Utah"
+  },
+  {
+   "id": "auckland",
+   "city": "Auckland",
+   "country": "New Zealand",
+   "lat": -36.84853,
+   "lng": 174.76349,
+   "youtubeId": "HdEMxWMXgPQ",
+   "title": "New Zealand 4K - Driving Downtown - Auckland City",
+   "channel": "J Utah"
+  },
+  {
+   "id": "austin",
+   "city": "Austin",
+   "country": "USA",
+   "lat": 30.26715,
+   "lng": -97.74306,
+   "youtubeId": "usHPc9iGSME",
+   "title": "Austin Texas 4K - Sunset Drive - USA",
+   "channel": "J Utah"
+  },
+  {
+   "id": "baguio",
+   "city": "Baguio",
+   "country": "Philippines",
+   "lat": 16.41639,
+   "lng": 120.59306,
+   "youtubeId": "nIwszcnovqc",
+   "title": "Driving The Scenic Roads of Baguio City | Driving Tour | 4K | Philippines",
+   "channel": "Tour From Home TV"
+  },
+  {
+   "id": "baltimore",
+   "city": "Baltimore",
+   "country": "USA",
+   "lat": 39.2908816,
+   "lng": -76.610759,
+   "youtubeId": "4tj9t_g1pHo",
+   "title": "Baltimore 4K - East Coast Detroit - Driving Downtown - USA",
+   "channel": "J Utah"
+  },
+  {
    "id": "barcelona",
    "city": "Barcelona",
    "country": "Spain",
@@ -41,6 +171,16 @@
    "youtubeId": "hbYweUDbtxc",
    "title": "Barcelona in 4K - Night Drive - Spain",
    "channel": "Acerting Art"
+  },
+  {
+   "id": "basel",
+   "city": "Basel",
+   "country": "Switzerland",
+   "lat": 47.554722,
+   "lng": 7.590556,
+   "youtubeId": "xnOipFdTGFU",
+   "title": "Basel Switzerland 4K - Morning Drive - Driving Downtown",
+   "channel": "J Utah"
   },
   {
    "id": "beijing",
@@ -53,6 +193,26 @@
    "channel": "Cam\u770b\u4e16\u754c"
   },
   {
+   "id": "belfast",
+   "city": "Belfast",
+   "country": "Northern Ireland",
+   "lat": 54.59682,
+   "lng": -5.92541,
+   "youtubeId": "i60ikmOuwTY",
+   "title": "Belfast 4K - Rainy Day - Driving Downtown - Northern Ireland",
+   "channel": "J Utah"
+  },
+  {
+   "id": "belo-horizonte",
+   "city": "Belo Horizonte",
+   "country": "Brazil",
+   "lat": -19.92083,
+   "lng": -43.93778,
+   "youtubeId": "haO85uIk-Po",
+   "title": "Driving Tour - Belo Horizonte, Brazil - ASMR Driving Relaxing (no talking, no music) | ETC Dicas",
+   "channel": "ETC Dicas"
+  },
+  {
    "id": "berlin",
    "city": "Berlin",
    "country": "Germany",
@@ -61,6 +221,36 @@
    "youtubeId": "r4I_4aP2Xd0",
    "title": "Driving in Berlin, Germany. \u0410\u0432\u0442\u043e \u043f\u0440\u043e\u0433\u0443\u043b\u043a\u0430 \u043f\u043e \u0411\u0435\u0440\u043b\u0438\u043d\u0443.",
    "channel": "OWS Berlin"
+  },
+  {
+   "id": "bhopal",
+   "city": "Bhopal",
+   "country": "India",
+   "lat": 23.25469,
+   "lng": 77.40289,
+   "youtubeId": "Hag_ZMdT4ZI",
+   "title": "4K Drive on Bhopal\u2019s Express Highway | Clean City | Nomad Ambience",
+   "channel": "Nomad Ambience"
+  },
+  {
+   "id": "bhubaneswar",
+   "city": "Bhubaneswar",
+   "country": "India",
+   "lat": 20.27241,
+   "lng": 85.83385,
+   "youtubeId": "6WUdVxzlSRo",
+   "title": "Bhubaneswar : [4K] Drive | Kalinga Stadium Square to Infocity Square Patia | XIMB | NandanKanan Road",
+   "channel": "Nomadic AB"
+  },
+  {
+   "id": "bordeaux",
+   "city": "Bordeaux",
+   "country": "France",
+   "lat": 44.84044,
+   "lng": -0.5805,
+   "youtubeId": "b6J5LCdHIx4",
+   "title": "Drive through Bordeaux on a summer day - 4K",
+   "channel": "OmniTraveller"
   },
   {
    "id": "boston",
@@ -73,14 +263,54 @@
    "channel": "J Utah"
   },
   {
-   "id": "buenos-aires",
-   "city": "Buenos Aires",
-   "country": "Argentina",
-   "lat": 9.11667,
-   "lng": -83.25,
-   "youtubeId": "-TPJot7-HTs",
-   "title": "Buenos Aires 4K - Driving Downtown - Morning Drive",
+   "id": "brisbane",
+   "city": "Brisbane",
+   "country": "Australia",
+   "lat": -27.46794,
+   "lng": 153.02809,
+   "youtubeId": "9pPBmcKvFOc",
+   "title": "Driving Downtown - Brisbane 4K HDR - Australia - 2032 Olympics City",
    "channel": "J Utah"
+  },
+  {
+   "id": "bristol",
+   "city": "Bristol",
+   "country": "England",
+   "lat": 51.45523,
+   "lng": -2.59665,
+   "youtubeId": "Slf3WJ8gnuw",
+   "title": "Bristol 4K - Sunday Morning - Driving Downtown - England",
+   "channel": "J Utah"
+  },
+  {
+   "id": "bronx",
+   "city": "Bronx",
+   "country": "USA",
+   "lat": 40.82732,
+   "lng": -73.92357,
+   "youtubeId": "t4MbhQ3uIwE",
+   "title": "|4K| Driving in The Bronx to Manhattan via local Streets - New York City - USA - 2022",
+   "channel": "USA Thrill"
+  },
+  {
+   "id": "brooklyn",
+   "city": "Brooklyn",
+   "country": "USA",
+   "lat": 40.6501,
+   "lng": -73.94958,
+   "youtubeId": "yhCAWZlv_Sc",
+   "title": "Brooklyn 4K - Night Drive",
+   "channel": "J Utah"
+  },
+  {
+   "id": "budapest",
+   "city": "Budapest",
+   "country": "Hungary",
+   "lat": 47.49835,
+   "lng": 19.04045,
+   "youtubeId": "Sl-xj5Q1PYw",
+   "title": "Downtown Budapest Summer Drive Margaret Bridge, Vizafog\u00f3",
+   "channel": "erka001"
   },
   {
    "id": "cairo",
@@ -93,6 +323,16 @@
    "channel": "J Utah"
   },
   {
+   "id": "campinas",
+   "city": "Campinas",
+   "country": "Brazil",
+   "lat": -22.90556,
+   "lng": -47.06083,
+   "youtubeId": "e6INN6aA3oI",
+   "title": "Driving Relax Brazil - Video 008 - 4K - Campinas/SP/BR - Downtown Tour",
+   "channel": "Driving Relax Brazil"
+  },
+  {
    "id": "cape-town",
    "city": "Cape Town",
    "country": "South Africa",
@@ -103,6 +343,46 @@
    "channel": "J Utah"
   },
   {
+   "id": "cebu-city",
+   "city": "Cebu City",
+   "country": "Philippines",
+   "lat": 10.3,
+   "lng": 123.9,
+   "youtubeId": "w_3ESrIDIsE",
+   "title": "Cebu City Driving Tour | Mactan, Mandaue, Cebu City | Passing CCLEX Bridge | 4K HDR | Philippines",
+   "channel": "Tour From Home TV"
+  },
+  {
+   "id": "chandigarh",
+   "city": "Chandigarh",
+   "country": "India",
+   "lat": 30.73629,
+   "lng": 76.7884,
+   "youtubeId": "1NC8dXxuZ4g",
+   "title": "Chandigarh the planned city in 4k | Drive In chandigarh Vlog 4K | City Beautiful Chandigarh in 4K",
+   "channel": "Britindians \ud83e\uddff   British indian couple"
+  },
+  {
+   "id": "charleston",
+   "city": "Charleston",
+   "country": "USA",
+   "lat": 32.77657,
+   "lng": -79.93092,
+   "youtubeId": "6E4nF-jZ8uM",
+   "title": "Charleston 4K - Driving Downtown - Morning Drive - USA",
+   "channel": "J Utah"
+  },
+  {
+   "id": "chennai",
+   "city": "Chennai",
+   "country": "India",
+   "lat": 13.08784,
+   "lng": 80.27847,
+   "youtubeId": "MGnxdriKoGU",
+   "title": "OMR Drive | Chennai OMR Video Tour | Old Mahabalipuram Road Chennai Driving | Madhyakailash to Padur",
+   "channel": "Ragav Unboxing and Reviews"
+  },
+  {
    "id": "chicago",
    "city": "Chicago",
    "country": "USA",
@@ -110,6 +390,96 @@
    "lng": -87.65005,
    "youtubeId": "3ma3yXXc3V8",
    "title": "Chicago 4K - Sunset Drive - Driving Downtown",
+   "channel": "J Utah"
+  },
+  {
+   "id": "cincinnati",
+   "city": "Cincinnati",
+   "country": "USA",
+   "lat": 39.12711,
+   "lng": -84.51439,
+   "youtubeId": "G1I_PlmL_YA",
+   "title": "Driving Downtown - Cincinnati Ohio 4K HDR - USA",
+   "channel": "J Utah"
+  },
+  {
+   "id": "cleveland",
+   "city": "Cleveland",
+   "country": "USA",
+   "lat": 41.4995,
+   "lng": -81.69541,
+   "youtubeId": "qG5zAi_IBx0",
+   "title": "Driving Downtown - Cleveland 4K HDR - USA",
+   "channel": "J Utah"
+  },
+  {
+   "id": "columbus",
+   "city": "Columbus",
+   "country": "USA",
+   "lat": 39.96118,
+   "lng": -82.99879,
+   "youtubeId": "rwhkbttIrJs",
+   "title": "Columbus Ohio driving tour , The Capital of Ohio \\ driving downtown Columbus OH USA",
+   "channel": "TravelUSA_withme"
+  },
+  {
+   "id": "curitiba",
+   "city": "Curitiba",
+   "country": "Brazil",
+   "lat": -25.42778,
+   "lng": -49.27306,
+   "youtubeId": "xegZIesrRsQ",
+   "title": "CURITIBA \ud83d\ude99 \ud83c\udde7\ud83c\uddf7 Dirigindo Brasil [Driving Brazil] 4K",
+   "channel": "ANOLIPA"
+  },
+  {
+   "id": "dakar",
+   "city": "Dakar",
+   "country": "Senegal",
+   "lat": 14.6937,
+   "lng": -17.44406,
+   "youtubeId": "ajk4_rpTXJQ",
+   "title": "Virtual Driving Tour around Senegal\u30104K\u3011",
+   "channel": "Idris iris"
+  },
+  {
+   "id": "dallas",
+   "city": "Dallas",
+   "country": "USA",
+   "lat": 32.78306,
+   "lng": -96.80667,
+   "youtubeId": "glJoN8XXUjA",
+   "title": "Dallas 4K - Sunset Drive - Texas USA",
+   "channel": "J Utah"
+  },
+  {
+   "id": "delhi",
+   "city": "Delhi",
+   "country": "India",
+   "lat": 28.65195,
+   "lng": 77.23149,
+   "youtubeId": "_UlKnvXKUWE",
+   "title": "Driving in Delhi 4K - India",
+   "channel": "Keep On Driving"
+  },
+  {
+   "id": "denver",
+   "city": "Denver",
+   "country": "USA",
+   "lat": 39.73915,
+   "lng": -104.9847,
+   "youtubeId": "q-2sLKut66Q",
+   "title": "Denver 4K HDR - Driving Downtown - Colorado USA",
+   "channel": "J Utah"
+  },
+  {
+   "id": "detroit",
+   "city": "Detroit",
+   "country": "USA",
+   "lat": 42.33143,
+   "lng": -83.04575,
+   "youtubeId": "sv8WNIh-_w8",
+   "title": "Driving Detroit 4K HDR - Driving to the Rich Side of Detroit - USA",
    "channel": "J Utah"
   },
   {
@@ -133,6 +503,16 @@
    "channel": "Head out"
   },
   {
+   "id": "dunedin",
+   "city": "Dunedin",
+   "country": "New Zealand",
+   "lat": -45.87416,
+   "lng": 170.50361,
+   "youtubeId": "yJ5fyvDOy_Q",
+   "title": "Driving around Dunedin, New Zealand | Scenic Slow TV Road Trip (4K)",
+   "channel": "Slow TV - Drive New Zealand"
+  },
+  {
    "id": "edinburgh",
    "city": "Edinburgh",
    "country": "UK",
@@ -143,14 +523,74 @@
    "channel": "Virtual Travel Tour"
   },
   {
-   "id": "frankfurt",
-   "city": "Frankfurt",
-   "country": "Germany",
-   "lat": 50.11552,
-   "lng": 8.68417,
-   "youtubeId": "JSuWYeSs70Y",
-   "title": "Frankfurt 4K - Driving Downtown - Morning Drive - Germany",
+   "id": "faisalabad",
+   "city": "Faisalabad",
+   "country": "Pakistan",
+   "lat": 31.41554,
+   "lng": 73.08969,
+   "youtubeId": "86pCWUlzRlI",
+   "title": "\ud83c\uddf5\ud83c\uddf0 Faisalabad Pakistan | 4K Driving Tour |  Traffic in Faisalabad, Driving IN PAKISTAN, 4K60FPS",
+   "channel": "Trail of Beauty"
+  },
+  {
+   "id": "fortaleza",
+   "city": "Fortaleza",
+   "country": "Brazil",
+   "lat": -3.71722,
+   "lng": -38.54306,
+   "youtubeId": "0byXEnlkP6A",
+   "title": "Fortaleza, Cear\u00e1 - Brazil | 4K Driving Tour | Dirigindo em Fortaleza, Cear\u00e1 - Brasil",
+   "channel": "Carr\u00e3o de Dois"
+  },
+  {
+   "id": "geneva",
+   "city": "Geneva",
+   "country": "Switzerland",
+   "lat": 46.20222,
+   "lng": 6.14569,
+   "youtubeId": "w4rKX6uRT5I",
+   "title": "Geneva Switzerland 4K - Driving Downtown",
    "channel": "J Utah"
+  },
+  {
+   "id": "goa",
+   "city": "Goa",
+   "country": "India",
+   "lat": 13.69833333,
+   "lng": 123.48888889,
+   "youtubeId": "az7A4tJffyE",
+   "title": "[Full Version] Highways of India 4K Drive | Driving in Goa from Margao to Panaji | ASMR Sounds",
+   "channel": "Eye and I "
+  },
+  {
+   "id": "gold-coast",
+   "city": "Gold Coast",
+   "country": "Australia",
+   "lat": -28.00029,
+   "lng": 153.43088,
+   "youtubeId": "aLXit3vUmHs",
+   "title": "Gold Coast 4K - Australia's Miami - Driving Downtown",
+   "channel": "J Utah"
+  },
+  {
+   "id": "guadalajara",
+   "city": "Guadalajara",
+   "country": "Mexico",
+   "lat": 20.68333333,
+   "lng": -103.33333333,
+   "youtubeId": "6t3XkVX7dVk",
+   "title": "Driving in Guadalajara, M\u00e9xico",
+   "channel": "GoodMomo"
+  },
+  {
+   "id": "guwahati",
+   "city": "Guwahati",
+   "country": "India",
+   "lat": 26.1844,
+   "lng": 91.7458,
+   "youtubeId": "WgdrquhGrtQ",
+   "title": "Driving Guwahati City 4k / BaramaTo Guwahati/ guwahati india/ Northeast, Assam",
+   "channel": "Sweet Friends Channel"
   },
   {
    "id": "hamburg",
@@ -173,6 +613,76 @@
    "channel": "Andrei Luca"
   },
   {
+   "id": "hollywood",
+   "city": "Hollywood",
+   "country": "USA",
+   "lat": 34.09834,
+   "lng": -118.32674,
+   "youtubeId": "t4O3gRhEaII",
+   "title": "Hollywood 4K - Night Drive",
+   "channel": "J Utah"
+  },
+  {
+   "id": "houston",
+   "city": "Houston",
+   "country": "USA",
+   "lat": 29.76328,
+   "lng": -95.36327,
+   "youtubeId": "27Z5W2MVbRQ",
+   "title": "Driving Houston Texas 4K - Skyscrapers 26 Lane Highways & Uptown Galleria",
+   "channel": "J Utah"
+  },
+  {
+   "id": "hyderabad",
+   "city": "Hyderabad",
+   "country": "India",
+   "lat": 17.38405,
+   "lng": 78.45636,
+   "youtubeId": "NlBH2AcNv10",
+   "title": "DRIVING IN THE RICHEST NEIGHBORHOODS OF HYDERABAD | BANJARA, JUBILEE HILLS | MINDSPACE |ROADSOFINDIA",
+   "channel": "Sravan Rides"
+  },
+  {
+   "id": "ibiza",
+   "city": "Ibiza",
+   "country": "Spain",
+   "lat": 38.90883,
+   "lng": 1.43296,
+   "youtubeId": "uSr1Tz1I9IE",
+   "title": "Ibiza 4K - Island Road Trip - Scenic Drive",
+   "channel": "J Utah"
+  },
+  {
+   "id": "indianapolis",
+   "city": "Indianapolis",
+   "country": "USA",
+   "lat": 39.76838,
+   "lng": -86.15804,
+   "youtubeId": "TFzCuwg01Bo",
+   "title": "Driving Indianapolis 4K HDR - Downtown to Indianapolis Motor Speedway - USA",
+   "channel": "J Utah"
+  },
+  {
+   "id": "innsbruck",
+   "city": "Innsbruck",
+   "country": "Austria",
+   "lat": 47.26266,
+   "lng": 11.39454,
+   "youtubeId": "ScuXgcLAi_Y",
+   "title": "Innsbruck Austria 4K - Driving Downtown - Morning Drive",
+   "channel": "J Utah"
+  },
+  {
+   "id": "islamabad",
+   "city": "Islamabad",
+   "country": "Pakistan",
+   "lat": 33.72148,
+   "lng": 73.04329,
+   "youtubeId": "rorgMTUiDsQ",
+   "title": "Driving in Islamabad - The Capital of Pakistan | 4K Ultra HD",
+   "channel": "Roads & Clouds"
+  },
+  {
    "id": "istanbul",
    "city": "Istanbul",
    "country": "Turkey",
@@ -183,14 +693,24 @@
    "channel": "Gezeyenti"
   },
   {
-   "id": "jakarta",
-   "city": "Jakarta",
-   "country": "Indonesia",
-   "lat": -6.25,
-   "lng": 106.8,
-   "youtubeId": "3ekXQoPqgjI",
-   "title": "Driving Jakarta 4K - Worlds Fastest Sinking Megacity - Indonesia",
-   "channel": "J Utah"
+   "id": "jacksonville",
+   "city": "Jacksonville",
+   "country": "USA",
+   "lat": 30.33218,
+   "lng": -81.65565,
+   "youtubeId": "1YjvCCFFekQ",
+   "title": "Jacksonville Florida City Drive 4K -  Driving Florida's Largest City - Jax",
+   "channel": "The Travel Docket"
+  },
+  {
+   "id": "jaipur",
+   "city": "Jaipur",
+   "country": "India",
+   "lat": 27.0,
+   "lng": 76.0,
+   "youtubeId": "nm43FW0UTzk",
+   "title": "Driving in Jaipur (Ajmer Road) - Rajasthan, India",
+   "channel": "Keep On Driving"
   },
   {
    "id": "johannesburg",
@@ -213,6 +733,26 @@
    "channel": "Travel Explore & Discover "
   },
   {
+   "id": "kochi",
+   "city": "Kochi",
+   "country": "India",
+   "lat": 9.93988,
+   "lng": 76.26022,
+   "youtubeId": "DxJxfSnRvWU",
+   "title": "Driving in Kochi City on Sunday Lockdown day in May 2021 | 4K Driving Video in Indian City",
+   "channel": "The Indian Ambience"
+  },
+  {
+   "id": "kolkata",
+   "city": "Kolkata",
+   "country": "India",
+   "lat": 22.54111111,
+   "lng": 88.33777778,
+   "youtubeId": "lZ5hy5nsUro",
+   "title": "\"Driving Through Park Street, Kolkata - A Visual Journey\" - Formerly Calcutta | 4K",
+   "channel": "Travel Beast"
+  },
+  {
    "id": "kuala-lumpur",
    "city": "Kuala Lumpur",
    "country": "Malaysia",
@@ -220,6 +760,46 @@
    "lng": 101.68653,
    "youtubeId": "ePVXT8qOhJY",
    "title": "Driving Kuala Lumpur 4K  - KLCC Sunrise Downtown - Malaysia",
+   "channel": "J Utah"
+  },
+  {
+   "id": "kyiv",
+   "city": "Kyiv",
+   "country": "Ukraine",
+   "lat": 50.45466,
+   "lng": 30.5238,
+   "youtubeId": "x4Po5UKQKFo",
+   "title": "Kyiv City Drive: POV Driving Tour | 4K",
+   "channel": "The City Cruiser"
+  },
+  {
+   "id": "la-romana",
+   "city": "La Romana",
+   "country": "Dominican Republic",
+   "lat": 18.42733,
+   "lng": -68.97285,
+   "youtubeId": "_7KNSi1HMRI",
+   "title": "4K Driving in La Romana, Dominican Republic",
+   "channel": "Local POV"
+  },
+  {
+   "id": "lahore",
+   "city": "Lahore",
+   "country": "Pakistan",
+   "lat": 31.558,
+   "lng": 74.35071,
+   "youtubeId": "wNdrkMNAo70",
+   "title": "[4K] Drive from Lahore Cantonment to Nishat Hotel - Gulberg | Pakistan",
+   "channel": "Roads & Clouds"
+  },
+  {
+   "id": "las-vegas",
+   "city": "Las Vegas",
+   "country": "USA",
+   "lat": 36.17497,
+   "lng": -115.13722,
+   "youtubeId": "ipjF2aPEyyE",
+   "title": "Driving Las Vegas 4K HDR - Sunset On The Strip - USA",
    "channel": "J Utah"
   },
   {
@@ -231,6 +811,26 @@
    "youtubeId": "XA_bUMhnRWA",
    "title": "Portugal. Lisbon - Setubal. Driving in Real Time with Sound.",
    "channel": "Real-Time Car Travel"
+  },
+  {
+   "id": "liverpool",
+   "city": "Liverpool",
+   "country": "England",
+   "lat": 53.41058,
+   "lng": -2.97794,
+   "youtubeId": "M_q2cBP0xus",
+   "title": "Liverpool 4K - Driving Downtown - England Soccer",
+   "channel": "J Utah"
+  },
+  {
+   "id": "ljubljana",
+   "city": "Ljubljana",
+   "country": "Slovenia",
+   "lat": 46.05108,
+   "lng": 14.50513,
+   "youtubeId": "81QYzqYEsQQ",
+   "title": "Ljubljana Slovenia \ud83c\uddf8\ud83c\uddee 4K Drive",
+   "channel": "The Driver Real"
   },
   {
    "id": "london",
@@ -253,6 +853,16 @@
    "channel": "J Utah"
   },
   {
+   "id": "lyon",
+   "city": "Lyon",
+   "country": "France",
+   "lat": 45.74846,
+   "lng": 4.84671,
+   "youtubeId": "CPznPdz9xTo",
+   "title": "DRIVING LYON, FRANCE Part I, AUVERGNE-RH\u00d4NE-ALPES I 4K 60fps",
+   "channel": "Just Driving 4K"
+  },
+  {
    "id": "madrid",
    "city": "Madrid",
    "country": "Spain",
@@ -261,6 +871,26 @@
    "youtubeId": "SqAOQkuY3e0",
    "title": "[Spain Travel] 4K Night driving in Paracuellos de Jarama, Madrid, Spain",
    "channel": "\uc2a4\ud398\uc778\uc5b4\uac8c\uc778 by \ub300\ub2c8\ud55c"
+  },
+  {
+   "id": "makati",
+   "city": "Makati",
+   "country": "Philippines",
+   "lat": 14.5549,
+   "lng": 121.014,
+   "youtubeId": "-GrQl8D-fYk",
+   "title": "Makati City Night Driving Tour | Rockwell Center | 4K | Philippines",
+   "channel": "Tour From Home TV"
+  },
+  {
+   "id": "manila",
+   "city": "Manila",
+   "country": "Philippines",
+   "lat": 14.5995,
+   "lng": 120.9842,
+   "youtubeId": "2tfyoN70EHo",
+   "title": "Driving Manila 4K - Skyscraper Districts - Driving Downtown",
+   "channel": "J Utah"
   },
   {
    "id": "melbourne",
@@ -303,6 +933,36 @@
    "channel": "J Utah"
   },
   {
+   "id": "minneapolis",
+   "city": "Minneapolis",
+   "country": "USA",
+   "lat": 44.97997,
+   "lng": -93.26384,
+   "youtubeId": "-h1fMFqXmzY",
+   "title": "Minneapolis 4K60fps - Evening drive - Minnesota, USA",
+   "channel": "Sunday Driver"
+  },
+  {
+   "id": "monterrey",
+   "city": "Monterrey",
+   "country": "Mexico",
+   "lat": 25.62694444,
+   "lng": -100.28388889,
+   "youtubeId": "BkKN2mbkeR0",
+   "title": "Monterrey To Mazatlan Mexico in 4K | POV Relaxing Driving Video | DASH CAM",
+   "channel": "Driven Hard"
+  },
+  {
+   "id": "montevideo",
+   "city": "Montevideo",
+   "country": "Uruguay",
+   "lat": -34.90328,
+   "lng": -56.18816,
+   "youtubeId": "n-kd0VQCi1A",
+   "title": "4K DRIVE Montevideo Uruguay 4K video UY TRAVEL GoPro Hero 9",
+   "channel": "4K DRIVE"
+  },
+  {
    "id": "moscow",
    "city": "Moscow",
    "country": "Russia",
@@ -333,6 +993,36 @@
    "channel": "TheLejinad"
   },
   {
+   "id": "narita",
+   "city": "Narita",
+   "country": "Japan",
+   "lat": 35.78333,
+   "lng": 140.31667,
+   "youtubeId": "B87Hi8KXbEA",
+   "title": "Landing - Narita International Airport (NRT) - Narita Chiba Japan",
+   "channel": "J Utah"
+  },
+  {
+   "id": "nashville",
+   "city": "Nashville",
+   "country": "USA",
+   "lat": 36.16589,
+   "lng": -86.78444,
+   "youtubeId": "em1wb8hSfB8",
+   "title": "Nashville 4K - Skyscraper District - Driving Downtown",
+   "channel": "J Utah"
+  },
+  {
+   "id": "new-orleans",
+   "city": "New Orleans",
+   "country": "USA",
+   "lat": 29.95465,
+   "lng": -90.07507,
+   "youtubeId": "NUtj48pPPtw",
+   "title": "New Orleans Drive on a Cloudy Day Part 1/3, Louisiana USA 4K- UHD",
+   "channel": "Full Ahead"
+  },
+  {
    "id": "new-york-city",
    "city": "New York City",
    "country": "USA",
@@ -340,6 +1030,46 @@
    "lng": -74.00597,
    "youtubeId": "7HaJArMDKgI",
    "title": "Driving Downtown - New York City 4K - USA",
+   "channel": "J Utah"
+  },
+  {
+   "id": "niagara-falls",
+   "city": "Niagara Falls",
+   "country": "Canada",
+   "lat": 43.10012,
+   "lng": -79.06627,
+   "youtubeId": "ixZqi82EWsM",
+   "title": "Driving Niagara Falls 4K - Canada's Las Vegas - Driving Downtown",
+   "channel": "J Utah"
+  },
+  {
+   "id": "nice",
+   "city": "Nice",
+   "country": "France",
+   "lat": 43.70313,
+   "lng": 7.26608,
+   "youtubeId": "G4fNt-C2ZkA",
+   "title": "Scenic Drive From Nice City to Monaco - \ud83c\uddeb\ud83c\uddf7 France [4K HDR] Driving Tour",
+   "channel": "Wanderlust Travel Videos"
+  },
+  {
+   "id": "novosibirsk",
+   "city": "Novosibirsk",
+   "country": "Russia",
+   "lat": 55.0415,
+   "lng": 82.9346,
+   "youtubeId": "gu1Ol8Bdf6I",
+   "title": "Ambient driving in winter in central Russia Novosibirsk. Original sound without music ASMR",
+   "channel": "World of Roads"
+  },
+  {
+   "id": "orlando",
+   "city": "Orlando",
+   "country": "USA",
+   "lat": 28.53834,
+   "lng": -81.37924,
+   "youtubeId": "5vUF7hbhiAs",
+   "title": "Orlando 4K - Night Drive",
    "channel": "J Utah"
   },
   {
@@ -363,6 +1093,46 @@
    "channel": "J Utah"
   },
   {
+   "id": "philadelphia",
+   "city": "Philadelphia",
+   "country": "USA",
+   "lat": 39.95233,
+   "lng": -75.16379,
+   "youtubeId": "_L8xq9nnC3E",
+   "title": "Philadelphia 4K - Driving Downtown - Summer 2024 - USA",
+   "channel": "J Utah"
+  },
+  {
+   "id": "phoenix",
+   "city": "Phoenix",
+   "country": "USA",
+   "lat": 33.44838,
+   "lng": -112.07404,
+   "youtubeId": "c1Aty-0oQ44",
+   "title": "[4K] Phoenix \ud83c\uddfa\ud83c\uddf8, Downtown Arizona USA in Apr 2022 - Drive",
+   "channel": "GMC Blvd"
+  },
+  {
+   "id": "pittsburgh",
+   "city": "Pittsburgh",
+   "country": "USA",
+   "lat": 40.44062,
+   "lng": -79.99589,
+   "youtubeId": "U3Zxe80ysd4",
+   "title": "Driving Downtown - Pittsburgh 4K HDR - Night Drive",
+   "channel": "J Utah"
+  },
+  {
+   "id": "porto-alegre",
+   "city": "Porto Alegre",
+   "country": "Brazil",
+   "lat": -30.03283,
+   "lng": -51.23019,
+   "youtubeId": "szUbdr5gu38",
+   "title": "PORTO ALEGRE de noche #driving TOUR 2024  RIO GRANDE DO SUL - BRASIL",
+   "channel": "Ponta do Gi"
+  },
+  {
    "id": "prague",
    "city": "Prague",
    "country": "Czechia",
@@ -371,6 +1141,46 @@
    "youtubeId": "hGQqjJEnyJU",
    "title": "PRAGUE BY CAR: CITY TOUR",
    "channel": "Explorer"
+  },
+  {
+   "id": "presidente-prudente",
+   "city": "Presidente Prudente",
+   "country": "Brazil",
+   "lat": -22.12556,
+   "lng": -51.38889,
+   "youtubeId": "KMaUdIhxIIc",
+   "title": "#1 PRESIDENTE PRUDENTE 4K v1 Dirigir no Centro - Sao Paulo BRASIL UHD 4K DRIVE Driving Downtown",
+   "channel": "4k Driving Brasil"
+  },
+  {
+   "id": "puebla",
+   "city": "Puebla",
+   "country": "Mexico",
+   "lat": 19.0412967,
+   "lng": -98.2061996,
+   "youtubeId": "MoMs7cvazTc",
+   "title": "4K DRIVING TOUR PUEBLA M\u00c9XICO/ CENTRO HISTORICO/ RECORRIDO MANEJANDO 2022",
+   "channel": "Street Vlogs"
+  },
+  {
+   "id": "pune",
+   "city": "Pune",
+   "country": "India",
+   "lat": 18.51957,
+   "lng": 73.85535,
+   "youtubeId": "D_zKaUC5U4U",
+   "title": "4K Drive in Pune, India | Maharashtra's Cultural Capital",
+   "channel": "Anuj N"
+  },
+  {
+   "id": "recife",
+   "city": "Recife",
+   "country": "Brazil",
+   "lat": -8.05389,
+   "lng": -34.88111,
+   "youtubeId": "DT1m88iM5e0",
+   "title": "Recife - Orla/Seashore",
+   "channel": "Emilio Hon\u00f3rio"
   },
   {
    "id": "rio-de-janeiro",
@@ -393,6 +1203,36 @@
    "channel": "Stevie-B"
   },
   {
+   "id": "salvador",
+   "city": "Salvador",
+   "country": "Brazil",
+   "lat": -12.97111,
+   "lng": -38.51083,
+   "youtubeId": "CfulHFtHcsI",
+   "title": "Bahia, Brazil | Driving Salvador Coast",
+   "channel": "Slow Life | Low Profile"
+  },
+  {
+   "id": "samarkand",
+   "city": "Samarkand",
+   "country": "Uzbekistan",
+   "lat": 39.65417,
+   "lng": 66.95972,
+   "youtubeId": "GtIk6fXm1GE",
+   "title": "[4K] Driving around Samarkand (UZ)",
+   "channel": "Scaranta"
+  },
+  {
+   "id": "san-diego",
+   "city": "San Diego",
+   "country": "USA",
+   "lat": 32.71571,
+   "lng": -117.16472,
+   "youtubeId": "GTbaYiwtqtk",
+   "title": "San Diego Drive Part 1/6, California USA 4K - UHD",
+   "channel": "Full Ahead"
+  },
+  {
    "id": "san-francisco",
    "city": "San Francisco",
    "country": "USA",
@@ -401,6 +1241,36 @@
    "youtubeId": "PGMu_Z89Ao8",
    "title": "Driving Downtown - San Francisco 4K - USA",
    "channel": "J Utah"
+  },
+  {
+   "id": "santiago-de-los-caballeros",
+   "city": "Santiago de los Caballeros",
+   "country": "Dominican Republic",
+   "lat": 19.4517,
+   "lng": -70.69703,
+   "youtubeId": "jSUSjcmUaVU",
+   "title": "Driving Santiago Dominican Republic 4K \ud83c\udde9\ud83c\uddf4",
+   "channel": "NY Best DJ"
+  },
+  {
+   "id": "santo-domingo",
+   "city": "Santo Domingo",
+   "country": "Dominican Republic",
+   "lat": 18.47186,
+   "lng": -69.89232,
+   "youtubeId": "J7ONuy3XSd4",
+   "title": "SANTO DOMINGO DRIVE\u30104K\u3011",
+   "channel": "4K DRIVING VIDEOS"
+  },
+  {
+   "id": "seattle",
+   "city": "Seattle",
+   "country": "USA",
+   "lat": 47.60621,
+   "lng": -122.33207,
+   "youtubeId": "6kmWtd5uGfA",
+   "title": "Seattle 4K60fps - Driving Downtown - Washington, USA",
+   "channel": "Sunday Driver"
   },
   {
    "id": "seoul",
@@ -423,6 +1293,26 @@
    "channel": "J Utah"
   },
   {
+   "id": "sofia",
+   "city": "Sofia",
+   "country": "Bulgaria",
+   "lat": 42.69751,
+   "lng": 23.32415,
+   "youtubeId": "lccnrglxYhI",
+   "title": "Viofo A119S / (07) Driving in Sofia, BG",
+   "channel": "SinevaNet"
+  },
+  {
+   "id": "st-petersburg",
+   "city": "St. Petersburg",
+   "country": "Russia",
+   "lat": 27.77086,
+   "lng": -82.67927,
+   "youtubeId": "NHKehN_vjZM",
+   "title": "Driving in St. Petersburg 4K - Toll Road from the Airport",
+   "channel": "RussianPlus"
+  },
+  {
    "id": "stockholm",
    "city": "Stockholm",
    "country": "Sweden",
@@ -431,6 +1321,16 @@
    "youtubeId": "U_aQgRhbQ7k",
    "title": "Stockholm Nov 9, 2016 SNOW STORM OF THE CENTURY, city driving",
    "channel": "Mark A"
+  },
+  {
+   "id": "stuttgart",
+   "city": "Stuttgart",
+   "country": "Germany",
+   "lat": 48.78232,
+   "lng": 9.17702,
+   "youtubeId": "U4y3wQBwzAM",
+   "title": "Stuttgart Germany 4K - Morning Drive - Driving Downtown",
+   "channel": "J Utah"
   },
   {
    "id": "sydney",
@@ -451,6 +1351,46 @@
    "youtubeId": "P8Uh9f0EaU8",
    "title": "Driving Downtown - Taipei Taiwan 4K HDR",
    "channel": "J Utah"
+  },
+  {
+   "id": "tampa",
+   "city": "Tampa",
+   "country": "USA",
+   "lat": 27.94752,
+   "lng": -82.45843,
+   "youtubeId": "26_9x6sEj2Y",
+   "title": "Tampa 4K - Night Drive",
+   "channel": "J Utah"
+  },
+  {
+   "id": "tashkent",
+   "city": "Tashkent",
+   "country": "Uzbekistan",
+   "lat": 41.26465,
+   "lng": 69.21627,
+   "youtubeId": "tALwbe9X-7M",
+   "title": "[4K] Driving around Tashkent (UZ)",
+   "channel": "Scaranta"
+  },
+  {
+   "id": "tehran",
+   "city": "Tehran",
+   "country": "Iran",
+   "lat": 35.69439,
+   "lng": 51.42151,
+   "youtubeId": "J3uZ-IxEH38",
+   "title": "Tehran 4k HDR - Driving in Luxury Neighborhoods - IRAN \u0627\u06cc\u0631\u0627\u0646",
+   "channel": "Amin Vahid"
+  },
+  {
+   "id": "tel-aviv",
+   "city": "Tel Aviv",
+   "country": "Israel",
+   "lat": 32.08088,
+   "lng": 34.78057,
+   "youtubeId": "itE6jzH0caY",
+   "title": "Weekend Driving in Tel Aviv Israel 2020 \u05e0\u05d4\u05d9\u05d2\u05d4 \u05d1\u05e1\u05d5\u05e3 \u05d4\u05e9\u05d1\u05d5\u05e2 \u05d1\u05ea\u05dc \u05d0\u05d1\u05d9\u05d1",
+   "channel": "Discovering Israel"
   },
   {
    "id": "tokyo",
@@ -503,44 +1443,24 @@
    "channel": "Love Driving Car"
   },
   {
-   "id": "washington-dc",
-   "city": "Washington DC",
-   "country": "USA",
-   "lat": 38.89511,
-   "lng": -77.03637,
-   "youtubeId": "dIHYeTVklu4",
-   "title": "Washington DC 4K - Driving Downtown - Summer 2024 - USA",
-   "channel": "J Utah"
+   "id": "wuhan",
+   "city": "Wuhan",
+   "country": "China",
+   "lat": 30.5951051,
+   "lng": 114.2999353,
+   "youtubeId": "6USLukgez8g",
+   "title": "The Traffic Awakens (Chinese New Year) - Wuhan Streets in 4k - China",
+   "channel": "ExperienceCN"
   },
   {
-   "id": "seattle",
-   "city": "Seattle",
-   "country": "USA",
-   "lat": 47.60621,
-   "lng": -122.33207,
-   "youtubeId": "6kmWtd5uGfA",
-   "title": "Seattle 4K60fps - Driving Downtown - Washington, USA",
-   "channel": "Sunday Driver"
-  },
-  {
-   "id": "san-diego",
-   "city": "San Diego",
-   "country": "USA",
-   "lat": 32.71571,
-   "lng": -117.16472,
-   "youtubeId": "GTbaYiwtqtk",
-   "title": "San Diego Drive Part 1/6, California USA 4K - UHD",
-   "channel": "Full Ahead"
-  },
-  {
-   "id": "philadelphia",
-   "city": "Philadelphia",
-   "country": "USA",
-   "lat": 39.95233,
-   "lng": -75.16379,
-   "youtubeId": "_L8xq9nnC3E",
-   "title": "Philadelphia 4K - Driving Downtown - Summer 2024 - USA",
-   "channel": "J Utah"
+   "id": "yekaterinburg",
+   "city": "Yekaterinburg",
+   "country": "Russia",
+   "lat": 56.8519,
+   "lng": 60.6122,
+   "youtubeId": "nqQGiYtHg-A",
+   "title": "Driving in -20C/-4F. City life as usual",
+   "channel": "RussianPlus"
   }
  ]
 }
