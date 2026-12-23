@@ -79,6 +79,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
   const emsc = { n: 0 };
   const airq = { relay: 0, fixture: 0 };
   const safecast = { relay: 0, fixture: 0 };
+  const geo = { relay: 0, fixture: 0 };
   const crime = { police: 0, fixture: 0 };
   const hist = { manifest: 0, borders: 0, paleo: 0 };
   const oldmaps = { manifest: 0, img: 0 };
@@ -105,6 +106,8 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     if (/airq-sample\.json/.test(r.url())) airq.fixture++;
     if (/safecast\/obs/.test(r.url())) safecast.relay++;
     if (/safecast-sample\.json/.test(r.url())) safecast.fixture++;
+    if (/geocache\/near/.test(r.url())) geo.relay++;
+    if (/geocache-sample\.json/.test(r.url())) geo.fixture++;
     if (/data\.police\.uk/.test(r.url())) crime.police++;
     if (/crime-sample\.json/.test(r.url())) crime.fixture++;
     if (/history-manifest-sample|history\/manifest/.test(r.url())) hist.manifest++;
@@ -125,7 +128,7 @@ async function openPage(browser, query, hash = "", withBasemap = false) {
     await page.waitForSelector(`input[data-layer="${id}"]`, { state: "visible", timeout: 15000 });
     await page.click(`input[data-layer="${id}"]`);
   }
-  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, safecast, crime, hist, oldmaps, requests });
+  return Object.assign(state, { ctx, page, errors, hits, proxy, usgs, dec, sat, tiles, lora, rain, ovation, fires, volc, buoys, vis, tides, emsc, airq, safecast, geo, crime, hist, oldmaps, requests });
 }
 
 const isChecked = (page) => page.isChecked('input[data-layer="mine"]');
@@ -243,9 +246,9 @@ async function expand(page, id) {
     // Preset "Earth" switches on quakes, volcanoes and wildfires (additive).
     await fv.page.click('.preset[data-preset="earth"]');
     await sleep(600);
-    check((await checked("quakes")) && (await checked("volcanoes")) && (await checked("fires")) && !(await checked("air")), "preset Earth: quakes + volcanoes + wildfires on, others kept");
+    check((await checked("quakes")) && (await checked("volcanoes")) && (await checked("fires")) && (await checked("geocache")) && !(await checked("air")), "preset Earth: quakes + volcanoes + wildfires + geocaches on, others kept");
     const pinned2 = await fv.page.$$eval("#layers-pinned li input", (ls) => ls.map((l) => l.dataset.layer));
-    check(pinned2.length === 3, `preset Earth: 3 layers pinned (${pinned2})`);
+    check(pinned2.length === 4, `preset Earth: 4 layers pinned (${pinned2})`);
     // Returning visitor: the saved layers win over the defaults (bare address, no ?layers=).
     await fv.page.goto(`${BASE}?basemap=none&feeds=fixtures`);
     await fv.page.waitForFunction(() => window.__rhe !== undefined);
@@ -484,6 +487,32 @@ async function expand(page, id) {
   check(/radiation|relay|error/i.test(radSt), `radiation live without relay degrades gracefully (${radSt})`);
   check(radl.errors.length === 0, `radiation live: no console errors (${radl.errors.join(" | ")})`);
   await radl.ctx.close();
+
+  // 6q. Geocaches (OpenCaching via relay): fixtures draw caches coloured by difficulty; click shows the card.
+  const gc = await openPage(browser, "&feeds=fixtures&layers=geocache", "#9/51.95/4.1");
+  await gc.page.waitForFunction(() => /geocaches in view/.test(document.querySelector('[data-status="geocache"]').textContent), null, { timeout: 10000 }).catch(() => {});
+  await gc.page.waitForFunction(() => window.__rhe.map.queryRenderedFeatures({ layers: ["geocache-points"] }).length > 0, null, { timeout: 10000 }).catch(() => {});
+  const gcDrawn = await gc.page.evaluate(() => window.__rhe.map.queryRenderedFeatures({ layers: ["geocache-points"] }).length);
+  check(/5 geocaches/.test(await gc.page.textContent('[data-status="geocache"]')) && gcDrawn > 0, `geocache fixture: caches drawn (${await gc.page.textContent('[data-status="geocache"]')}, ${gcDrawn} in view)`);
+  check(gc.geo.fixture === 1 && gc.geo.relay === 0, `geocache fixture: only the sample fetched (${gc.geo.fixture}/${gc.geo.relay})`);
+  const gcPt = await gc.page.evaluate(() => {
+    const m = window.__rhe.map;
+    const f = m.queryRenderedFeatures({ layers: ["geocache-points"] })[0];
+    const p = m.project(f.geometry.coordinates);
+    return [Math.round(p.x), Math.round(p.y)];
+  });
+  await gc.page.mouse.click(gcPt[0], gcPt[1]);
+  await gc.page.waitForFunction(() => /Founds/.test(document.querySelector("#details")?.textContent || ""), null, { timeout: 10000 }).catch(() => {});
+  const gcCard = await gc.page.textContent("#details");
+  check(/Founds/.test(gcCard) && /OpenCaching/.test(gcCard), `geocache fixture: click card shows cache details (${(gcCard || "").slice(0, 80)}…)`);
+  check(gc.errors.length === 0, `geocache fixture: no console errors (${gc.errors.join(" | ")})`);
+  await gc.ctx.close();
+  const gcl = await openPage(browser, "&feeds=live&layers=geocache", "#9/51.95/4.1");
+  await sleep(2500);
+  const gcSt = await gcl.page.textContent('[data-status="geocache"]');
+  check(/geocaches|relay|key|error/i.test(gcSt), `geocache live without relay/key degrades gracefully (${gcSt})`);
+  check(gcl.errors.length === 0, `geocache live: no console errors (${gcl.errors.join(" | ")})`);
+  await gcl.ctx.close();
 
   // 7l. Crime (UK): fixtures aggregate into cells and suppress cells with < 5 incidents;
   // a click shows the per-category breakdown. Off/outside-UK makes no police.uk calls.
