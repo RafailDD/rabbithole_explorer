@@ -9,8 +9,9 @@
 //                                                                 ▼ when nobody is watching
 //
 // A Durable Object is a single long-lived instance with memory: like one shared peripheral
-// that every request is routed to. Nothing is stored on disk; ships are kept in memory for
-// 30 minutes at most (no history), and no viewer data is logged.
+// that every request is routed to. Ships are kept in memory for 30 minutes at most (no history).
+// Only visitor-country counters and UTC-day provider budgets use its SQLite storage; no raw IP
+// addresses or viewer data are stored or logged.
 
 import {
   geocacheSearchUrl,
@@ -425,7 +426,8 @@ async function buoyObs(env: Env, origin: string): Promise<Response> {
 //
 // OpenAQ sends no CORS header and requires an X-API-Key, so the page cannot call it directly:
 // the browser asks for one bounding box, we inject the key, simplify to GeoJSON and cache 30 min.
-// Locations in the bbox (limit 50), then the latest values per location (limit 20, parallel).
+// Locations in the bbox (limit 50), then latest values per location (limit 20, parallel).
+// Parameter-latest has no documented bbox parameter, so it cannot replace these calls.
 
 const OPENAQ = "https://api.openaq.org/v3";
 const DEFAULT_AIR_CACHE_S = 1800;
