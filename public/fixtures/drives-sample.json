@@ -1,5 +1,5 @@
 {"drives":[
-{"id":"rotterdam-sample","city":"Rotterdam","country":"Netherlands","lat":51.9225,"lng":4.4792,"youtubeId":"aqz-KE-bpKQ","title":"Rotterdam 4K drive (sample)","channel":"Sample Channel"},
+{"id":"rotterdam-sample","city":"Rotterdam","country":"Netherlands","label":"Rotterdam (city), Netherlands","lat":51.9225,"lng":4.4792,"youtubeId":"aqz-KE-bpKQ","title":"Rotterdam 4K drive (sample)","channel":"Sample Channel"},
 {"id":"delft-sample","city":"Delft","country":"Netherlands","lat":52.0116,"lng":4.3571,"youtubeId":"dQw4w9WgXcQ","title":"Delft canals drive (sample)","channel":"Sample Channel"},
 {"id":"den-haag-sample","city":"The Hague","country":"Netherlands","lat":52.0705,"lng":4.3007,"youtubeId":"eKFTSSKCzWA","title":"Den Haag boulevard drive (sample)","channel":"Sample Channel"}
 ]}

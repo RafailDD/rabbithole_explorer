@@ -1079,6 +1079,7 @@ async function expand(page, id) {
   const dframe = await dr.page.$eval("#details iframe", (f) => f.src).catch(() => "");
   check(/^https:\/\/www\.youtube-nocookie\.com\/embed\/aqz-KE-bpKQ\?autoplay=1&mute=1/.test(dframe), `drives fixture: click plays muted from youtube-nocookie (${dframe.slice(0, 70)})`);
   check(/Rotterdam 4K drive/.test(await dr.page.textContent("#details")), "drives fixture: card names the video");
+  check(/Rotterdam \(city\), Netherlands/.test(await dr.page.textContent("#details")), "drives fixture: card uses the explicit place label");
   await dr.page.keyboard.press("Escape");
   check((await dr.page.$("#details iframe")) === null, "drives fixture: closing the card removes the player");
   check(dr.errors.length === 0, `drives fixture: no console errors (${dr.errors.join(" | ")})`);

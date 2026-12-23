@@ -131,7 +131,8 @@ Windy's free plan allows 300 requests per minute, which is plenty for one person
 | Step | Status |
 | --- | --- |
 | 36 — real provider contracts | **Live tested** for open provider captures and zoomed-in Safecast in the browser; **offline tested** for keyed/blocked routes. Contract tests and 182 offline browser checks pass. Merged in PR #41. |
-| 37 — feed health | **Live tested** for 20 open direct sources (20 OK, 6 key-only SKIPPED on 23 Dec 2026) and open local-relay routes; **offline tested** for keyed/blocked routes, issue transitions and the browser Data status table. Build, worker type check, all unit/contract tests and 185 offline browser checks pass. Scheduled Actions and weekly video checks have not run yet. |
+| 37 — feed health | **Live tested** for 20 open direct sources (20 OK, 6 key-only SKIPPED on 23 Dec 2026) and open local-relay routes; **offline tested** for keyed/blocked routes, issue transitions and the browser Data status table. Build, worker type check, all unit/contract tests and 185 offline browser checks pass. Scheduled Actions and weekly video checks have not run yet. Merged in PR #42. |
+| 38 — correct data and credits | **Live tested** for nine Nominatim coordinate corrections, the ETH CShapes licence page and the hosted URL; **offline tested** for all 175 drive entries, 9 manifest-validator tests and 186 browser checks. CShapes is now credited as CC BY-NC-SA 4.0; MIT covers code only. Build, worker type check, all tests and offline manifest validation pass. Full live YouTube recheck not run. |
 
 ## Development
 
