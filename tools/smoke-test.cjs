@@ -563,7 +563,9 @@ async function expand(page, id) {
       for (const ring of polys[0]) {
         const lngs = ring.map((c) => c[0]), lats = ring.map((c) => c[1]);
         const p = m.project([(Math.min(...lngs) + Math.max(...lngs)) / 2, (Math.min(...lats) + Math.max(...lats)) / 2]);
-        if (p.x > 430 && p.x < 1200 && p.y > 100 && p.y < 700) return [Math.round(p.x), Math.round(p.y)];
+        const x = Math.round(p.x), y = Math.round(p.y);
+        const hit = m.queryRenderedFeatures([x, y], { layers: ["history-borders-fill"] }).some((feature) => feature.properties?.name);
+        if (x > 430 && x < 1200 && y > 100 && y < 700 && hit) return [x, y];
       }
     }
     return null;
